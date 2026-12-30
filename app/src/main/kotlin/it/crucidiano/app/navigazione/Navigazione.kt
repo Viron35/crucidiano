@@ -34,6 +34,8 @@ fun Crucidiano(impostazioni: ImpostazioniViewModel) {
         val scelte = stato ?: return@Box
         CompositionLocalProvider(LocalPenna provides scelte.penna) {
             val percorso = rememberNavBackStack(Prima)
+            // Due tocchi veloci non devono aprire due volte la stessa schermata.
+            val vai = { dove: NavKey -> if (percorso.last() != dove) percorso.add(dove) }
             val indietro: () -> Unit = { if (percorso.size > 1) percorso.removeAt(percorso.lastIndex) }
             val dissolvenza = fadeIn(tween(150)) togetherWith fadeOut(tween(150))
             NavDisplay(
@@ -43,11 +45,11 @@ fun Crucidiano(impostazioni: ImpostazioniViewModel) {
                 popTransitionSpec = { dissolvenza },
                 predictivePopTransitionSpec = { dissolvenza },
                 entryProvider = entryProvider {
-                    entry<Prima> { PrimaPagina(onImpostazioni = { percorso.add(Scelte) }) }
+                    entry<Prima> { PrimaPagina(onImpostazioni = { vai(Scelte) }) }
                     entry<Scelte> {
                         SchermataImpostazioni(
                             scelte, impostazioni::cambiaPenna, impostazioni::cambiaMano,
-                            onInformazioni = { percorso.add(Informazioni) }, onIndietro = indietro,
+                            onInformazioni = { vai(Informazioni) }, onIndietro = indietro,
                         )
                     }
                     entry<Informazioni> { SchermataInformazioni(indietro) }

@@ -40,6 +40,15 @@ class AppTest {
         regola.onNodeWithText("Nera").assertIsSelected()
     }
 
+    @Test fun `due tocchi veloci aprono la schermata una volta sola`() {
+        regola.mainClock.autoAdvance = false
+        repeat(2) { regola.onNodeWithText("Impostazioni").performClick() }
+        regola.mainClock.autoAdvance = true
+        regola.onNodeWithContentDescription("Indietro").performClick()
+        regola.waitForIdle()
+        regola.onNodeWithText("CRUCIDIANO").assertExists()
+    }
+
     @Test fun `si arriva alle licenze e si torna in prima pagina`() {
         tocca("Impostazioni")
         tocca("Informazioni e licenze")
