@@ -284,7 +284,7 @@ class AppTest {
         val totale = inLettere(schema.parole.size)
         val (prima, seconda) = schema.parole.map { it.caselle(10) }
 
-        trascina(prima.first(), prima.last() + if (schema.parole[0].dir.dc != 0) -1 else -10, 10) // una lettera in meno
+        trascina(prima.first(), prima[prima.size - 2], 10) // una lettera in meno
         compare("Trascina dalla prima all’ultima lettera")
         trascina(prima.last(), prima.first(), 10); compare("Una parola su $totale")
         regola.onNodeWithText(schema.parole[0].testo).assert(hasStateDescription("trovata"))

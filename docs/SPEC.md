@@ -155,7 +155,7 @@ Se a una parola manca una definizione del livello scelto si usa la più vicina, 
 
 **Aiuti**: scelta una parola dall'elenco, prima il cerchio sulla lettera iniziale, poi la parola intera.
 **Fine**: tutte le parole trovate **e** chiave corretta. Se la chiave è piena ma sbagliata, l'app lo dice.
-**Gesto Indietro**: con la navigazione a gesti, trascinare dal bordo vuol dire Indietro. Android lascia escludere solo 200 dp di altezza, meno della griglia, a meno di nascondere la barra di navigazione: durante la partita quindi la barra è nascosta e torna con una passata dal bordo. Per uscire servono due passate, oppure la freccia in alto. Con i tre pulsanti non cambia nulla.
+**Gesto Indietro**: con la navigazione a gesti, trascinare dal bordo vuol dire Indietro. Android lascia escludere solo 200 dp di altezza, meno della griglia, a meno di nascondere la barra di navigazione: durante la partita quindi la barra è nascosta e torna con una passata dal bordo. Per uscire servono due passate, oppure la freccia in alto. La prima volta Android mostra un suo avviso sullo schermo intero, da confermare con un tocco. Con i tre pulsanti non cambia nulla.
 
 ## 6. Sudoku
 
