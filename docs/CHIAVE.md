@@ -75,6 +75,6 @@ Fatto il 30 dicembre 2026. L'impronta pubblica della chiave è in `.github/contr
 4. Premi "Generate token" e copia il testo, che inizia con `github_pat_`. Si vede una volta sola.
 5. Incollalo in un [nuovo segreto](https://github.com/Viron35/crucidiano/settings/secrets/actions/new) di nome `CHIAVE_AGGIORNAMENTI`.
 
-A ogni pubblicazione `.github/controlla-chiave.sh` verifica che legga questa repo, non veda altre repo private e non possa scrivere. Se qualcosa non torna, o se manca, non pubblica.
+Fatto il 30 dicembre 2026. A ogni pubblicazione `.github/controlla-chiave.sh` verifica che legga questa repo, non veda altre repo private e non possa scrivere. Se qualcosa non torna, o se manca, non pubblica.
 
 **Se va sostituita** (file APK finito in mani altrui, o chiave rimasta inutilizzata per un anno, che GitHub revoca): creane una nuova allo stesso modo, sostituisci il segreto e cancella la vecchia da [questa pagina](https://github.com/settings/personal-access-tokens). Le app già installate non potranno più aggiornarsi da sole: la versione successiva va installata a mano una volta.
