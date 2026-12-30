@@ -205,7 +205,7 @@ Contrasti calcolati; il minimo per il testo è 4,5.
 
 **Rischio accettato**: chi ottiene il file APK può estrarre la chiave e leggere la repo, CSV compreso. Non può modificarla. L'APK quindi non va dato ad altri; in caso si revoca la chiave su GitHub ([guida](CHIAVE.md)).
 
-Dettagli proposti in questa tappa, da confermare provandola:
+Dettagli proposti in questa tappa, confermati dall'utente con l'approvazione:
 
 - I tre gradini di un aiuto contano come uno. Verifica non conta.
 - Sul telefono la spiegazione copre comandi e tastierino, non la griglia.
