@@ -14,6 +14,7 @@ import it.crucidiano.motori.sudoku.Mossa
 import it.crucidiano.motori.sudoku.PartitaSudoku
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,6 +30,9 @@ sealed interface StatoSudoku {
     data class Aperta(val partita: PartitaSudoku, val fine: Fine? = null) : StatoSudoku
 }
 
+/** Cosa si sente sotto il dito. */
+enum class Vibrazione { CONFLITTO, FINE }
+
 class SudokuViewModel(
     private val id: String,
     private val archivio: ArchivioPartite,
@@ -41,6 +45,7 @@ class SudokuViewModel(
     val attivo: StateFlow<Boolean> get() = _attivo
     private val _attivo = MutableStateFlow(true)
     val salvataggioFallito: StateFlow<Boolean> = archivio.fallito
+    val vibrazioni = Channel<Vibrazione>(Channel.CONFLATED)
 
     private var salvata: PartitaSalvata? = null
     private var cronometro = Cronometro()
@@ -70,7 +75,12 @@ class SudokuViewModel(
         val prima = inCorso ?: return
         val dopo = prima.applica(mossa)
         if (dopo == prima) return
-        if (dopo.risolta) return concludi(dopo, Esito.FINITA)
+        if (dopo.risolta) {
+            vibrazioni.trySend(Vibrazione.FINE)
+            return concludi(dopo, Esito.FINITA)
+        }
+        val scrive = mossa is Mossa.Cifra || mossa is Mossa.Seleziona // con una cifra attiva anche scegliere scrive
+        if (scrive && !prima.conflitti.containsAll(dopo.conflitti)) vibrazioni.trySend(Vibrazione.CONFLITTO)
         _stato.value = StatoSudoku.Aperta(dopo)
         salva()
     }
@@ -80,14 +90,15 @@ class SudokuViewModel(
     private fun concludi(partita: PartitaSudoku, esito: Esito) {
         val salvata = salvata ?: return
         ferma(salva = false)
-        val fine = Fine(esito, tempo(), salvata.aiuti)
-        _stato.value = StatoSudoku.Aperta(partita.copy(stato = partita.stato.copy(selezione = null)), fine)
-        archivio.concludi(salvata, partita, fine.tempo, fine.aiuti, esito)
+        val fine = Fine(esito, tempo(), partita.stato.aiuti)
+        val ferma = partita.stato.copy(selezione = null, attiva = null, aiuto = null, sbagliate = null)
+        _stato.value = StatoSudoku.Aperta(partita.copy(stato = ferma), fine)
+        archivio.concludi(salvata, partita, fine.tempo, esito)
     }
 
     private fun salva() {
         val partita = inCorso ?: return
-        archivio.salva(id, partita, tempo(), salvata?.aiuti ?: 0)
+        archivio.salva(id, partita, tempo())
     }
 
     /** Lo schermo della partita torna in primo piano. */

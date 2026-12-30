@@ -1,0 +1,66 @@
+package it.crucidiano.app.partita
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
+import it.crucidiano.app.aspetto.Disposizione
+import it.crucidiano.app.impostazioni.Mano
+
+/**
+ * L'impaginazione di una partita, uguale nei tre giochi. In verticale i comandi stanno sotto la griglia, in orizzontale
+ * di fianco, dal lato della [mano]. Se lo spazio non basta si riduce la griglia, mai i comandi.
+ * [davanti], se c'è, prende il posto dei comandi nello stesso spazio: la griglia non si sposta mai.
+ */
+@Composable
+fun PaginaDiGioco(
+    disposizione: Disposizione, mano: Mano, modifier: Modifier = Modifier,
+    intestazione: @Composable () -> Unit, griglia: @Composable () -> Unit, comandi: @Composable () -> Unit,
+    davanti: (@Composable () -> Unit)? = null,
+) = Layout(
+    listOf(
+        intestazione, griglia,
+        // Coperti restano, perché decidono quanto è grande la griglia, ma non si leggono e non si toccano.
+        { Box(if (davanti != null) Modifier.clearAndSetSemantics {} else Modifier, propagateMinConstraints = true) { comandi() } },
+        davanti ?: {},
+    ),
+    modifier,
+) { (testate, griglie, sotto, sopra), vincoli ->
+    val larghezza = vincoli.maxWidth
+    val testata = testate.single().measure(Constraints.fixedWidth(larghezza))
+    val alto = testata.height + 8.dp.roundToPx()
+    val libera = (vincoli.maxHeight - alto).coerceAtLeast(0)
+    val lato: Int
+    val pannello: Constraints
+    val xGriglia: Int
+    val xPannello: Int
+    val yPannello: Int
+    if (disposizione == Disposizione.TABLET_ORIZZONTALE) {
+        val spazio = 40.dp.roundToPx()
+        lato = minOf(libera, (larghezza - spazio) * 3 / 5)
+        val fianco = minOf(larghezza - spazio - lato, 460.dp.roundToPx())
+        val margine = (larghezza - lato - spazio - fianco) / 2
+        xGriglia = if (mano == Mano.DESTRA) margine else margine + fianco + spazio
+        xPannello = if (mano == Mano.DESTRA) margine + lato + spazio else margine
+        yPannello = alto
+        pannello = Constraints.fixed(fianco, libera)
+    } else {
+        lato = minOf(larghezza, libera - sotto.single().minIntrinsicHeight(larghezza)).coerceAtLeast(0)
+        xGriglia = (larghezza - lato) / 2
+        xPannello = 0
+        yPannello = alto + lato
+        pannello = Constraints.fixed(larghezza, libera - lato)
+    }
+    val scacchiera = griglie.single().measure(Constraints.fixed(lato, lato))
+    // I comandi si misurano anche da coperti: altrimenti Compose li considera sempre in attesa e ridisegna senza fine.
+    val coperti = sotto.single().measure(pannello)
+    val sottoGriglia = sopra.singleOrNull()?.measure(pannello) ?: coperti
+    layout(larghezza, vincoli.maxHeight) {
+        testata.place(0, 0)
+        scacchiera.place(xGriglia, alto)
+        sottoGriglia.place(xPannello, yPannello)
+    }
+}

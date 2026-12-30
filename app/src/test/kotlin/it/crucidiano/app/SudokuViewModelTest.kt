@@ -13,8 +13,10 @@ import it.crucidiano.app.impostazioni.ArchivioImpostazioni
 import it.crucidiano.app.sudoku.NuovoSudokuViewModel
 import it.crucidiano.app.sudoku.StatoSudoku
 import it.crucidiano.app.sudoku.SudokuViewModel
+import it.crucidiano.app.sudoku.Vibrazione
 import it.crucidiano.motori.Livello
 import it.crucidiano.motori.sudoku.Mossa
+import it.crucidiano.motori.sudoku.Tavola
 import it.crucidiano.motori.sudoku.generaSudoku
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +26,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -123,6 +126,31 @@ class SudokuViewModelTest {
         val (id, modello) = apri()
         modello.gioca(Mossa.Seleziona(libere[0])); modello.gioca(Mossa.Cifra(4))
         aspetta("salvataggio") { runBlocking { base.partite().leggi(id)!! }.sudoku() == modello.aperta.partita }
+    }
+
+    @Test fun `vibra per un conflitto e alla fine, non per il resto`() {
+        val (_, modello) = apri()
+        fun sentita() = modello.vibrazioni.tryReceive().getOrNull()
+        val libera = libere.first()
+        val doppia = Tavola.vicine[libera].map { schema.data(it) }.first { it != 0 }
+        modello.gioca(Mossa.Seleziona(libera)); assertNull(sentita())
+        modello.gioca(Mossa.Cifra(doppia)); assertEquals(Vibrazione.CONFLITTO, sentita())
+        modello.gioca(Mossa.Seleziona(libere[1])); assertNull("il conflitto di prima non si ripete", sentita())
+        modello.gioca(Mossa.Annulla); modello.gioca(Mossa.Ripeti); assertNull(sentita())
+        modello.gioca(Mossa.Tieni(schema.giusta(libera))); modello.gioca(Mossa.Seleziona(libera)); assertNull(sentita())
+        modello.gioca(Mossa.Tieni(schema.giusta(libera)))
+        for (c in libere.drop(1)) { modello.gioca(Mossa.Seleziona(c)); modello.gioca(Mossa.Cifra(schema.giusta(c))) }
+        assertEquals(Vibrazione.FINE, sentita())
+    }
+
+    @Test fun `una partita risolta con i soli aiuti li porta tutti nel registro`() {
+        val (_, modello) = apri()
+        while (modello.aperta.fine == null) {
+            modello.gioca(Mossa.ChiediAiuto); modello.gioca(Mossa.AvanzaAiuto); modello.gioca(Mossa.AvanzaAiuto)
+        }
+        assertEquals(libere.size, modello.aperta.fine!!.aiuti)
+        assertNull("alla fine il pannello non resta aperto", modello.aperta.partita.stato.aiuto)
+        aspetta("registro") { runBlocking { base.partite().conclusioni() }.singleOrNull()?.aiuti == libere.size }
     }
 
     /** Criterio C10: uno schema che non arriva mai si può interrompere, e non lascia nulla. */

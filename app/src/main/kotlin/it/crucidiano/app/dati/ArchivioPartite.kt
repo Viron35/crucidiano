@@ -69,12 +69,14 @@ class ArchivioPartite(
         }
     }
 
-    fun salva(id: String, partita: PartitaSudoku, tempo: Long, aiuti: Int) =
-        metti(id, Attesa(progresso(id, partita, tempo, aiuti)))
+    fun salva(id: String, partita: PartitaSudoku, tempo: Long) = metti(id, Attesa(progresso(id, partita, tempo)))
 
-    fun concludi(salvata: PartitaSalvata, partita: PartitaSudoku, tempo: Long, aiuti: Int, esito: Esito) = metti(
+    fun concludi(salvata: PartitaSalvata, partita: PartitaSudoku, tempo: Long, esito: Esito) = metti(
         salvata.id,
-        Attesa(progresso(salvata.id, partita, tempo, aiuti), salvata.conclusione(esito).copy(tempo = tempo, aiuti = aiuti)),
+        Attesa(
+            progresso(salvata.id, partita, tempo),
+            salvata.conclusione(esito).copy(tempo = tempo, aiuti = partita.stato.aiuti),
+        ),
     )
 
     /** Chiude una partita dall'elenco, senza averla finita. */
@@ -100,9 +102,9 @@ class ArchivioPartite(
     }
 
     /** La conversione in testo avviene nella coda, fuori dal thread principale. */
-    private fun progresso(id: String, partita: PartitaSudoku, tempo: Long, aiuti: Int): () -> Progresso {
+    private fun progresso(id: String, partita: PartitaSudoku, tempo: Long): () -> Progresso {
         val quando = adesso()
-        return { Progresso(id, Formato.scrivi(partita.stato), partita.percentuale, tempo, aiuti, quando) }
+        return { Progresso(id, Formato.scrivi(partita.stato), partita.percentuale, tempo, partita.stato.aiuti, quando) }
     }
 
     private fun metti(id: String, attesa: Attesa) {

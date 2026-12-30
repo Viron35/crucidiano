@@ -23,7 +23,9 @@ private fun lettura(peso: FontWeight) =
     Font(R.font.sourceserif4, peso, variationSettings = FontVariation.Settings(FontVariation.weight(peso.weight)))
 
 /** Testi, tasti, cifre stampate. */
-val Lettura = FontFamily(lettura(FontWeight.Normal), lettura(FontWeight.Medium), lettura(FontWeight.SemiBold))
+val Lettura = FontFamily(
+    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.Black).map(::lettura),
+)
 
 /** Tutto ciò che scrive il giocatore. */
 val AMano = FontFamily(Font(R.font.kalam))

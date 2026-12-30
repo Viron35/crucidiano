@@ -24,6 +24,7 @@ import it.crucidiano.app.aspetto.Intestazione
 import it.crucidiano.app.aspetto.Miniatura
 import it.crucidiano.app.aspetto.Penna
 import it.crucidiano.app.aspetto.Scelte
+import it.crucidiano.app.aspetto.Spunta
 import it.crucidiano.app.aspetto.Stili
 import it.crucidiano.app.aspetto.Testo
 import it.crucidiano.app.aspetto.Voce
@@ -31,14 +32,12 @@ import it.crucidiano.app.aspetto.Voce
 @Composable
 fun SchermataImpostazioni(
     stato: Impostazioni,
-    onPenna: (Penna) -> Unit,
-    onMano: (Mano) -> Unit,
-    onCronometro: (Boolean) -> Unit,
+    onCambia: ((Impostazioni) -> Impostazioni) -> Unit,
     onInformazioni: () -> Unit,
     onIndietro: () -> Unit,
 ) = Pagina("Impostazioni", onIndietro) {
     Sezione("Penna")
-    Scelte(Penna.entries, stato.penna, onPenna) { penna ->
+    Scelte(Penna.entries, stato.penna, { scelta -> onCambia { it.copy(penna = scelta) } }) { penna ->
         Testo("Aa", Stili.Titolo.copy(fontFamily = AMano, fontSize = 28.sp), colore = penna.colore)
         Testo(penna.nome, Stili.Tasto)
     }
@@ -52,22 +51,30 @@ fun SchermataImpostazioni(
     Filetto()
 
     Sezione("Mano")
-    Scelte(Mano.entries, stato.mano, onMano) { Testo(it.nome, Stili.Tasto) }
+    Scelte(Mano.entries, stato.mano, { scelta -> onCambia { it.copy(mano = scelta) } }) { Testo(it.nome, Stili.Tasto) }
     Testo(
-        "Tastiera e comandi si spostano dal lato che usi. Lo vedrai dalla prossima versione.",
+        "Sul tablet in orizzontale i comandi stanno dal lato che scegli. Altrove si specchia il loro ordine.",
         Stili.Corpo, Modifier.padding(top = 10.dp), Colori.Secondario,
     )
     Spacer(Modifier.height(20.dp))
     Filetto()
 
-    Sezione("Cronometro")
-    Scelte(listOf(false, true), stato.cronometro, onCronometro) {
-        Testo(if (it) "Visibile" else "Nascosto", Stili.Tasto)
-    }
+    Sezione("Partita")
+    Spunta("Cronometro visibile", stato.cronometro) { si -> onCambia { it.copy(cronometro = si) } }
     Testo(
-        "Il tempo si registra comunque e si legge a fine partita.",
-        Stili.Corpo, Modifier.padding(top = 10.dp), Colori.Secondario,
+        "Il tempo si registra comunque e si legge a fine partita.", Stili.Corpo, Modifier.padding(start = 40.dp), Colori.Secondario,
     )
+    Spunta("Vibrazione", stato.vibrazione) { si -> onCambia { it.copy(vibrazione = si) } }
+    Spunta("Errori segnati subito", stato.erroriSubito) { si -> onCambia { it.copy(erroriSubito = si) } }
+    Testo(
+        "Altrimenti li segna solo il comando Verifica.", Stili.Corpo, Modifier.padding(start = 40.dp), Colori.Secondario,
+    )
+    Spacer(Modifier.height(20.dp))
+    Filetto()
+
+    Sezione("Sudoku")
+    Spunta("Evidenzia riga, colonna e riquadro", stato.zona) { si -> onCambia { it.copy(zona = si) } }
+    Spunta("Evidenzia le cifre uguali", stato.cifreUguali) { si -> onCambia { it.copy(cifreUguali = si) } }
     Spacer(Modifier.height(20.dp))
     Filetto()
     Voce("Informazioni e licenze", onInformazioni, Modifier.fillMaxWidth())

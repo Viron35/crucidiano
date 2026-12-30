@@ -14,6 +14,7 @@ import it.crucidiano.app.dati.sudoku
 import it.crucidiano.motori.Livello
 import it.crucidiano.motori.sudoku.Mossa
 import it.crucidiano.motori.sudoku.PartitaSudoku
+import it.crucidiano.motori.sudoku.StatoSudoku
 import it.crucidiano.motori.sudoku.generaSudoku
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -57,7 +58,7 @@ class ArchivioPartiteTest {
     @Test fun `dopo la chiusura restano note, annullamenti, selezione e tempo`() {
         val id = crea()
         var partita = PartitaSudoku(schema())
-        mosse.forEachIndexed { i, m -> partita = partita.applica(m); archivio.salva(id, partita, 1000L * i, 0) }
+        mosse.forEachIndexed { i, m -> partita = partita.applica(m); archivio.salva(id, partita, 1000L * i) }
         finisciLavori()
         base.close()
 
@@ -85,7 +86,7 @@ class ArchivioPartiteTest {
     @Test fun `l'ultima usata sta in cima all'elenco`() {
         val (a, b) = listOf(crea(1), crea(2))
         assertEquals(listOf(b, a), aperte().map { it.id })
-        archivio.salva(a, PartitaSudoku(schema(1)), 0, 0)
+        archivio.salva(a, PartitaSudoku(schema(1)), 0)
         finisciLavori()
         assertEquals(listOf(a, b), aperte().map { it.id })
     }
@@ -93,9 +94,9 @@ class ArchivioPartiteTest {
     @Test fun `una partita finita passa nel registro e non torna aperta`() {
         val id = crea()
         val salvata = runBlocking { archivio.leggi(id)!! }
-        val partita = PartitaSudoku(schema())
-        archivio.concludi(salvata, partita, 5000, 2, Esito.FINITA)
-        archivio.salva(id, partita, 6000, 2) // un salvataggio arrivato tardi
+        val partita = PartitaSudoku(schema(), StatoSudoku(aiuti = 2))
+        archivio.concludi(salvata, partita, 5000, Esito.FINITA)
+        archivio.salva(id, partita, 6000) // un salvataggio arrivato tardi
         finisciLavori()
         assertTrue(aperte().isEmpty())
         assertNull(runBlocking { archivio.leggi(id) })
@@ -129,13 +130,13 @@ class ArchivioPartiteTest {
         }
         archivio = archivio(dao)
         val partita = mosse.fold(PartitaSudoku(schema())) { p, m -> p.applica(m) }
-        archivio.salva(id, partita, 3000, 0)
+        archivio.salva(id, partita, 3000)
         finisciLavori()
         assertTrue(archivio.fallito.value)
         assertEquals("lo stato in coda vale anche se non è scritto", partita, runBlocking { archivio.leggi(id)!! }.sudoku())
 
         piena = false
-        archivio.salva(id, partita.applica(Mossa.Annulla), 4000, 0)
+        archivio.salva(id, partita.applica(Mossa.Annulla), 4000)
         finisciLavori()
         assertEquals(false, archivio.fallito.value)
         assertEquals(4000L, runBlocking { base.partite().leggi(id)!! }.tempo)

@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -24,7 +23,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import it.crucidiano.app.aspetto.AMano
@@ -34,16 +32,18 @@ import it.crucidiano.app.aspetto.LocalPenna
 import it.crucidiano.app.aspetto.Scelte
 import it.crucidiano.app.aspetto.Stili
 import it.crucidiano.app.aspetto.Testo
+import it.crucidiano.app.impostazioni.Mano
 
 class Comando(val testo: String, val disponibile: Boolean, val onClick: () -> Unit)
 
-/** La fila di comandi tra la griglia e la tastiera, uguale nei tre giochi. */
+/** La fila di comandi, uguale nei tre giochi. Con la mano sinistra l'ordine si specchia. */
 @Composable
-fun Comandi(comandi: List<Comando>, modifier: Modifier = Modifier) {
+fun Comandi(comandi: List<Comando>, mano: Mano, modifier: Modifier = Modifier) {
     Column(modifier) {
         Filetto()
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-            comandi.forEachIndexed { i, comando ->
+            val inOrdine = if (mano == Mano.DESTRA) comandi else comandi.reversed()
+            inOrdine.forEachIndexed { i, comando ->
                 if (i > 0) Spacer(Modifier.fillMaxHeight().width(1.dp).background(Colori.FiloTenue))
                 val tocco = remember { MutableInteractionSource() }
                 val premuto by tocco.collectIsPressedAsState()
@@ -69,9 +69,10 @@ fun Comandi(comandi: List<Comando>, modifier: Modifier = Modifier) {
 
 /** Con cosa si scrive. Ogni voce è scritta con lo strumento che indica. */
 @Composable
-fun PennaOMatita(matita: Boolean, onCambia: () -> Unit) {
+fun PennaOMatita(matita: Boolean, mano: Mano, onCambia: () -> Unit) {
     val penna = LocalPenna.current.colore
-    Scelte(listOf(false, true), matita, { if (it != matita) onCambia() }) { aMatita ->
+    val voci = listOf(false, true).let { if (mano == Mano.DESTRA) it else it.reversed() }
+    Scelte(voci, matita, { if (it != matita) onCambia() }) { aMatita ->
         Testo(
             if (aMatita) "Matita" else "Penna", Stili.Tasto.copy(fontFamily = AMano, fontSize = 18.sp),
             colore = if (aMatita) Colori.Matita else penna,
@@ -83,17 +84,4 @@ fun PennaOMatita(matita: Boolean, onCambia: () -> Unit) {
 @Composable
 fun Avviso(testo: String?, modifier: Modifier = Modifier) {
     Testo(testo.orEmpty(), Stili.Corsivo.copy(fontSize = 16.sp, textAlign = TextAlign.Center), modifier.fillMaxWidth())
-}
-
-/** Intestazione e griglia stanno in alto e non si spostano mai; il vuoto si divide tra ciò che segue. */
-object PaginaDiGioco : Arrangement.Vertical {
-    override fun Density.arrange(totalSize: Int, sizes: IntArray, outPositions: IntArray) {
-        val vuoti = (sizes.size - 2).coerceAtLeast(1)
-        val libero = (totalSize - sizes.sum()).coerceAtLeast(0)
-        var y = 0
-        sizes.forEachIndexed { i, altezza ->
-            outPositions[i] = y + if (i < 2) 0 else libero * (i - 1) / vuoti
-            y += altezza
-        }
-    }
 }

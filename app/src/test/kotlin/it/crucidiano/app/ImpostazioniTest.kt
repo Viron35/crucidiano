@@ -35,8 +35,13 @@ class ImpostazioniTest {
     }
 
     @Test fun `le scelte restano dopo la chiusura`() {
-        avvio { it.cambiaPenna(Penna.ROSSA); it.cambiaMano(Mano.SINISTRA) }
-        assertEquals(Impostazioni(Penna.ROSSA, Mano.SINISTRA), avvio { it.impostazioni.first() })
+        val scelte = Impostazioni(
+            Penna.ROSSA, Mano.SINISTRA, cronometro = true, vibrazione = false, erroriSubito = true, zona = false, cifreUguali = false,
+        )
+        avvio { it.cambia { scelte } }
+        assertEquals(scelte, avvio { it.impostazioni.first() })
+        avvio { it.cambia { i -> i.copy(vibrazione = true) } }
+        assertEquals("il resto non cambia", scelte.copy(vibrazione = true), avvio { it.impostazioni.first() })
     }
 
     @Test fun `un valore sconosciuto torna a quello iniziale`() = runBlocking {

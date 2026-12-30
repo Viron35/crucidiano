@@ -4,7 +4,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -27,9 +26,9 @@ import it.crucidiano.motori.durata
 /** Com'è andata. [tempo] in millisecondi. */
 data class Fine(val esito: Esito, val tempo: Long, val aiuti: Int)
 
-/** Tre elementi che prendono il posto della tastiera quando la partita è finita o chiusa. */
+/** Prende il posto della tastiera quando la partita è finita o chiusa. */
 @Composable
-fun ColumnScope.FinePartita(fine: Fine, onNuova: () -> Unit, onPrima: () -> Unit) {
+fun FinePartita(fine: Fine, onNuova: () -> Unit, onPrima: () -> Unit) = Column(verticalArrangement = Arrangement.SpaceEvenly) {
     val risolto = fine.esito == Esito.FINITA
     Timbro(if (risolto) "Risolto" else "Soluzione", Modifier.align(Alignment.CenterHorizontally))
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(3.dp), Alignment.CenterHorizontally) {

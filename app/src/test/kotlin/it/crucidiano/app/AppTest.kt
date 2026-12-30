@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -155,6 +156,51 @@ class AppTest {
         regola.onNodeWithText("SOLUZIONE").assertExists()
         tocca("Prima pagina")
         compare("QUATTRO LIVELLI")
+    }
+
+    @Test fun `l'aiuto sale di tre gradini, scrive in stampa e si conta`() {
+        val partita = nuova("Facile")
+        tocca("Aiuto"); compare("Dove guardare")
+        regola.runOnUiThread { regola.activity.onBackPressedDispatcher.onBackPressed() } // chiude solo l'aiuto
+        compare("Annulla")
+        tocca("Aiuto"); tocca("Perché?"); compare("Fai la mossa")
+        tocca("Fai la mossa"); compare("Fatto")
+        val dopo = aperte().single().sudoku!!
+        val scritta = dopo.stato.stampate.single()
+        casella(scritta, "${partita.schema.giusta(scritta)}")
+        toccaCasella(scritta) // toccare la griglia chiude il pannello
+        compare("Annulla")
+        regola.onNodeWithContentDescription("Cancella").performClick()
+        casella(scritta, "${partita.schema.giusta(scritta)}")
+
+        for (c in (0..80).filter { !partita.data(it) && it != scritta }) { toccaCasella(c); scrivi(partita.schema.giusta(c)) }
+        regola.onNodeWithText("RISOLTO").assertExists()
+        regola.onNodeWithText("Aiuti usati: 1").assertExists()
+    }
+
+    @Test fun `una cifra tenuta premuta si scrive in ogni casella toccata`() {
+        val partita = nuova("Medio")
+        val (a, b, c) = (0..80).filter { !partita.data(it) }
+        fun tasto(cifra: Int) = regola.onNodeWithContentDescription("Cifra $cifra,", substring = true)
+        tasto(8).performTouchInput { longClick() }
+        tasto(8).assert(hasContentDescription("tenuta attiva", substring = true))
+        compare("Tocca le caselle in cui va l’8")
+        toccaCasella(a); casella(a, "8"); toccaCasella(b); casella(b, "8")
+        tasto(8).performClick() // rilasciata
+        toccaCasella(c); casella(c, "vuota")
+    }
+
+    @Test fun `verifica segna lo sbaglio e il segno sparisce correggendo`() {
+        val partita = nuova("Medio")
+        val libera = (0..80).last { !partita.data(it) }
+        val giusta = partita.schema.giusta(libera)
+        tocca("Verifica"); compare("Nessun errore")
+        toccaCasella(libera); scrivi(giusta % 9 + 1)
+        tocca("Aiuto"); compare("Prima un errore")
+        tocca("Verifica"); compare("Una casella sbagliata")
+        casella(libera, "${giusta % 9 + 1}, sbagliata")
+        scrivi(giusta); casella(libera, "$giusta")
+        regola.onNodeWithText("Una casella sbagliata").assertDoesNotExist()
     }
 
     /** Ogni creazione deve ripartire da zero, senza ritrovare quella precedente. */

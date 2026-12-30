@@ -20,15 +20,29 @@ import kotlinx.coroutines.launch
 enum class Mano(val nome: String) { SINISTRA("Sinistra"), DESTRA("Destra") }
 
 data class Impostazioni(
-    val penna: Penna = Penna.BLU, val mano: Mano = Mano.DESTRA, val cronometro: Boolean = false,
+    val penna: Penna = Penna.BLU,
+    val mano: Mano = Mano.DESTRA,
+    val cronometro: Boolean = false,
+    val vibrazione: Boolean = true,
+    /** Gli sbagli si segnano appena scritti, senza chiedere Verifica. */
+    val erroriSubito: Boolean = false,
+    /** Riga, colonna e riquadro della casella scelta. */
+    val zona: Boolean = true,
+    val cifreUguali: Boolean = true,
 )
 
 /** Quanto è durata la creazione di uno schema, in millisecondi. Si legge in "Informazioni". */
 data class TempoCreazione(val livello: Livello, val durata: Long)
 
 class ArchivioImpostazioni(private val dati: DataStore<Preferences>) {
-    val impostazioni: Flow<Impostazioni> = dati.data.map { p ->
-        Impostazioni(p[PENNA].voce(Penna.BLU), p[MANO].voce(Mano.DESTRA), p[CRONOMETRO] ?: false)
+    val impostazioni: Flow<Impostazioni> = dati.data.map { it.impostazioni() }
+
+    private fun Preferences.impostazioni() = Impostazioni().let { iniziali ->
+        Impostazioni(
+            this[PENNA].voce(iniziali.penna), this[MANO].voce(iniziali.mano), this[CRONOMETRO] ?: iniziali.cronometro,
+            this[VIBRAZIONE] ?: iniziali.vibrazione, this[ERRORI_SUBITO] ?: iniziali.erroriSubito,
+            this[ZONA] ?: iniziali.zona, this[CIFRE_UGUALI] ?: iniziali.cifreUguali,
+        )
     }
 
     /** L'ultimo livello scelto, già selezionato alla partita successiva. */
@@ -42,9 +56,19 @@ class ArchivioImpostazioni(private val dati: DataStore<Preferences>) {
         }
     }
 
-    suspend fun cambiaPenna(penna: Penna) = scrivi(PENNA, penna)
-    suspend fun cambiaMano(mano: Mano) = scrivi(MANO, mano)
-    suspend fun cambiaCronometro(visibile: Boolean) { dati.edit { it[CRONOMETRO] = visibile } }
+    /** [modifica] riceve i valori appena letti: due cambi ravvicinati non si cancellano a vicenda. */
+    suspend fun cambia(modifica: (Impostazioni) -> Impostazioni) {
+        dati.edit { p ->
+            val nuove = modifica(p.impostazioni())
+            p[PENNA] = nuove.penna.name
+            p[MANO] = nuove.mano.name
+            p[CRONOMETRO] = nuove.cronometro
+            p[VIBRAZIONE] = nuove.vibrazione
+            p[ERRORI_SUBITO] = nuove.erroriSubito
+            p[ZONA] = nuove.zona
+            p[CIFRE_UGUALI] = nuove.cifreUguali
+        }
+    }
 
     suspend fun sudokuCreato(livello: Livello, durata: Long) {
         dati.edit { p ->
@@ -53,14 +77,14 @@ class ArchivioImpostazioni(private val dati: DataStore<Preferences>) {
         }
     }
 
-    private suspend fun scrivi(chiave: Preferences.Key<String>, valore: Enum<*>) {
-        dati.edit { it[chiave] = valore.name }
-    }
-
     private companion object {
         val PENNA = stringPreferencesKey("penna")
         val MANO = stringPreferencesKey("mano")
         val CRONOMETRO = booleanPreferencesKey("cronometro")
+        val VIBRAZIONE = booleanPreferencesKey("vibrazione")
+        val ERRORI_SUBITO = booleanPreferencesKey("errori_subito")
+        val ZONA = booleanPreferencesKey("sudoku_zona")
+        val CIFRE_UGUALI = booleanPreferencesKey("sudoku_cifre_uguali")
         val LIVELLO_SUDOKU = stringPreferencesKey("sudoku_livello")
         val CREAZIONI = stringPreferencesKey("sudoku_creazioni")
 
@@ -75,9 +99,7 @@ class ImpostazioniViewModel(private val archivio: ArchivioImpostazioni) : ViewMo
     val stato: StateFlow<Impostazioni?> =
         archivio.impostazioni.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    fun cambiaPenna(penna: Penna) { viewModelScope.launch { archivio.cambiaPenna(penna) } }
-    fun cambiaMano(mano: Mano) { viewModelScope.launch { archivio.cambiaMano(mano) } }
-    fun cambiaCronometro(visibile: Boolean) { viewModelScope.launch { archivio.cambiaCronometro(visibile) } }
+    fun cambia(modifica: (Impostazioni) -> Impostazioni) { viewModelScope.launch { archivio.cambia(modifica) } }
 
     val creazioni: Flow<List<TempoCreazione>> = archivio.creazioni
 }

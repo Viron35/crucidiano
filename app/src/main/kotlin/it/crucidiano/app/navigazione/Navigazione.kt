@@ -87,7 +87,7 @@ fun Crucidiano(app: CrucidianoApp, impostazioni: ImpostazioniViewModel, partite:
                     }
                     entry<Scelte> {
                         SchermataImpostazioni(
-                            scelte, impostazioni::cambiaPenna, impostazioni::cambiaMano, impostazioni::cambiaCronometro,
+                            scelte, impostazioni::cambia,
                             onInformazioni = { percorso.vai(Informazioni) }, onIndietro = indietro,
                         )
                     }
@@ -119,7 +119,7 @@ fun Crucidiano(app: CrucidianoApp, impostazioni: ImpostazioniViewModel, partite:
                     }
                     entry<Sudoku> { chiave ->
                         SchermataSudoku(
-                            viewModel { SudokuViewModel(chiave.id, app.partite) }, scelte.cronometro,
+                            viewModel { SudokuViewModel(chiave.id, app.partite) }, scelte,
                             onNuova = { percorso.dallaPrima(NuovoSudoku(subito = it)) }, onPrima = { percorso.dallaPrima() },
                         )
                     }

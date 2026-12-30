@@ -48,14 +48,16 @@ fun Miniatura(righe: List<String>, casella: Dp, modifier: Modifier = Modifier) {
     }
 }
 
-/** Un segno centrato in [interno], alto [scala] volte il suo lato. */
+/** Un segno centrato in [interno], alto [scala] volte il suo lato. [risalta] ingrossa quelli scritti a mano. */
 fun DrawScope.scrivi(
     misura: TextMeasurer, segno: Char, famiglia: FontFamily, scala: Float,
     colore: Color, origine: Offset, interno: Size, peso: FontWeight = FontWeight.SemiBold,
+    risalta: Boolean = false,
 ) {
     val stile = TextStyle(
         fontFamily = famiglia, color = colore, fontSize = (interno.height * scala).toSp(),
-        fontWeight = if (famiglia == Lettura) peso else null,
+        // Kalam ha un peso solo: il grassetto lo ricava il sistema.
+        fontWeight = if (famiglia == Lettura) peso else if (risalta) FontWeight.Bold else null,
     )
     val testo = misura.measure(segno.toString(), stile)
     // Centra le maiuscole tra la linea di base e la loro altezza, non sull'interlinea del carattere.

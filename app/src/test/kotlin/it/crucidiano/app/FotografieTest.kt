@@ -19,6 +19,7 @@ import it.crucidiano.app.aspetto.LocalPenna
 import it.crucidiano.app.aspetto.Penna
 import it.crucidiano.app.aspetto.carta
 import it.crucidiano.app.impostazioni.Impostazioni
+import it.crucidiano.app.impostazioni.Mano
 import it.crucidiano.app.dati.Esito
 import it.crucidiano.app.dati.PartitaAperta
 import it.crucidiano.app.impostazioni.SchermataImpostazioni
@@ -34,8 +35,10 @@ import it.crucidiano.app.sudoku.StatoSudoku.Aperta
 import it.crucidiano.app.sudoku.SudokuAperto
 import it.crucidiano.motori.Gioco
 import it.crucidiano.motori.Livello
+import it.crucidiano.motori.sudoku.Gradino
 import it.crucidiano.motori.sudoku.Mossa
 import it.crucidiano.motori.sudoku.PartitaSudoku
+import it.crucidiano.motori.sudoku.Tecnica
 import it.crucidiano.motori.sudoku.generaSudoku
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -61,7 +64,8 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
     @get:Rule val regola = createComposeRule()
 
     @Composable
-    private fun Sudoku(stato: Aperta, tempo: (() -> Long)? = null) = SudokuAperto(stato, {}, {}, {}, {}, tempo)
+    private fun Sudoku(stato: Aperta, impostazioni: Impostazioni = Impostazioni()) =
+        SudokuAperto(stato, impostazioni, {}, {}, {}, {}, tempo = { 751_000 })
 
     /** [prima] tocca ciò che serve ad arrivare alla situazione da fotografare. */
     private fun fotografa(
@@ -82,6 +86,7 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
     /** Ogni testo ci sta per intero e nessuna parola va a capo a metà. */
     private fun controllaTesti() {
         val testi = regola.onAllNodes(hasText("", substring = true), useUnmergedTree = true).fetchSemanticsNodes()
+            .filter { it.layoutInfo.isPlaced } // i comandi coperti da un aiuto non si vedono
         assertTrue("Nessun testo trovato", testi.size > 3)
         for (nodo in testi) {
             val misure = mutableListOf<TextLayoutResult>()
@@ -108,7 +113,7 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
         SchermataNuovoSudoku(NuovoSudoku(Livello.ESPERTO, inCorso = true), {}, {}, {}, {})
     }
 
-    @Test fun sudokuInCorso() = fotografa("sudoku") { Sudoku(Aperta(inCorso), tempo = { 751_000 }) }
+    @Test fun sudokuInCorso() = fotografa("sudoku") { Sudoku(Aperta(inCorso), Impostazioni(cronometro = true)) }
 
     /** Il caso peggiore per le note: un Esperto appena iniziato, con tutti i candidati. */
     @Test fun sudokuPienoDiNote() = fotografa("sudoku-note") { Sudoku(Aperta(nuova(Livello.ESPERTO, 2).applica(Mossa.RiempiNote))) }
@@ -127,6 +132,29 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
         Sudoku(Aperta(inCorso))
     }
 
+    @Test fun sudokuAiutoDove() = fotografa("sudoku-aiuto-1") { Sudoku(Aperta(conAiuto(Tecnica.SINGOLO_NASCOSTO_RIQUADRO, Gradino.DOVE))) }
+
+    @Test fun sudokuAiutoPerche() = fotografa("sudoku-aiuto-2") {
+        Sudoku(Aperta(conAiuto(Tecnica.SINGOLO_NASCOSTO_RIQUADRO, Gradino.PERCHE)))
+    }
+
+    /** La spiegazione più lunga, con i candidati da escludere. */
+    @Test fun sudokuAiutoLungo() = fotografa("sudoku-aiuto-lungo") { Sudoku(Aperta(conAiuto(Tecnica.SKYSCRAPER, Gradino.PERCHE))) }
+
+    @Test fun sudokuAiutoCoppia() = fotografa("sudoku-aiuto-coppia", Penna.ROSSA) {
+        Sudoku(Aperta(conAiuto(Tecnica.COPPIA_NASCOSTA, Gradino.PERCHE)), Impostazioni(mano = Mano.SINISTRA))
+    }
+
+    @Test fun sudokuAiutoFatto() = fotografa("sudoku-aiuto-3") { Sudoku(Aperta(conAiuto(Tecnica.CANDIDATI_BLOCCATI, Gradino.MOSSA))) }
+
+    @Test fun sudokuAiutoErrore() = fotografa("sudoku-aiuto-errore") { Sudoku(Aperta(pienaConErrore.applica(Mossa.ChiediAiuto))) }
+
+    @Test fun sudokuManoSinistraECifraAttiva() = fotografa("sudoku-sinistra") {
+        Sudoku(Aperta(inCorso.applica(Mossa.CambiaMatita).applica(Mossa.Tieni(8))), Impostazioni(mano = Mano.SINISTRA))
+    }
+
+    @Test fun sudokuVerificato() = fotografa("sudoku-verifica") { Sudoku(Aperta(pienaConErrore.applica(Mossa.Verifica))) }
+
     @Test fun sudokuAperti() = fotografa("aperti") { SchermataAperte(esempi, true, {}, {}, {}) }
 
     @Test fun sudokuDaChiudere() = fotografa(
@@ -134,7 +162,7 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
     ) { SchermataAperte(esempi.take(2), false, {}, {}, {}) }
 
     @Test fun impostazioni() = fotografa("impostazioni", Penna.ROSSA) {
-        SchermataImpostazioni(Impostazioni(Penna.ROSSA), {}, {}, {}, {}, {})
+        SchermataImpostazioni(Impostazioni(Penna.ROSSA), {}, {}, {})
     }
 
     @Test fun informazioni() = fotografa("informazioni") {
@@ -153,6 +181,19 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
         private val inCorso = nuova(Livello.MEDIO, 4).applica(Mossa.RiempiNote).riempi(20).let { p ->
             p.applica(Mossa.Annulla).applica(Mossa.Seleziona((0..80).last { p.cifra(it) == 0 })).applica(Mossa.CambiaMatita)
         }
+        /** Va avanti ad aiuti finché non serve quella tecnica, poi si ferma al gradino richiesto. */
+        private fun conAiuto(tecnica: Tecnica, gradino: Gradino): PartitaSudoku {
+            for (seme in 0..500) {
+                var p = nuova(tecnica.livello, seme)
+                while (!p.risolta) {
+                    p = p.applica(Mossa.ChiediAiuto)
+                    if (p.stato.aiuto!!.passo!!.tecnica == tecnica) return (0 until gradino.ordinal).fold(p) { q, _ -> q.applica(Mossa.AvanzaAiuto) }
+                    p = p.applica(Mossa.AvanzaAiuto).applica(Mossa.AvanzaAiuto)
+                }
+            }
+            error("Mai trovata: $tecnica")
+        }
+
         private val risolta = nuova(Livello.ESPERTO, 4).riempi(81).let { it.copy(stato = it.stato.copy(selezione = null)) }
         private val pienaConErrore = nuova(Livello.DIFFICILE, 4).riempi(81).let { p ->
             val casella = (40..80).first { !p.data(it) }

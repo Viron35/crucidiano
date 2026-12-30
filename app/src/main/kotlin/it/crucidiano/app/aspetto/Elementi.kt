@@ -21,18 +21,22 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -148,6 +152,24 @@ fun Scelta(
         horizontalAlignment = allineamento,
         verticalArrangement = Arrangement.Center,
     ) { contenuto() }
+}
+
+/** Una voce che si accende e si spegne: la casella si segna a penna, come su un modulo. */
+@Composable
+fun Spunta(testo: String, attiva: Boolean, onCambia: (Boolean) -> Unit) {
+    val penna = LocalPenna.current.colore
+    val misura = rememberTextMeasurer()
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .toggleable(attiva, role = Role.Switch, onValueChange = onCambia).padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Spacer(
+            Modifier.size(28.dp).background(Colori.Casella).border(1.5.dp, Colori.Inchiostro)
+                .drawBehind { if (attiva) scrivi(misura, 'X', AMano, 1.05f, penna, Offset.Zero, size) },
+        )
+        Testo(testo, Stili.Corpo.copy(fontSize = 16.sp), Modifier.weight(1f))
+    }
 }
 
 /** Misura che non segue la dimensione del carattere di sistema: per testata, griglie e simboli. */
