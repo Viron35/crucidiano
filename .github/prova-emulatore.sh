@@ -126,6 +126,8 @@ installatore() {
       sleep 1
     done
     schermo; echo "::warning::Tentativo $T: l'installazione non si è aperta. Sullo schermo: $(grep -oE 'text="(Cerc|Scaric|GitHub|Il file|È già)[^"]*"' "$USCITA/schermo.xml" | tr '\n' ' ')"
+    # Una riga per ogni ricerca fallita: se non aumentano, si è perso il tocco.
+    adb logcat -d -s Crucidiano | grep -E "Aggiornamento non riuscito|Exception" | tail -6 || true
   done
   fallisce "L'installatore non si è aperto"
 }
@@ -143,7 +145,10 @@ else
   adb shell am force-stop "$APP"; adb shell cmd connectivity airplane-mode enable; sleep 3
   apri; tocca Impostazioni 'text="Rossa"'; scorri 'Informazioni e licenze'
   tocca 'Cerca aggiornamenti' 'controlla la connessione'; foto 12-senza-rete
+  # Tornata la rete, lo stesso pulsante nella stessa pagina deve funzionare.
   adb shell cmd connectivity airplane-mode disable
+  for _ in $(seq 30); do adb shell ping -c1 -W2 api.github.com > /dev/null 2>&1 && break; sleep 2; done
+  sleep 5; installatore 'text="Cerca aggiornamenti"'; sleep 3; foto 13-rete-tornata
 fi
 adb logcat -d -b main,system,crash > "$USCITA/android.log"
 if grep -E "ANR in $APP|Process: $APP|>>> $APP <<<" "$USCITA/android.log"; then
