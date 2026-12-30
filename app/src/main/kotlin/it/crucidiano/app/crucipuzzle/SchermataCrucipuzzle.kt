@@ -1,13 +1,18 @@
 package it.crucidiano.app.crucipuzzle
 
 import android.view.WindowInsetsController
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -24,28 +29,39 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.LayoutModifier
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import it.crucidiano.app.aspetto.Colori
 import it.crucidiano.app.aspetto.Disposizione
 import it.crucidiano.app.aspetto.Etichetta
 import it.crucidiano.app.aspetto.Filetto
 import it.crucidiano.app.aspetto.Stili
 import it.crucidiano.app.aspetto.Testo
 import it.crucidiano.app.impostazioni.Impostazioni
+import it.crucidiano.app.impostazioni.Mano
 import it.crucidiano.app.partita.Avviso
 import it.crucidiano.app.partita.Domanda
 import it.crucidiano.app.partita.FinePartita
 import it.crucidiano.app.partita.IntestazionePartita
 import it.crucidiano.app.partita.Menu
 import it.crucidiano.app.partita.PaginaDiGioco
+import it.crucidiano.app.partita.PannelloAiuto
 import it.crucidiano.app.partita.SchermataPartita
 import it.crucidiano.app.partita.StatoPartita
+import it.crucidiano.app.partita.Tastiera
 import it.crucidiano.motori.crucipuzzle.Chiave
 import it.crucidiano.motori.crucipuzzle.Mossa
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
@@ -105,6 +121,10 @@ fun CrucipuzzleAperto(
         val affiancato = disposizione == Disposizione.TABLET_ORIZZONTALE
         val margine = if (telefono) 8.dp else 20.dp
         val corpo = if (telefono) 15.sp else 20.sp
+        val tasti = if (telefono) 48.dp else 58.dp
+        val tastiera = tasti * 3 + 12.dp
+        BackHandler(fine == null && partita.stato.cursore != null) { onMossa(Mossa.ChiudiTastiera) }
+        BackHandler(fine == null && partita.stato.aiuto != null) { onMossa(Mossa.ChiudiAiuto) }
         PaginaDiGioco(
             disposizione, impostazioni.mano,
             Modifier.align(Alignment.TopCenter).safeDrawingPadding().widthIn(max = if (affiancato) 1200.dp else 660.dp)
@@ -123,16 +143,29 @@ fun CrucipuzzleAperto(
             comandi = {
                 if (fine != null) {
                     Column(Modifier.padding(top = 10.dp)) {
-                        LaChiave(partita.schema.chiave, corpo, svelata = true)
+                        ChiaveSvelata(partita.schema.chiave, corpo)
                         FinePartita(fine, onNuova, onPrima, Modifier.weight(1f))
                     }
                 } else {
+                    val scrive = partita.stato.cursore != null
+                    val aiuto = partita.stato.aiuto
+                    val elenco = @Composable { m: Modifier -> ParoleDaTrovare(partita, corpo, { onMossa(Mossa.ChiediAiuto(it)) }, m) }
+                    val sotto = @Composable { m: Modifier ->
+                        if (aiuto != null) AiutoCrucipuzzle(partita, aiuto, impostazioni.mano, if (telefono) 16.sp else 17.sp, onMossa, m)
+                        else Tastiera(
+                            impostazioni.mano, tasti, "Elenco", { onMossa(Mossa.ChiudiTastiera) },
+                            { onMossa(Mossa.Lettera(it)) }, { onMossa(Mossa.Cancella) }, m,
+                        )
+                    }
                     Column {
-                        LaChiave(partita.schema.chiave, corpo, svelata = false)
-                        Filetto()
-                        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
-                            Etichetta(partita.schema.tema.nome, Modifier.padding(bottom = 4.dp))
-                            Elenco(partita, corpo)
+                        ChiaveDaScrivere(partita, corpo, if (telefono) 30.dp else 42.dp, onMossa)
+                        // Tastiera e aiuto prendono il posto dell'elenco; affiancati alla griglia, c'è spazio per tutti e due.
+                        // La griglia tiene conto della tastiera anche quando è chiusa: così non cambia mai misura.
+                        Column(Modifier.weight(1f).then(Riserva(tastiera))) {
+                            if (affiancato || !scrive && aiuto == null) elenco(Modifier.weight(1f))
+                            else if (scrive) Spacer(Modifier.weight(1f))
+                            if (scrive) sotto(Modifier)
+                            else if (aiuto != null) sotto(if (affiancato) Modifier.height(tastiera + 30.dp) else Modifier)
                         }
                     }
                 }
@@ -163,8 +196,10 @@ private fun ParolaInCorso(partita: PartitaCrucipuzzle, segnate: List<Int>, finit
                 when {
                     salvataggioFallito -> "Mossa non salvata: memoria piena?"
                     finita -> null
-                    partita.trovateTutte -> "Trovate tutte: ora leggi le lettere rimaste"
                     partita.stato.prima != null -> "Ora tocca l’ultima lettera della parola"
+                    partita.chiavePiena && !partita.chiaveGiusta -> "La chiave non è giusta"
+                    partita.trovateTutte -> "Trovate tutte: ora scrivi la chiave"
+                    partita.chiaveGiusta -> "Chiave giusta. ${partita.progresso()}"
                     partita.stato.trovate.isEmpty() -> "Trascina dalla prima all’ultima lettera"
                     else -> partita.progresso()
                 },
@@ -173,8 +208,9 @@ private fun ParolaInCorso(partita: PartitaCrucipuzzle, segnate: List<Int>, finit
     }
 }
 
-/** A che punto è: "Nessuna parola su dodici", "Sette parole su dodici". */
+/** A che punto è: "Nessuna parola su dodici", "Sette parole su dodici", "Manca solo la chiave". */
 fun PartitaCrucipuzzle.progresso(): String {
+    if (trovateTutte) return "Manca solo la chiave"
     val trovate = when (val quante = stato.trovate.size) {
         0 -> "Nessuna parola"
         1 -> "Una parola"
@@ -183,20 +219,62 @@ fun PartitaCrucipuzzle.progresso(): String {
     return "$trovate su ${inLettere(schema.parole.size)}"
 }
 
-/** Cosa si leggerà nelle lettere rimaste. */
+/** L'indizio e le caselle in cui scrivere ciò che si legge nelle lettere rimaste. */
 @Composable
-private fun LaChiave(chiave: Chiave, corpo: TextUnit, svelata: Boolean) = Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-    val centrato = if (svelata) TextAlign.Center else TextAlign.Start
-    Etichetta("La chiave", if (svelata) Modifier.align(Alignment.CenterHorizontally) else Modifier)
-    if (svelata) {
-        Testo(chiave.testo, Stili.Titolo.copy(fontSize = 25.sp, textAlign = centrato), Modifier.fillMaxWidth().padding(vertical = 4.dp))
-        Testo(chiave.indizio, Stili.Corpo.copy(fontSize = corpo, textAlign = centrato), Modifier.fillMaxWidth())
-    } else {
-        val parole = chiave.testo.split(' ', '’').count { it.isNotEmpty() }
-        val lettere = "${lettere(chiave.testo).length} lettere"
-        Testo(
-            "${chiave.indizio} (${if (parole > 1) "$parole parole, " else ""}$lettere)",
-            Stili.Corpo.copy(fontSize = corpo * 1.1f, fontWeight = FontWeight.Medium), Modifier.padding(top = 2.dp),
-        )
+private fun ChiaveDaScrivere(partita: PartitaCrucipuzzle, corpo: TextUnit, caselle: Dp, onMossa: (Mossa) -> Unit) =
+    Column(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp)) {
+        Row(Modifier.padding(bottom = 5.dp), Arrangement.spacedBy(10.dp)) {
+            Etichetta("La chiave", Modifier.alignByBaseline())
+            Testo(
+                partita.schema.chiave.indizio, Stili.Corpo.copy(fontSize = corpo * 1.1f, fontWeight = FontWeight.Medium),
+                Modifier.alignByBaseline().weight(1f),
+            )
+        }
+        CaselleChiave(partita, caselle, onMossa)
     }
+
+@Composable
+private fun ChiaveSvelata(chiave: Chiave, corpo: TextUnit) = Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+    val centrato = TextAlign.Center
+    Etichetta("La chiave", Modifier.align(Alignment.CenterHorizontally))
+    Testo(chiave.testo, Stili.Titolo.copy(fontSize = 25.sp, textAlign = centrato), Modifier.fillMaxWidth().padding(vertical = 4.dp))
+    Testo(chiave.indizio, Stili.Corpo.copy(fontSize = corpo, textAlign = centrato), Modifier.fillMaxWidth())
+}
+
+@Composable
+private fun ParoleDaTrovare(partita: PartitaCrucipuzzle, corpo: TextUnit, onAiuto: (Int) -> Unit, modifier: Modifier) = Column(modifier) {
+    Filetto()
+    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 5.dp)) {
+        Elenco(partita, corpo, onAiuto)
+        // In fondo, perché con molte parole lo spazio in vista deve andare tutto a loro.
+        Row(Modifier.padding(top = 5.dp), Arrangement.spacedBy(12.dp)) {
+            Etichetta(partita.schema.tema.nome, Modifier.alignByBaseline())
+            if (!partita.trovateTutte) Testo(
+                "Tocca una parola per un aiuto", Stili.Corsivo.copy(fontSize = corpo * 0.95f, textAlign = TextAlign.End),
+                Modifier.alignByBaseline().weight(1f), Colori.Secondario,
+            )
+        }
+    }
+}
+
+/** I due gradini dell'aiuto su una parola: dove comincia, poi la parola intera. */
+@Composable
+private fun AiutoCrucipuzzle(
+    partita: PartitaCrucipuzzle, parola: Int, mano: Mano, corpo: TextUnit, onMossa: (Mossa) -> Unit, modifier: Modifier,
+) {
+    val cominciato = parola in partita.stato.aiutate
+    PannelloAiuto(
+        "Aiuto", partita.schema.parole[parola].testo,
+        if (cominciato) "La prima lettera è cerchiata nella griglia." else "Posso cerchiare la sua prima lettera nella griglia.",
+        if (cominciato) "Tutta la parola" else "Prima lettera", mano,
+        { onMossa(Mossa.AvanzaAiuto) }, { onMossa(Mossa.ChiudiAiuto) }, modifier, corpo,
+    )
+}
+
+/** Dice alla pagina di aver bisogno sempre di [altezza], qualunque cosa ci sia dentro. */
+private class Riserva(private val altezza: Dp) : LayoutModifier {
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints) =
+        measurable.measure(constraints).let { layout(it.width, it.height) { it.place(0, 0) } }
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(measurable: IntrinsicMeasurable, width: Int) = altezza.roundToPx()
 }

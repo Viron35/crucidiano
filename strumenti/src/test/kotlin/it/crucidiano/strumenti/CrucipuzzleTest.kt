@@ -59,6 +59,7 @@ class CrucipuzzleTest {
             assertEquals(dove, lettere(s.chiave.testo), rimaste)
             assertTrue("$dove: ${s.chiave}", rimaste.length in if (lato == 8) 4..10 else 12..25)
             assertTrue("$dove: indizio", s.chiave.indizio.isNotEmpty())
+            assertEquals("$dove: ${s.chiave}", rimaste.length, s.chiave.gruppi.sum())
             for (v in contenuti.vietate) for (lettura in s.letture(v)) {
                 assertTrue("$dove: $v", s.parole.any { it.caselle(lato).containsAll(lettura) })
             }

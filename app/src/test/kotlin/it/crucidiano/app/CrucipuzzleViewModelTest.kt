@@ -7,12 +7,14 @@ import it.crucidiano.app.crucipuzzle.nuovoCrucipuzzle
 import it.crucidiano.app.dati.Creazione
 import it.crucidiano.app.dati.Esito
 import it.crucidiano.app.dati.partita
+import it.crucidiano.app.partita.Fine
 import it.crucidiano.app.partita.StatoPartita
 import it.crucidiano.app.partita.Vibrazione
 import it.crucidiano.motori.Livello
 import it.crucidiano.motori.crucipuzzle.Mossa
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
 import it.crucidiano.motori.crucipuzzle.Tema
+import it.crucidiano.motori.lettere
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -34,12 +36,16 @@ class CrucipuzzleViewModelTest : ConArchivio() {
 
     private fun partita(id: String) = runBlocking { archivio.leggi(id)!! }.partita() as PartitaCrucipuzzle
 
-    @Test fun `si gioca, si salva da solo e la soluzione chiude la partita`() {
+    @Suppress("UNCHECKED_CAST")
+    private fun CrucipuzzleViewModel.aperta() = stato.value as StatoPartita.Aperta<PartitaCrucipuzzle>
+    private fun apri(id: String) = CrucipuzzleViewModel(id, archivio) { 0 }.also { m ->
+        aspetta("partita aperta") { m.stato.value is StatoPartita.Aperta<*> }
+    }
+
+    @Test fun `si gioca, si salva da solo e la chiave finisce la partita`() {
         val id = crea(SceltaCrucipuzzle(Tema.MUSICA, 8, Livello.DIFFICILE))
-        val modello = CrucipuzzleViewModel(id, archivio) { 0 }
-        @Suppress("UNCHECKED_CAST")
-        fun aperta() = modello.stato.value as StatoPartita.Aperta<PartitaCrucipuzzle>
-        aspetta("partita aperta") { modello.stato.value is StatoPartita.Aperta<*> }
+        val modello = apri(id)
+        fun aperta() = modello.aperta()
         assertEquals(listOf(Tema.MUSICA, 8), aperta().partita.schema.run { listOf(tema, lato) })
 
         fun sentita() = modello.vibrazioni.tryReceive().getOrNull()
@@ -52,9 +58,26 @@ class CrucipuzzleViewModelTest : ConArchivio() {
         assertNull("resta aperta: manca la chiave", aperta().fine)
         aspetta("salvataggio") { partita(id) == aperta().partita }
 
-        modello.mostraSoluzione()
-        assertEquals(Esito.CHIUSA, aperta().fine!!.esito)
+        modello.gioca(Mossa.ScegliChiave(0))
+        val chiave = lettere(aperta().partita.schema.chiave.testo)
+        for (c in chiave.dropLast(1)) modello.gioca(Mossa.Lettera(c))
+        assertNull(sentita()); assertNull(aperta().fine)
+        modello.gioca(Mossa.Lettera(chiave.last()))
+        assertEquals(Vibrazione.FINE, sentita())
+        assertEquals(Fine(Esito.FINITA, 0, 0), aperta().fine)
+        assertNull("la tastiera si chiude", aperta().partita.stato.cursore)
+        modello.gioca(Mossa.Cancella); assertEquals("a partita finita non si scrive più", 100, aperta().partita.percentuale)
         aspetta("registro") { runBlocking { base.partite().conclusioni() }.singleOrNull()?.formato == "8" }
+    }
+
+    @Test fun `la soluzione chiude la partita e gli aiuti restano contati`() {
+        val modello = apri(crea(SceltaCrucipuzzle(Tema.ARTE, 8, Livello.FACILE)))
+        modello.gioca(Mossa.ChiediAiuto(1)); modello.gioca(Mossa.AvanzaAiuto); modello.gioca(Mossa.AvanzaAiuto)
+        modello.gioca(Mossa.ChiediAiuto(2)); modello.gioca(Mossa.AvanzaAiuto); modello.gioca(Mossa.ChiediAiuto(3))
+        modello.mostraSoluzione()
+        assertEquals(Fine(Esito.CHIUSA, 0, 2), modello.aperta().fine)
+        assertNull(modello.aperta().partita.stato.aiuto)
+        aspetta("registro") { runBlocking { base.partite().conclusioni() }.singleOrNull()?.aiuti == 2 }
     }
 
     @Test fun `ricorda le scelte, i tempi e le chiavi uscite`() {

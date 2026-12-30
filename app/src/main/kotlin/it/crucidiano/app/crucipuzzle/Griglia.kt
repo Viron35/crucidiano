@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -43,11 +44,7 @@ import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
 import it.crucidiano.motori.crucipuzzle.aggancia
 import it.crucidiano.motori.crucipuzzle.tratto
 import kotlinx.coroutines.launch
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.hypot
-import kotlin.math.max
-import kotlin.math.sin
+import kotlin.math.atan2
 
 private const val OVALE = 250
 private const val SVANISCE = 200
@@ -152,10 +149,7 @@ private fun Disegno(
             fun DrawScope.lettera(c: Int, peso: FontWeight, colore: Color) =
                 scrivi(misura, schema.griglia[c], Lettura, 0.6f, colore, origine(c), interno, peso)
 
-            val ovali = schema.parole.mapIndexed { i, n ->
-                val caselle = n.caselle(lato)
-                ovale(centro(caselle.first()), centro(caselle.last()), passo * 0.4f, seme = i)
-            }
+            val ovali = schema.parole.map { n -> n.caselle(lato).let { ovale(centro(it.first()), centro(it.last()), passo * 0.4f) } }
             val lettere = obtainGraphicsLayer().apply {
                 record {
                     for (c in schema.griglia.indices) lettera(c, FontWeight.SemiBold, Colori.Inchiostro)
@@ -181,6 +175,11 @@ private fun Disegno(
             }
             onDrawBehind {
                 drawRect(Colori.Casella)
+                for (i in corrente.stato.aiutate - corrente.stato.trovate) {
+                    val inizio = centro(schema.parole[i].caselle(lato).first())
+                    drawCircle(Colori.Selezione, passo * 0.42f, inizio)
+                    drawCircle(Colori.Secondario, passo * 0.42f, inizio, style = tratto)
+                }
                 val finita = mostra || corrente.trovateTutte
                 if (!finita || piccola) {
                     lasciate().let { (caselle, presenza) -> fascia(caselle, presenza) }
@@ -193,7 +192,8 @@ private fun Disegno(
                 val ultima = corrente.stato.trovate.lastOrNull()
                 for (i in corrente.stato.trovate) {
                     val quanto = if (i == ultima) tracciato() else 1f
-                    drawPath(if (quanto < 1f) parte(ovali[i], quanto) else ovali[i], penna.colore, style = tratto)
+                    val colore = if (i in corrente.stato.svelate) Colori.Secondario else penna.colore // a penna scrive solo chi gioca
+                    drawPath(if (quanto < 1f) parte(ovali[i], quanto) else ovali[i], colore, style = tratto)
                 }
                 drawRect(Colori.Inchiostro, Offset(bordo / 2, bordo / 2), Size(size.width - bordo, size.height - bordo), style = Stroke(bordo))
             }
@@ -206,35 +206,17 @@ private fun parte(percorso: Path, quanto: Float) = Path().also {
     misura.getSegment(0f, misura.length * quanto, it, startWithMoveTo = true)
 }
 
-/**
- * Un ovale tracciato a mano attorno a una parola: il giro non è perfetto e alla fine supera un poco l'inizio.
- * Il [seme] lo rende diverso da parola a parola, ma sempre uguale per la stessa.
- */
-private fun ovale(da: Offset, a: Offset, raggio: Float, seme: Int): Path {
-    val lunghezza = hypot(a.x - da.x, a.y - da.y)
-    val asse = (a - da) / lunghezza
-    val lato = Offset(-asse.y, asse.x)
-    val giro = 2 * lunghezza + 2 * PI.toFloat() * raggio
-    val coda = raggio * 1.1f
-    val fase = seme * 2.4f
-    val punti = ((giro + coda) / (raggio * 0.1f)).toInt()
+/** L'ovale attorno a una parola: due lati dritti e due mezzi cerchi, chiuso. */
+private fun ovale(da: Offset, a: Offset, raggio: Float): Path {
+    val asse = a - da
+    val lato = Offset(-asse.y, asse.x) / asse.getDistance() * raggio
+    val gradi = Math.toDegrees(atan2(asse.y, asse.x).toDouble()).toFloat()
     return Path().apply {
-        for (i in 0..punti) {
-            val t = (giro + coda) * i / punti
-            val s = t % giro
-            // Quattro tratti: il lato di sopra, la curva in fondo, il lato di sotto, la curva all'inizio.
-            val mezzoGiro = PI.toFloat() * raggio
-            val (centro, angolo) = when {
-                s < lunghezza -> da + asse * s to 0f
-                s < lunghezza + mezzoGiro -> a to (s - lunghezza) / raggio
-                s < 2 * lunghezza + mezzoGiro -> a - asse * (s - lunghezza - mezzoGiro) to PI.toFloat()
-                else -> da to PI.toFloat() + (s - 2 * lunghezza - mezzoGiro) / raggio
-            }
-            // I due capi partono e finiscono un poco in fuori, così si incrociano invece di sovrapporsi.
-            val capo = max(0f, max(coda - t, t - giro)) / coda
-            val ampiezza = raggio * (1 + 0.05f * sin(fase + 5 * t / giro) + 0.2f * capo)
-            val punto = centro - lato * (cos(angolo) * ampiezza) + asse * (sin(angolo) * ampiezza)
-            if (i == 0) moveTo(punto.x, punto.y) else lineTo(punto.x, punto.y)
-        }
+        (da - lato).let { moveTo(it.x, it.y) }
+        (a - lato).let { lineTo(it.x, it.y) }
+        arcTo(Rect(a, raggio), gradi - 90, 180f, forceMoveTo = false)
+        (da + lato).let { lineTo(it.x, it.y) }
+        arcTo(Rect(da, raggio), gradi + 90, 180f, forceMoveTo = false)
+        close()
     }
 }

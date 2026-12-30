@@ -15,9 +15,16 @@ class CrucipuzzleViewModel(id: String, archivio: ArchivioPartite, adesso: () -> 
         val prima = inCorso ?: return
         val dopo = prima.applica(mossa)
         if (dopo == prima) return
+        if (dopo.finita) {
+            vibrazioni.trySend(Vibrazione.FINE)
+            return concludi(dopo.ferma(), Esito.FINITA)
+        }
         if (dopo.stato.trovate != prima.stato.trovate) vibrazioni.trySend(Vibrazione.TROVATA)
         cambia(dopo)
     }
 
-    fun mostraSoluzione() { inCorso?.let { concludi(it.copy(stato = it.stato.copy(prima = null)), Esito.CHIUSA) } }
+    fun mostraSoluzione() { inCorso?.let { concludi(it.ferma(), Esito.CHIUSA) } }
+
+    /** A partita finita non resta niente di scelto o di aperto. */
+    private fun PartitaCrucipuzzle.ferma() = copy(stato = stato.copy(prima = null, cursore = null, aiuto = null))
 }

@@ -148,13 +148,14 @@ Se a una parola manca una definizione del livello scelto si usa la più vicina, 
 - Trascinamento dalla prima all'ultima lettera o viceversa, agganciato alla direzione più vicina; oppure due tocchi. La parola in corso si legge sopra la griglia; da fermo, lì c'è a che punto si è.
 - Le parole dell'elenco sono in maiuscolo, con accenti e spazi, in ordine alfabetico e su più colonne che scorrono se non ci stanno.
 - Annulla e Ripeti non ci sono: sulla griglia restano solo parole giuste.
-- Parola giusta: ovale a penna, vibrazione, voce barrata. Selezione sbagliata: il tratto svanisce, senza penalità.
-- **Chiave**: caselle vuote raggruppate per parola. Toccandole compare la tastiera al posto dell'elenco. Si può scrivere in qualsiasi momento.
+- Parola giusta: ovale regolare del colore della penna, vibrazione, voce barrata. Selezione sbagliata: il tratto svanisce, senza penalità.
+- **Chiave**: caselle vuote raggruppate per parola, su una o due righe. Toccandole compare la tastiera al posto dell'elenco; sul tablet orizzontale stanno insieme. Si può scrivere in qualsiasi momento. "Elenco" o Indietro chiudono la tastiera.
+- Dopo una lettera si passa alla prossima casella vuota; se più avanti sono tutte piene, a quella accanto. Canc svuota la casella; se è già vuota, torna indietro e svuota la precedente.
 - Trovata l'ultima parola, le lettere rimaste si evidenziano.
 - La percentuale conta la chiave come una parola in più: arriva a 100 solo a partita finita.
 
-**Aiuti**: scelta una parola dall'elenco, prima il cerchio sulla lettera iniziale, poi la parola intera.
-**Fine**: tutte le parole trovate **e** chiave corretta. Se la chiave è piena ma sbagliata, l'app lo dice.
+**Aiuti**: scelta una parola dall'elenco, prima il cerchio sulla lettera iniziale, poi la parola intera. Aprire l'aiuto non costa; i due gradini sulla stessa parola contano come uno. Le parole segnate dall'app hanno l'ovale grigio.
+**Fine**: tutte le parole trovate **e** chiave corretta, in qualsiasi ordine. Se la chiave è piena ma sbagliata, l'app lo dice.
 **Gesto Indietro**: con la navigazione a gesti, trascinare dal bordo vuol dire Indietro. Android lascia escludere solo 200 dp di altezza, meno della griglia, a meno di nascondere la barra di navigazione: durante la partita quindi la barra è nascosta e torna con una passata dal bordo. Per uscire servono due passate, oppure la freccia in alto. La prima volta Android mostra un suo avviso sullo schermo intero, da confermare con un tocco. Con i tre pulsanti non cambia nulla.
 
 ## 6. Sudoku
@@ -251,7 +252,7 @@ tocco → ViewModel → motori: nuovo stato = applica(stato, mossa) → schermo
 
 ### 9.2 Formato degli schemi
 
-Ogni JSON porta il numero di versione `v`. Le versioni vecchie si leggono sempre. Lo stato del sudoku è alla 2 dalla 0.3.0 (aiuti, verifica, cifra attiva).
+Ogni JSON porta il numero di versione `v`. Le versioni vecchie si leggono sempre. Lo stato del sudoku è alla 2 dalla 0.3.0 (aiuti, verifica, cifra attiva), quello del crucipuzzle dalla 0.5.0 (chiave scritta, aiuti).
 
 ```json
 {"v":1,"gioco":"sudoku","livello":"MEDIO","date":"…81 caratteri, punto se vuota…","soluzione":"…81 cifre…"}
@@ -389,6 +390,7 @@ Come si verifica: **T** test automatico, **F** fotografia delle schermate, **D**
 | P4 | Nessuna parola vietata in nessuna direzione, salvo dentro una parola da trovare | T |
 | P5 | Trascinamento preciso sul 12×12 del telefono: 20 parole di fila senza selezioni sbagliate né ritorni indietro involontari | D |
 | P6 | Sull'S24 si crea entro 1 secondo | D |
+| P7 | La partita finisce solo con tutte le parole e la chiave giusta, anche se cominciata con la 0.4.0 | T |
 
 ### Parole crociate
 

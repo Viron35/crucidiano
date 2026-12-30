@@ -3,19 +3,30 @@ package it.crucidiano.motori.crucipuzzle
 import it.crucidiano.motori.Formato
 import it.crucidiano.motori.Gioco
 import it.crucidiano.motori.Partita
+import it.crucidiano.motori.lettere
 import kotlinx.serialization.Serializable
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.roundToInt
 
-/** Le parole [trovate], con il loro posto nell'elenco e nell'ordine in cui sono state trovate. */
+/** Le parole sono indicate dal loro posto nell'elenco. Quelle [trovate] sono nell'ordine in cui sono state trovate. */
 @Serializable
 data class StatoCrucipuzzle(
-    val v: Int = 1,
+    val v: Int = 2,
     val trovate: Set<Int> = emptySet(),
     /** La prima lettera toccata, quando si segna una parola con due tocchi. */
     val prima: Int? = null,
+    /** Ciò che si è scritto della chiave, con uno spazio per ogni casella vuota prima dell'ultima lettera. */
+    val chiave: String = "",
+    /** La casella della chiave in cui si scrive. C'è solo finché la tastiera è aperta. */
+    val cursore: Int? = null,
+    /** La parola di cui si sta guardando l'aiuto. */
+    val aiuto: Int? = null,
+    /** Le parole di cui l'app ha mostrato almeno la prima lettera. */
+    val aiutate: Set<Int> = emptySet(),
+    /** Quelle, tra le [aiutate], che l'app ha segnato per intero. */
+    val svelate: Set<Int> = emptySet(),
 )
 
 sealed interface Mossa {
@@ -23,6 +34,17 @@ sealed interface Mossa {
     data class Tocca(val casella: Int) : Mossa
     /** Un trascinamento dalla prima all'ultima lettera, o viceversa. */
     data class Traccia(val da: Int, val a: Int) : Mossa
+    /** Sceglie una casella della chiave e apre la tastiera. */
+    data class ScegliChiave(val posto: Int) : Mossa
+    data class Lettera(val lettera: Char) : Mossa
+    /** Svuota la casella della chiave; se è già vuota, torna indietro e svuota la precedente. */
+    data object Cancella : Mossa
+    data object ChiudiTastiera : Mossa
+    /** Apre l'aiuto su una parola dell'elenco. Finché non si va avanti non costa niente. */
+    data class ChiediAiuto(val parola: Int) : Mossa
+    /** Prima mostra la lettera iniziale, poi segna la parola intera. */
+    data object AvanzaAiuto : Mossa
+    data object ChiudiAiuto : Mossa
 }
 
 data class PartitaCrucipuzzle(
@@ -32,25 +54,67 @@ data class PartitaCrucipuzzle(
     override val livello get() = schema.livello
     override val lato get() = schema.lato
     override val tema get() = schema.tema.name
-    override val aiuti get() = 0
+    /** I due gradini dell'aiuto sulla stessa parola contano come uno. */
+    override val aiuti get() = stato.aiutate.size
     override fun schemaInTesto() = Formato.scrivi(schema)
     override fun statoInTesto() = Formato.scrivi(stato)
 
     val trovateTutte get() = stato.trovate.size == schema.parole.size
 
+    /** La lettera scritta in una casella della chiave, o null se è vuota. */
+    fun scritta(posto: Int): Char? = stato.chiave.getOrNull(posto)?.takeIf { it != ' ' }
+    val chiavePiena get() = schema.rimaste.indices.all { scritta(it) != null }
+    val chiaveGiusta get() = stato.chiave == lettere(schema.chiave.testo)
+
+    val finita get() = trovateTutte && chiaveGiusta
+
     /** La chiave conta come una parola in più: senza, la partita non è finita. */
-    override val percentuale get() = stato.trovate.size * 100 / (schema.parole.size + 1)
+    override val percentuale
+        get() = (stato.trovate.size + if (chiaveGiusta) 1 else 0) * 100 / (schema.parole.size + 1)
 
     fun applica(mossa: Mossa): PartitaCrucipuzzle = when (mossa) {
-        is Mossa.Traccia -> traccia(mossa.da, mossa.a)
-        is Mossa.Tocca -> {
-            val prima = stato.prima
-            when {
-                prima == mossa.casella -> copy(stato = stato.copy(prima = null))
-                prima == null || tratto(schema.lato, prima, mossa.casella) == null ->
-                    copy(stato = stato.copy(prima = mossa.casella))
-                else -> traccia(prima, mossa.casella)
-            }
+        // Toccare la griglia toglie l'aiuto: serve per andare a cercare la parola.
+        is Mossa.Traccia -> con(aiuto = null).traccia(mossa.da, mossa.a)
+        is Mossa.Tocca -> con(aiuto = null).tocca(mossa.casella)
+        is Mossa.ScegliChiave -> con(cursore = mossa.posto, aiuto = null)
+        is Mossa.Lettera -> stato.cursore?.let { scrivi(it, mossa.lettera).con(cursore = dopo(it)) } ?: this
+        Mossa.Cancella -> when (val qui = stato.cursore) {
+            null -> this
+            else -> (if (scritta(qui) != null) qui else (qui - 1).coerceAtLeast(0)).let { scrivi(it, ' ').con(cursore = it) }
+        }
+        Mossa.ChiudiTastiera -> con(cursore = null)
+        is Mossa.ChiediAiuto -> if (mossa.parola in stato.trovate) this else con(cursore = null, aiuto = mossa.parola)
+        Mossa.AvanzaAiuto -> when (val parola = stato.aiuto) {
+            null -> this
+            !in stato.aiutate -> copy(stato = stato.copy(aiutate = stato.aiutate + parola))
+            else -> copy(
+                stato = stato.copy(trovate = stato.trovate + parola, svelate = stato.svelate + parola, prima = null, aiuto = null),
+            )
+        }
+        Mossa.ChiudiAiuto -> con(aiuto = null)
+    }
+
+    private fun con(cursore: Int? = stato.cursore, aiuto: Int? = stato.aiuto) =
+        copy(stato = stato.copy(cursore = cursore, aiuto = aiuto))
+
+    private fun scrivi(posto: Int, lettera: Char) = copy(
+        stato = stato.copy(
+            chiave = schema.rimaste.indices.map { if (it == posto) lettera else scritta(it) ?: ' ' }.joinToString("").trimEnd(),
+        ),
+    )
+
+    /** Dove si scrive dopo: la prossima casella vuota; se più avanti sono tutte piene, quella accanto. */
+    private fun dopo(posto: Int): Int {
+        val ultima = schema.rimaste.lastIndex
+        return (posto + 1..ultima).firstOrNull { scritta(it) == null } ?: (posto + 1).coerceAtMost(ultima)
+    }
+
+    private fun tocca(casella: Int): PartitaCrucipuzzle {
+        val prima = stato.prima
+        return when {
+            prima == casella -> copy(stato = stato.copy(prima = null))
+            prima == null || tratto(schema.lato, prima, casella) == null -> copy(stato = stato.copy(prima = casella))
+            else -> traccia(prima, casella)
         }
     }
 

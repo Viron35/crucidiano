@@ -213,6 +213,26 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
         Crucipuzzle(Aperta(crucipuzzle(Tema.NATURA, 10, Livello.MEDIO, 99)))
     }
 
+    /** La frase più lunga, scritta a metà. */
+    @Test fun crucipuzzleChiave() = fotografa("crucipuzzle-chiave") {
+        Crucipuzzle(Aperta(frasePiuLunga.scrivi("LAPRI")))
+    }
+
+    @Test fun crucipuzzleChiaveSbagliata() = fotografa("crucipuzzle-chiave-sbagliata", Penna.ROSSA) {
+        val partita = crucipuzzle(Tema.CUCINA, 8, Livello.DIFFICILE, 5)
+        Crucipuzzle(Aperta(partita.scrivi("ABCDEFGHIJ".take(partita.schema.rimaste.size))), Impostazioni(mano = Mano.SINISTRA))
+    }
+
+    /** Il primo gradino dell'aiuto è già sulla griglia, insieme a una parola segnata dall'app. */
+    @Test fun crucipuzzleAiuto() = fotografa("crucipuzzle-aiuto") {
+        val partita = crucipuzzle(Tema.GEOGRAFIA, 12, Livello.DIFFICILE, 7).aiuta(9).aiuta(9).aiuta(12)
+        Crucipuzzle(Aperta(partita))
+    }
+
+    @Test fun crucipuzzleRisolto() = fotografa("crucipuzzle-risolto") {
+        Crucipuzzle(Aperta(crucipuzzle(Tema.STORIA, 10, Livello.MEDIO, 99), Fine(Esito.FINITA, 312_000, 2)))
+    }
+
     @Test fun crucipuzzleSoluzione() = fotografa("crucipuzzle-soluzione", Penna.NERA) {
         Crucipuzzle(Aperta(crucipuzzle(Tema.CINEMA, 12, Livello.DIFFICILE, 6), Fine(Esito.CHIUSA, 312_000, 0)))
     }
@@ -279,15 +299,26 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
         private val parole by lazy { runBlocking { ApplicationProvider.getApplicationContext<CrucidianoApp>().parole.await() } }
 
         /** Un crucipuzzle con le prime [trovate] parole già segnate. */
-        private fun crucipuzzle(tema: Tema, lato: Int, livello: Livello, trovate: Int) =
-            PartitaCrucipuzzle(generaCrucipuzzle(parole, tema, lato, livello, Random(4))!!).let { nuova ->
+        private fun crucipuzzle(tema: Tema, lato: Int, livello: Livello, trovate: Int, seme: Int = 4) =
+            PartitaCrucipuzzle(generaCrucipuzzle(parole, tema, lato, livello, Random(seme))!!).let { nuova ->
                 nuova.schema.parole.take(trovate).map { it.caselle(lato) }
                     .fold(nuova) { p, c -> p.applica(MossaCrucipuzzle.Traccia(c.first(), c.last())) }
             }
 
+        /** Tra molte griglie, quella con la chiave che occupa più spazio. */
+        private val frasePiuLunga by lazy {
+            (0..60).map { crucipuzzle(Tema.MISTO, 12, Livello.MEDIO, 9, it) }.maxBy { p -> p.schema.chiave.gruppi.let { it.sum() * 10 + it.size * 4 } }
+        }
+
+        private fun PartitaCrucipuzzle.scrivi(testo: String) =
+            testo.fold(applica(MossaCrucipuzzle.ScegliChiave(0))) { p, c -> p.applica(MossaCrucipuzzle.Lettera(c)) }
+
+        private fun PartitaCrucipuzzle.aiuta(parola: Int) =
+            applica(MossaCrucipuzzle.ChiediAiuto(parola)).applica(MossaCrucipuzzle.AvanzaAiuto)
+
         private val crucipuzzleAperti by lazy {
             listOf(
-                crucipuzzle(Tema.TECNOLOGIA, 12, Livello.DIFFICILE, 21), crucipuzzle(Tema.CUCINA, 8, Livello.FACILE, 0),
+                crucipuzzle(Tema.TECNOLOGIA, 12, Livello.DIFFICILE, 21), crucipuzzle(Tema.CUCINA, 8, Livello.FACILE, 99),
             ).mapIndexed { i, p -> PartitaAperta("c$i", Gioco.CRUCIPUZZLE, p.livello, p.percentuale, p) }
         }
 

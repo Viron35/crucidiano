@@ -26,6 +26,7 @@ import it.crucidiano.motori.Livello
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
 import it.crucidiano.motori.crucipuzzle.Tema
 import it.crucidiano.motori.inLettere
+import it.crucidiano.motori.lettere
 import it.crucidiano.motori.sudoku.PartitaSudoku
 import it.crucidiano.motori.sudoku.generaSudoku
 import kotlinx.coroutines.flow.first
@@ -115,6 +116,8 @@ class AppTest {
     }
 
     private val archivio get() = (regola.activity.application as CrucidianoApp).partite
+    /** Il gesto o il tasto di Android, non la freccia della pagina. */
+    private fun indietro() = regola.runOnUiThread { regola.activity.onBackPressedDispatcher.onBackPressed() }
     private fun aperte() = runBlocking { archivio.aperte.first() }
     private fun PartitaAperta.sudoku() = partita as PartitaSudoku
     private fun compare(testo: String) = regola.waitUntil(10_000) {
@@ -181,7 +184,7 @@ class AppTest {
 
         regola.onNodeWithContentDescription("Menu").performClick(); tocca("Mostra soluzione")
         compare("Mostrare la soluzione?")
-        regola.runOnUiThread { regola.activity.onBackPressedDispatcher.onBackPressed() }
+        indietro()
         regola.onNodeWithText("Mostrare la soluzione?").assertDoesNotExist()
         casella(libera, "vuota")
 
@@ -195,7 +198,7 @@ class AppTest {
     @Test fun `l'aiuto sale di tre gradini, scrive in stampa e si conta`() {
         val partita = nuova("Facile")
         tocca("Aiuto"); compare("Dove guardare")
-        regola.runOnUiThread { regola.activity.onBackPressedDispatcher.onBackPressed() } // chiude solo l'aiuto
+        indietro() // chiude solo l'aiuto
         compare("Annulla")
         tocca("Aiuto"); tocca("Perché?"); compare("Fai la mossa")
         tocca("Fai la mossa"); compare("Fatto")
@@ -302,10 +305,25 @@ class AppTest {
         compare("Due parole su $totale. Livello medio.")
         premi("Crucipuzzle: riprendi"); compare("Due parole su $totale")
 
-        for (n in schema.parole.drop(2)) n.caselle(10).let { trascina(it.first(), it.last(), 10, veloce = true) }
-        compare("Trovate tutte: ora leggi le lettere rimaste")
-        regola.onNodeWithContentDescription("Menu").performClick(); tocca("Mostra soluzione")
-        compare("Mostrare la soluzione?"); tocca("Mostra soluzione"); compare("SOLUZIONE")
+        // Un aiuto in due gradini sulla terza parola, e la seconda metà delle parole con trascinamenti veloci.
+        val terza = schema.parole[2].testo
+        tocca(terza); compare("Posso cerchiare la sua prima lettera nella griglia.")
+        indietro(); compare("Tocca una parola per un aiuto") // toglie l'aiuto, non la partita
+        tocca(terza); tocca("Prima lettera"); compare("La prima lettera è cerchiata nella griglia.")
+        tocca("Tutta la parola"); compare("Tre parole su $totale")
+        for (n in schema.parole.drop(3)) n.caselle(10).let { trascina(it.first(), it.last(), 10, veloce = true) }
+        compare("Trovate tutte: ora scrivi la chiave")
+
+        val chiave = lettere(schema.chiave.testo)
+        fun casella(posto: Int) = regola.onNodeWithContentDescription("Chiave, casella ${posto + 1}:", substring = true)
+        fun batti(lettera: Char) = regola.onNodeWithContentDescription("Lettera $lettera").performClick()
+        casella(0).performClick(); chiave.dropLast(1).forEach(::batti)
+        batti(if (chiave.last() == 'X') 'Y' else 'X'); compare("La chiave non è giusta")
+        indietro(); compare(terza) // chiude la tastiera
+        regola.onNodeWithContentDescription("Indietro").performClick(); compare("Manca solo la chiave. Livello medio.")
+        premi("Crucipuzzle: riprendi"); compare("La chiave non è giusta")
+        casella(chiave.lastIndex).performClick(); premi("Cancella"); compare("Trovate tutte: ora scrivi la chiave")
+        batti(chiave.last()); compare("RISOLTO"); compare("Aiuti usati: 1")
         regola.onNodeWithText(schema.chiave.testo).assertExists()
         regola.waitUntil(5_000) { aperte().isEmpty() }
         tocca("Nuova"); compare("Trascina dalla prima all’ultima lettera")

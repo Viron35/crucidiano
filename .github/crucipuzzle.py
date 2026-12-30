@@ -1,4 +1,7 @@
-"""Legge dallo schermo la griglia e l'elenco di un crucipuzzle e dice dove trascinare: "x1 y1 x2 y2", una riga per parola."""
+"""Legge un crucipuzzle dallo schermo.
+crucipuzzle.py <schermo.xml>             dove trascinare: "x1 y1 x2 y2 PAROLA", una riga per ogni parola in vista
+crucipuzzle.py <schermo.xml> <segnate>   le lettere che restano tolte quelle righe, cioè la chiave: una per riga
+"""
 import re, sys, unicodedata, xml.etree.ElementTree as xml
 
 nodi = list(xml.parse(sys.argv[1]).iter("node"))
@@ -19,9 +22,19 @@ def cerca(parola):
                     return f"{centro(*posti[0])} {centro(*posti[-1])}"
 
 
+if len(sys.argv) > 2:
+    posto = lambda x, y: ((int(y) - y1) * lato // (y2 - y1), (int(x) - x1) * lato // (x2 - x1))
+    coperte = set()
+    for segno in open(sys.argv[2], encoding="utf8"):
+        (r, c), (r2, c2) = posto(*segno.split()[:2]), posto(*segno.split()[2:4])
+        passi = max(abs(r2 - r), abs(c2 - c))
+        coperte |= {(r + (r2 - r) // passi * i, c + (c2 - c) // passi * i) for i in range(passi + 1)}
+    print("\n".join(righe[r][c] for r in range(lato) for c in range(lato) if (r, c) not in coperte))
+    sys.exit()
+
 for n in nodi:
     parola = re.sub("[^A-Z]", "", unicodedata.normalize("NFD", n.get("text")))
     if n.get("text").isupper() and len(parola) > 2 and int(re.findall(r"\d+", n.get("bounds"))[1]) > y2:
         dove = cerca(parola)
         if dove:
-            print(dove)
+            print(dove, n.get("text"))

@@ -95,7 +95,7 @@ Senza backup automatico, se un dispositivo si rompe, si perde o viene sostituito
 | Misure | 8×8, 10×10, 12×12, uguali su telefono e tablet | Trascinamento preciso senza zoom | Anche 15×15; 10, 12 e 15 |
 | Livelli | Facile: orizzontale e verticale. Medio: anche diagonale. Difficile: tutte e 8 le direzioni | Differenza chiara, spiegabile in una riga | Modalità "solo definizioni", cinque livelli |
 | Selezione | Trascinamento con aggancio alla direzione, oppure due tocchi (prima e ultima lettera); parola in corso mostrata sopra la griglia | Naturale e precisa, il dito non nasconde nulla | Solo trascinamento, solo due tocchi |
-| Segno | Ovale a penna attorno alla parola | Come sulla carta; incroci e chiave restano leggibili | Riga sopra, evidenziatore |
+| Segno | Ovale del colore della penna attorno alla parola, **regolare** (dopo la prova della 0.4.0) | Incroci e chiave restano leggibili | Riga sopra, evidenziatore; ovale tracciato a mano, con i capi che si incrociano |
 | Finale | La chiave la scrive il giocatore, anche prima di aver trovato tutte le parole | Un ultimo piccolo enigma | Rivelazione automatica |
 | Aiuti | Prima dove inizia la parola scelta, poi la parola intera | Coerenti con le parole crociate | Anche una lettera della chiave, nessuno |
 | Elenco | Più colonne in ordine alfabetico; le parole trovate restano al loro posto, barrate | L'aspetto della pagina di enigmistica | Trovate in fondo, trovate nascoste |
@@ -216,7 +216,7 @@ Dettagli proposti in questa tappa, confermati dall'utente con l'approvazione:
 
 Le 401 [frasi per la chiave](frasi-chiave.md) sono approvate dall'utente così come proposte.
 
-Dettagli proposti in questa tappa, da confermare con l'approvazione:
+Dettagli proposti in questa tappa e confermati dall'utente:
 
 | Tema | Scelta | Motivo |
 |---|---|---|
@@ -228,3 +228,16 @@ Dettagli proposti in questa tappa, da confermare con l'approvazione:
 | Chiave finché non si può scrivere | Tutte le parole trovate lasciano la partita aperta | Si finisce con la 0.5.0, senza perdere il lavoro fatto |
 
 Nell'archivio web sono stati corretti gli accenti di circa 130 parole, 8 definizioni troppo lunghe o che contenevano la risposta, e un carattere rovinato.
+
+### Tappa 5 (30 dicembre 2026)
+
+L'utente ha chiesto l'ovale regolare, senza imperfezioni. Gli altri dettagli sono proposti, da confermare con l'approvazione:
+
+| Tema | Scelta | Motivo |
+|---|---|---|
+| Come si chiede un aiuto | Toccando la parola nell'elenco | Si sceglie la parola e basta: niente pulsanti in più, e aprirlo per sbaglio non costa |
+| Conto degli aiuti | Lettera iniziale e parola intera contano come uno | Come i tre gradini del sudoku |
+| Parola segnata dall'app | Ovale e riga grigi | A penna scrive solo chi gioca |
+| Tastiera | Prende il posto dell'elenco su telefono e tablet verticale; sul tablet orizzontale stanno insieme | In orizzontale lo spazio c'è |
+| Tema e suggerimento | Sotto l'elenco invece che sopra | Con la chiave da scrivere lo spazio sul telefono è meno: nel 12×12 le parole restano tutte in vista 53 volte su 64, invece di 22 |
+| Tutte le parole trovate | La tastiera non si apre da sola | L'elenco non sparisce mentre si sta guardando |

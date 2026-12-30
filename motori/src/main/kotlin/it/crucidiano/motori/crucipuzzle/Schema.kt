@@ -32,7 +32,10 @@ data class Nascosta(val testo: String, val p: String, val r: Int, val c: Int, va
 }
 
 @Serializable
-data class Chiave(val testo: String, val indizio: String)
+data class Chiave(val testo: String, val indizio: String) {
+    /** Quante lettere ha ogni parola della chiave, nell'ordine. */
+    val gruppi: List<Int> get() = testo.split(Regex("""[^\p{L}]+""")).map { lettere(it).length }.filter { it > 0 }
+}
 
 /** Lo schema non cambia mai dopo la creazione. */
 @Serializable

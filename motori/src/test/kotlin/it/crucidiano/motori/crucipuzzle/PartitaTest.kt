@@ -47,14 +47,93 @@ class PartitaTest {
         assertNull("trascinare annulla il primo tocco", primo.applica(Mossa.Traccia(0, 56)).stato.prima)
     }
 
+    private fun PartitaCrucipuzzle.trovaTutte() =
+        schema.parole.fold(this) { p, n -> n.caselle(8).let { p.applica(Mossa.Traccia(it.first(), it.last())) } }
+    private fun PartitaCrucipuzzle.scrivi(testo: String) = testo.fold(this) { p, c -> p.applica(Mossa.Lettera(c)) }
+
     @Test
-    fun laPercentualeArrivaACentoSoloConLaChiave() {
-        val tutte = nuova.schema.parole.fold(nuova) { p, n -> n.caselle(8).let { p.applica(Mossa.Traccia(it.first(), it.last())) } }
-        assertEquals(0, nuova.percentuale)
-        assertFalse(nuova.trovateTutte)
-        assertTrue(tutte.trovateTutte)
-        assertEquals(14 * 100 / 15, tutte.percentuale)
+    fun finisceConTutteLeParoleELaChiaveInQualsiasiOrdine() {
+        val tutte = nuova.trovaTutte()
         assertEquals("BAGEL", tutte.schema.rimaste.map { tutte.schema.griglia[it] }.joinToString(""))
+        assertEquals(listOf(0, 14 * 100 / 15), listOf(nuova.percentuale, tutte.percentuale))
+        assertTrue(tutte.trovateTutte && !tutte.finita)
+        val primaLeParole = tutte.applica(Mossa.ScegliChiave(0)).scrivi("BAGEL")
+        val chiave = nuova.applica(Mossa.ScegliChiave(0)).scrivi("BAGEL")
+        assertTrue(chiave.chiaveGiusta && !chiave.finita)
+        assertEquals(1 * 100 / 15, chiave.percentuale)
+        for (p in listOf(primaLeParole, chiave.trovaTutte())) {
+            assertTrue(p.finita)
+            assertEquals(100, p.percentuale)
+        }
+    }
+
+    @Test
+    fun laChiaveSiScriveSaltandoLeCasellePiene() {
+        assertEquals("senza tastiera non si scrive", nuova, nuova.scrivi("A").applica(Mossa.Cancella))
+        val meta = nuova.applica(Mossa.ScegliChiave(2)).scrivi("G")
+        assertEquals(listOf(null, null, 'G', null, null), (0..4).map(meta::scritta))
+        assertEquals(3, meta.stato.cursore)
+        val inizio = meta.applica(Mossa.ScegliChiave(1)).scrivi("A")
+        assertEquals("la G si salta", 3, inizio.stato.cursore)
+        val piena = inizio.scrivi("ET").applica(Mossa.ScegliChiave(0)).scrivi("B")
+        assertEquals("BAGET", piena.stato.chiave)
+        assertTrue(piena.chiavePiena && !piena.chiaveGiusta)
+        assertEquals("se è tutto pieno va accanto", 1, piena.stato.cursore)
+        val corretta = piena.applica(Mossa.ScegliChiave(4)).scrivi("L")
+        assertEquals("l'ultima resta ferma", 4, corretta.stato.cursore)
+        assertTrue(corretta.chiaveGiusta)
+        assertNull(corretta.applica(Mossa.ChiudiTastiera).stato.cursore)
+    }
+
+    @Test
+    fun cancellaSvuotaETornaIndietro() {
+        val piena = nuova.applica(Mossa.ScegliChiave(0)).scrivi("BAGEL")
+        val una = piena.applica(Mossa.Cancella)
+        assertEquals("BAGE" to 4, una.stato.run { chiave to cursore })
+        val due = una.applica(Mossa.Cancella)
+        assertEquals("BAG" to 3, due.stato.run { chiave to cursore })
+        assertEquals("" to 0, (1..9).fold(due) { p, _ -> p.applica(Mossa.Cancella) }.stato.run { chiave to cursore })
+        val buco = piena.applica(Mossa.ScegliChiave(1)).applica(Mossa.Cancella)
+        assertEquals("B GEL" to 1, buco.stato.run { chiave to cursore })
+        assertEquals("tolte tutte resta come nuova", "", piena.schema.rimaste.indices.fold(piena) { p, i ->
+            p.applica(Mossa.ScegliChiave(i)).applica(Mossa.Cancella)
+        }.stato.chiave)
+    }
+
+    @Test
+    fun lAiutoMostraPrimaLInizialePoiLaParola() {
+        val noce = nuova.schema.parole.indexOfFirst { it.testo == "NOCE" }
+        val aperto = nuova.applica(Mossa.ScegliChiave(1)).applica(Mossa.ChiediAiuto(noce))
+        assertEquals("aprirlo non costa e chiude la tastiera", listOf(0, null, noce), aperto.run { listOf(aiuti, stato.cursore, stato.aiuto) })
+        assertEquals(nuova, aperto.applica(Mossa.ChiudiAiuto))
+        val iniziale = aperto.applica(Mossa.AvanzaAiuto)
+        assertEquals(listOf(1, setOf(noce), emptySet<Int>()), iniziale.run { listOf(aiuti, stato.aiutate, stato.trovate) })
+        val intera = iniziale.applica(Mossa.AvanzaAiuto)
+        assertEquals("i due gradini contano uno", 1, intera.aiuti)
+        assertEquals(listOf(setOf(noce), setOf(noce), null), intera.stato.run { listOf(trovate, svelate, aiuto) })
+        assertEquals("su una parola trovata non c'è aiuto", intera, intera.applica(Mossa.ChiediAiuto(noce)))
+
+        val dopo = iniziale.applica(Mossa.Traccia(7, 4))
+        assertEquals("trovata dopo l'iniziale: aiutata ma non svelata", listOf(1, listOf("NOCE"), emptySet<Int>(), null),
+            dopo.run { listOf(aiuti, nomi(), stato.svelate, stato.aiuto) })
+        assertNull("toccare la griglia toglie l'aiuto", aperto.applica(Mossa.Tocca(20)).stato.aiuto)
+    }
+
+    @Test
+    fun lAiutoPuoFinireLaPartita() {
+        val quasi = nuova.applica(Mossa.ScegliChiave(0)).scrivi("BAGEL").let { p ->
+            p.schema.parole.drop(1).fold(p) { q, n -> n.caselle(8).let { q.applica(Mossa.Traccia(it.first(), it.last())) } }
+        }
+        assertFalse(quasi.finita)
+        val finita = quasi.applica(Mossa.ChiediAiuto(0)).applica(Mossa.AvanzaAiuto).applica(Mossa.AvanzaAiuto)
+        assertTrue(finita.finita)
+        assertEquals(1, finita.aiuti)
+    }
+
+    @Test
+    fun laChiaveSiDivideInParole() {
+        assertEquals(listOf(5), nuova.schema.chiave.gruppi)
+        assertEquals(listOf(6, 1, 1, 4, 1, 1, 8), Chiave("Finché c’è vita, c’è speranza", "").gruppi)
     }
 
     @Test
@@ -91,8 +170,26 @@ class PartitaTest {
         assertEquals(listOf("VANIGLIA", "CHAI"), letta.nomi())
         assertEquals(49, letta.stato.prima)
         assertEquals(Chiave("BAGEL", "Panino col buco"), letta.schema.chiave)
+        assertEquals(StatoCrucipuzzle(trovate = setOf(13, 4), prima = 49), letta.stato)
         assertEquals(testoSchema, letta.schemaInTesto())
-        assertEquals(testoStato, letta.statoInTesto())
+    }
+
+    /** Lo stato scritto dalla 0.5.0, con la chiave a metà, una parola aiutata e una svelata. Non si modifica mai. */
+    @Test
+    fun siLeggeLaVersione2() {
+        val testo = file("crucipuzzle-stato-v2.json")
+        val letta = leggi(stato = testo)
+        assertEquals(listOf("CHITARRA", "NOCE"), letta.nomi())
+        assertEquals(listOf(null, 'A', null, 'E', null), (0..4).map(letta::scritta))
+        assertEquals(StatoCrucipuzzle(2, setOf(5, 9), 49, " A E", null, 0, setOf(9, 0), setOf(9)), letta.stato)
+        assertEquals(testo, letta.statoInTesto())
+        for ((da, a) in listOf(
+            "\" A E\"" to "\" A E  \"", "\" A E\"" to "\" a E\"", "\"cursore\":null" to "\"cursore\":5", "\"aiuto\":0" to "\"aiuto\":14",
+            "\"svelate\":[9]" to "\"svelate\":[5]", "\"aiutate\":[9,0]" to "\"aiutate\":[9,-1]",
+        )) {
+            check(da in testo)
+            assertThrows("$da $a", PartitaIlleggibile::class.java) { leggi(stato = testo.replace(da, a)) }
+        }
     }
 
     @Test

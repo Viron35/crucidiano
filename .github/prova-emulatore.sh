@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prova di fumo su emulatore: gioca con l'ultima versione pubblicata, ci installa sopra quella nuova e ricontrolla tutto,
-# prova gli aiuti del sudoku, un crucipuzzle intero con i gesti di Android e alla fine l'aggiornamento dall'app, con una
-# copia che si crede vecchia.
+# prova gli aiuti del sudoku, un crucipuzzle dall'inizio alla fine con i gesti di Android e l'aggiornamento dall'app, con
+# una copia che si crede vecchia.
 set -Eeuo pipefail
 APK=$1 VECCHIA=$2 PUBBLICATA=$3
 USCITA=emulatore
@@ -86,15 +86,16 @@ rossa_scelta() {
   fallisce "$1"
 }
 
+# Con i tre pulsanti il crucipuzzle non nasconde la barra: l'avviso di Android sullo schermo intero arriva più avanti.
+navigazione() { adb shell cmd overlay enable-exclusive --category "com.android.internal.systemui.navbar.$1"; sleep 8; }
+navigazione threebutton
 adb logcat -c
 adb install pubblicata.apk
 apri; foto 1-prima
 tocca Impostazioni 'text="Rossa"'; tocca Rossa 'text="Rossa"'; rossa_scelta "Il tocco su Rossa non ha effetto"; foto 2-penna-rossa
 adb shell input keyevent BACK; aspetta CRUCIDIANO
 
-# Fino alla 0.3.0 il pulsante era uno solo e senza descrizione.
-NUOVA=Nuova; grep -q 'Sudoku: nuova' "$USCITA/schermo.xml" && NUOVA='@Sudoku: nuova'
-tocca "$NUOVA" 'text="Inizia"'; foto 3-nuova
+tocca '@Sudoku: nuova' 'text="Inizia"'; foto 3-nuova
 tocca Inizia 'content-desc="Griglia'
 read -r X1 Y1 X2 Y2 < <(bordi 'content-desc="Griglia')
 MOSSA=""
@@ -104,10 +105,20 @@ for R in 5 6 7; do for C in $(seq 9); do # la prima casella vuota da metà grigl
 done; done
 [ -n "$MOSSA" ] || fallisce "Nessuna casella vuota risponde al tocco"
 tocca '@Cifra 5,' "$MOSSA"; foto 4-partita
+adb shell input keyevent BACK
+# segna: trascina su tutte le parole in vista e le ricorda in segnate.txt
+segna() {
+  python3 .github/crucipuzzle.py "$USCITA/schermo.xml" > "$USCITA/parole.txt"
+  while read -r A B C D _; do adb shell input swipe "$A" "$B" "$C" "$D" 350 < /dev/null; done < <(head -"${1:-99}" "$USCITA/parole.txt")
+  cat "$USCITA/parole.txt" >> "$USCITA/segnate.txt"
+}
+tocca '@Crucipuzzle: nuova' 'text="Inizia"'; tocca Inizia 'content-desc="Griglia\.'
+segna 1; aspetta 'Una parola su'; foto 4b-crucipuzzle-vecchio; adb shell input keyevent BACK
 # Aggiornamento con l'app lasciata a metà nelle impostazioni, come dopo "Cerca aggiornamenti".
-adb shell input keyevent BACK; tocca Impostazioni 'text="Rossa"'; adb shell input keyevent HOME; sleep 3
+tocca Impostazioni 'text="Rossa"'; adb shell input keyevent HOME; sleep 3
 adb install -r prova.apk
 apri; foto 5-dopo-aggiornamento
+tocca '@Crucipuzzle: riprendi' 'Una parola su'; foto 5b-crucipuzzle-ripreso; adb shell input keyevent BACK
 tocca '@Sudoku: riprendi' "$MOSSA"; foto 6-partita-ripresa
 adb shell am force-stop "$APP"; apri; tocca '@Sudoku: riprendi' "$MOSSA"
 tocca Verifica 'casell[ae] sbagliat\|Nessun errore'
@@ -120,7 +131,6 @@ tocca Impostazioni 'text="Rossa"'; rossa_scelta "La penna non è rimasta"
 adb shell input keyevent BACK
 
 # Crucipuzzle con la navigazione a gesti: trascinare dal bordo vuol dire Indietro, ma non sulla griglia.
-navigazione() { adb shell cmd overlay enable-exclusive --category "com.android.internal.systemui.navbar.$1"; sleep 8; }
 navigazione gestural
 tocca '@Crucipuzzle: nuova' 'text="Inizia"'
 adb shell input swipe 5 1200 500 1200 200 # controprova: qui il gesto deve funzionare
@@ -137,9 +147,14 @@ for R in $(seq 12); do
   adb shell input swipe $((X1 + 4)) $Y $((X1 + 400)) $Y 200; adb shell input swipe $((X2 - 4)) $Y $((X2 - 400)) $Y 200
 done
 compare 'content-desc="Griglia\.' 5 || fallisce "Trascinando dai bordi della griglia si esce dalla partita"
+# Un aiuto intero sulla prima parola: quando il pannello si chiude ricompare l'elenco, con la seconda.
+schermo; python3 .github/crucipuzzle.py "$USCITA/schermo.xml" > "$USCITA/parole.txt"
+{ read -r _ _ _ _ AIUTATA; read -r _ _ _ _ SECONDA; } < "$USCITA/parole.txt"
+tocca "$AIUTATA" 'text="Prima lettera"'; tocca 'Prima lettera' 'text="Tutta la parola"'; foto 6b-aiuto
+tocca 'Tutta la parola' "text=\"$SECONDA\""
+rm "$USCITA/segnate.txt"
 for GIRO in 1 2 3 4; do # le parole in fondo all'elenco si vedono scorrendolo
-  python3 .github/crucipuzzle.py "$USCITA/schermo.xml" > "$USCITA/parole.txt"
-  while read -r A B C D; do adb shell input swipe "$A" "$B" "$C" "$D" 350 < /dev/null; done < "$USCITA/parole.txt"
+  segna
   compare 'Trovate tutte' 3 && break
   echo "Dopo il giro $GIRO: $(grep -oE 'text="[^"]* parole su [^"]*"' "$USCITA/schermo.xml")"
   adb shell input swipe 500 $((Y2 + 700)) 500 $((Y2 + 350)) 400; sleep 1; schermo
@@ -147,8 +162,14 @@ done
 aspetta 'Trovate tutte'; echo "Trovate tutte al giro $GIRO, $(wc -l < "$USCITA/parole.txt") trascinamenti a giro"; foto 6c-crucipuzzle-trovate
 adb shell am force-stop "$APP"; apri; foto 6d-prima-pagina
 tocca '@Crucipuzzle: riprendi' 'Trovate tutte'
-tocca @Menu 'text="Mostra soluzione"'; tocca 'Mostra soluzione' 'Mostrare la soluzione'
-tocca 'Mostra soluzione' 'text="SOLUZIONE"'; foto 6e-crucipuzzle-soluzione
+tocca '@Chiave, casella 1:' 'content-desc="Lettera Q"'
+python3 .github/crucipuzzle.py "$USCITA/schermo.xml" "$USCITA/segnate.txt" > "$USCITA/chiave.txt"
+echo "Chiave: $(tr -d '\n' < "$USCITA/chiave.txt")"
+sed '$d' "$USCITA/chiave.txt" > "$USCITA/quasi.txt"; ULTIMA=$(tail -1 "$USCITA/chiave.txt")
+batti() { read -r X Y < <(bordi "content-desc=\"Lettera $1\"" | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'); adb shell input tap "$X" "$Y" < /dev/null; }
+while read -r L; do batti "$L"; done < "$USCITA/quasi.txt"
+aspetta "Chiave, casella $(wc -l < "$USCITA/quasi.txt"): [A-Z]"; foto 6e-crucipuzzle-chiave
+batti "$ULTIMA"; aspetta 'text="RISOLTO"'; aspetta 'Aiuti usati: 1'; foto 6f-crucipuzzle-risolto
 tocca 'Prima pagina' CRUCIDIANO
 navigazione threebutton
 

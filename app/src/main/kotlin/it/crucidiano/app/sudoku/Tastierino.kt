@@ -1,10 +1,5 @@
 package it.crucidiano.app.sudoku
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,16 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -33,6 +20,7 @@ import it.crucidiano.app.aspetto.Stili
 import it.crucidiano.app.aspetto.Testo
 import it.crucidiano.app.aspetto.fissi
 import it.crucidiano.app.impostazioni.Mano
+import it.crucidiano.app.partita.Tasto
 import it.crucidiano.motori.sudoku.Mossa
 import it.crucidiano.motori.sudoku.PartitaSudoku
 
@@ -78,28 +66,4 @@ private fun RowScope.Cifra(cifra: Int, mancanti: Int, attiva: Boolean, vibrazion
         colore = if (mancanti == 0) Colori.Secondario else Colori.Inchiostro,
     )
     Testo("$mancanti", Stili.Tasto.copy(fontSize = 12.sp, fontWeight = FontWeight.Normal), colore = Colori.Secondario)
-}
-
-@Composable
-private fun RowScope.Tasto(
-    descrizione: String, onClick: () -> Unit, onTieni: (() -> Unit)? = null, attenuato: Boolean = false,
-    attivo: Boolean = false, vibrazione: Boolean = false, contenuto: @Composable () -> Unit,
-) {
-    val tocco = remember { MutableInteractionSource() }
-    val premuto by tocco.collectIsPressedAsState()
-    Column(
-        Modifier
-            .weight(1f)
-            .fillMaxHeight()
-            .background(if (premuto) Colori.Selezione else if (attenuato && !attivo) Colori.Carta else Colori.Casella)
-            .border(if (attivo) 3.dp else 1.dp, if (attivo) Colori.Inchiostro else Colori.FiloTenue)
-            .combinedClickable(
-                tocco, indication = null, role = Role.Button, onLongClickLabel = onTieni?.let { "Tieni attiva" },
-                onLongClick = onTieni, hapticFeedbackEnabled = vibrazione, onClick = onClick,
-            )
-            .semantics { contentDescription = descrizione }
-            .padding(vertical = 3.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) { contenuto() }
 }
