@@ -3,29 +3,39 @@ package it.crucidiano.app.sudoku
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import it.crucidiano.app.aspetto.Colori
-import it.crucidiano.app.aspetto.Pulsante
 import it.crucidiano.app.aspetto.Scelta
 import it.crucidiano.app.aspetto.Stili
 import it.crucidiano.app.aspetto.Testo
-import it.crucidiano.app.dati.Creazione
+import it.crucidiano.app.dati.ArchivioPartite
+import it.crucidiano.app.impostazioni.ArchivioImpostazioni
 import it.crucidiano.app.impostazioni.Pagina
+import it.crucidiano.app.partita.Inizia
+import it.crucidiano.app.partita.NuovaPartita
+import it.crucidiano.app.partita.NuovaPartitaViewModel
 import it.crucidiano.motori.Livello
-import kotlinx.coroutines.delay
+import it.crucidiano.motori.sudoku.PartitaSudoku
+import it.crucidiano.motori.sudoku.SchemaSudoku
+import it.crucidiano.motori.sudoku.generaSudoku
+import kotlinx.coroutines.flow.first
+import kotlin.random.Random
+
+fun nuovoSudoku(
+    subito: Livello?, archivio: ArchivioPartite, impostazioni: ArchivioImpostazioni,
+    genera: (Livello, Random, () -> Boolean) -> SchemaSudoku? = ::generaSudoku,
+) = NuovaPartitaViewModel(
+    subito, archivio,
+    ultima = { impostazioni.livelloSudoku.first() },
+    genera = { livello, interrotto -> genera(livello, Random.Default, interrotto)?.let(::PartitaSudoku) },
+    annota = { livello, _, durata -> impostazioni.sudokuCreato(livello, durata) },
+)
 
 private val spiegazioni = mapOf(
     Livello.FACILE to "Guarda un riquadro alla volta: la cifra giusta si trova sempre lì.",
@@ -36,11 +46,11 @@ private val spiegazioni = mapOf(
 
 @Composable
 fun SchermataNuovoSudoku(
-    stato: NuovoSudoku, onScegli: (Livello) -> Unit, onInizia: () -> Unit, onAnnulla: () -> Unit, onIndietro: () -> Unit,
+    stato: NuovaPartita<Livello>, onScegli: (Livello) -> Unit, onInizia: () -> Unit, onAnnulla: () -> Unit, onIndietro: () -> Unit,
 ) = Pagina("Nuovo sudoku", onIndietro) {
     Column(Modifier.padding(top = 18.dp).selectableGroup(), Arrangement.spacedBy(10.dp)) {
         Livello.entries.forEach { livello ->
-            Scelta(livello == stato.livello, { onScegli(livello) }, Modifier.fillMaxWidth(), Alignment.Start) {
+            Scelta(livello == stato.scelta, { onScegli(livello) }, Modifier.fillMaxWidth(), Alignment.Start) {
                 Testo(livello.nome, Stili.Titolo.copy(fontSize = 21.sp), Modifier.padding(horizontal = 8.dp))
                 Testo(
                     spiegazioni.getValue(livello), Stili.Corpo, Modifier.padding(start = 8.dp, end = 8.dp, top = 4.dp),
@@ -49,23 +59,5 @@ fun SchermataNuovoSudoku(
             }
         }
     }
-    Column(
-        Modifier.fillMaxWidth().padding(top = 22.dp).heightIn(min = 48.dp),
-        Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally,
-    ) {
-        if (stato.inCorso) {
-            var lunga by remember { mutableStateOf(false) }
-            LaunchedEffect(Unit) { delay(1000); lunga = true }
-            Testo("Sto componendo lo schema", Stili.Corsivo.copy(fontSize = 18.sp), Modifier.padding(vertical = 12.dp))
-            if (lunga) Pulsante("Annulla", onAnnulla, Modifier.fillMaxWidth())
-        } else {
-            Pulsante("Inizia", onInizia, Modifier.fillMaxWidth(), principale = true)
-            if (stato.esito == Creazione.Fallita) {
-                Testo(
-                    "Non riesco a salvare la partita: la memoria del dispositivo è piena.",
-                    Stili.Corpo.copy(textAlign = TextAlign.Center),
-                )
-            }
-        }
-    }
+    Inizia(stato, onInizia, onAnnulla)
 }

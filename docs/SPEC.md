@@ -130,12 +130,13 @@ Se a una parola manca una definizione del livello scelto si usa la più vicina, 
 ## 5. Crucipuzzle
 
 **Schema**
-- Misure 8×8, 10×10, 12×12: circa 12, 18 e 25 parole.
+- Misure 8×8, 10×10, 12×12: circa 12, 15 e 23 parole.
 - Temi: Arte, Cinema, Civica, Cucina, Cultura, Geografia, Letteratura, Matematica, Mitologia, Musica, Natura, Scienze, Sport, Storia, Tecnologia. In più "Misto" (tutte le materie) e "A sorpresa" (uno dei quindici, a caso).
 - Parole di almeno 3 lettere, dall'archivio web. Nessuna è contenuta in un'altra; ognuna compare una sola volta, contando tutte le 8 direzioni. Palindrome escluse.
 - Le lettere non coperte, lette da sinistra a destra e dall'alto in basso, formano la chiave.
 - Chiave: una parola di 4-10 lettere con la sua definizione nella 8×8; una frase di 12-25 lettere con un indizio ("Proverbio", "Titolo di romanzo") nelle altre.
-- Se in una direzione qualsiasi si legge una parola dell'elenco vietato, lo schema si scarta.
+- Se in una direzione qualsiasi si legge una parola dell'elenco vietato, lo schema si scarta. Fa eccezione quella chiusa dentro una parola da trovare, come "pene" in PENELOPE.
+- Le ultime 150 chiavi uscite non si ripetono.
 
 | Livello | Direzioni |
 |---|---|
@@ -144,14 +145,17 @@ Se a una parola manca una definizione del livello scelto si usa la più vicina, 
 | Difficile | tutte e 8 |
 
 **Gioco**
-- Trascinamento dalla prima all'ultima lettera o viceversa, agganciato alla direzione più vicina; oppure due tocchi. La parola in corso si legge sopra la griglia.
+- Trascinamento dalla prima all'ultima lettera o viceversa, agganciato alla direzione più vicina; oppure due tocchi. La parola in corso si legge sopra la griglia; da fermo, lì c'è a che punto si è.
+- Le parole dell'elenco sono in maiuscolo, con accenti e spazi, in ordine alfabetico e su più colonne che scorrono se non ci stanno.
+- Annulla e Ripeti non ci sono: sulla griglia restano solo parole giuste.
 - Parola giusta: ovale a penna, vibrazione, voce barrata. Selezione sbagliata: il tratto svanisce, senza penalità.
 - **Chiave**: caselle vuote raggruppate per parola. Toccandole compare la tastiera al posto dell'elenco. Si può scrivere in qualsiasi momento.
 - Trovata l'ultima parola, le lettere rimaste si evidenziano.
+- La percentuale conta la chiave come una parola in più: arriva a 100 solo a partita finita.
 
 **Aiuti**: scelta una parola dall'elenco, prima il cerchio sulla lettera iniziale, poi la parola intera.
 **Fine**: tutte le parole trovate **e** chiave corretta. Se la chiave è piena ma sbagliata, l'app lo dice.
-**Caso limite**: il gesto Indietro di Android parte dai bordi e può disturbare il trascinamento. La griglia esclude la zona per quanto il sistema consente; va provato sul telefono.
+**Gesto Indietro**: con la navigazione a gesti, trascinare dal bordo vuol dire Indietro. Android lascia escludere solo 200 dp di altezza, meno della griglia, a meno di nascondere la barra di navigazione: durante la partita quindi la barra è nascosta e torna con una passata dal bordo. Per uscire servono due passate, oppure la freccia in alto. Con i tre pulsanti non cambia nulla.
 
 ## 6. Sudoku
 
@@ -253,9 +257,9 @@ Ogni JSON porta il numero di versione `v`. Le versioni vecchie si leggono sempre
 {"v":1,"gioco":"sudoku","livello":"MEDIO","date":"…81 caratteri, punto se vuota…","soluzione":"…81 cifre…"}
 ```
 ```json
-{"v":1,"gioco":"crucipuzzle","livello":"MEDIO","tema":"cucina","lato":10,"griglia":"…100 lettere…",
- "parole":[{"testo":"Basilico","p":"BASILICO","r":0,"c":3,"dir":"SE"}],
- "chiave":{"testo":"CHI VA PIANO VA SANO","indizio":"Proverbio"}}
+{"v":1,"gioco":"crucipuzzle","livello":"MEDIO","tema":"CUCINA","lato":10,"griglia":"…100 lettere…",
+ "parole":[{"testo":"TÈ VERDE","p":"TEVERDE","r":0,"c":3,"dir":"SE"}],
+ "chiave":{"testo":"Chi va piano va sano","indizio":"Proverbio"}}
 ```
 ```json
 {"v":1,"gioco":"crociate","livello":"MEDIO","lato":11,"griglia":"CIME#CACI#VUFO#…",
@@ -382,7 +386,7 @@ Come si verifica: **T** test automatico, **F** fotografia delle schermate, **D**
 | P1 | Ogni combinazione di tema, misura e livello riesce in 20 prove su 20 | T |
 | P2 | In ogni schema tutte le parole sono al loro posto, una volta sola, nelle direzioni del livello | T |
 | P3 | Le lettere rimaste, in ordine, formano esattamente la chiave | T |
-| P4 | Nessuna parola vietata in nessuna direzione | T |
+| P4 | Nessuna parola vietata in nessuna direzione, salvo dentro una parola da trovare | T |
 | P5 | Trascinamento preciso sul 12×12 del telefono: 20 parole di fila senza selezioni sbagliate né ritorni indietro involontari | D |
 | P6 | Sull'S24 si crea entro 1 secondo | D |
 

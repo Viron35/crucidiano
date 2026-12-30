@@ -1,10 +1,10 @@
 # Frasi per la chiave del crucipuzzle
 
-**Proposta da approvare**, 30 dicembre 2026. Sono 401, da 12 a 25 lettere. Nell'app non è ancora entrato niente.
+**Approvate** il 30 dicembre 2026. Sono 401, da 12 a 25 lettere. L'app usa `contenuti/chiavi.tsv`: le correzioni si fanno lì.
 
 Le lettere che restano nella griglia formano una di queste frasi. Prima di trovarla vedi solo l'indizio, scritto accanto al titolo di ogni gruppo oppure dopo la frase.
 
-Per correggere basta il numero: "togli 14 e 37", "la 52 si dice così…", "aggiungi…".
+Per correggerne altre basta il numero: "togli 14 e 37", "la 52 si dice così…", "aggiungi…".
 
 ## Proverbi
 

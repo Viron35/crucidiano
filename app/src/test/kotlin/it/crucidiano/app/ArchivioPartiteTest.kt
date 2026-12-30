@@ -10,8 +10,12 @@ import it.crucidiano.app.dati.Creazione
 import it.crucidiano.app.dati.Esito
 import it.crucidiano.app.dati.PartiteDao
 import it.crucidiano.app.dati.Progresso
-import it.crucidiano.app.dati.sudoku
+import it.crucidiano.app.dati.partita
+import it.crucidiano.motori.Gioco
 import it.crucidiano.motori.Livello
+import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
+import it.crucidiano.motori.crucipuzzle.Tema
+import it.crucidiano.motori.crucipuzzle.generaCrucipuzzle
 import it.crucidiano.motori.sudoku.Mossa
 import it.crucidiano.motori.sudoku.PartitaSudoku
 import it.crucidiano.motori.sudoku.StatoSudoku
@@ -31,6 +35,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.random.Random
+import it.crucidiano.motori.crucipuzzle.Mossa as MossaCrucipuzzle
 
 @RunWith(RobolectricTestRunner::class)
 class ArchivioPartiteTest {
@@ -43,11 +48,11 @@ class ArchivioPartiteTest {
     private fun apri() = Room.databaseBuilder(contesto, BaseDati::class.java, "prova.db").build()
     private fun archivio(dao: PartiteDao) = ArchivioPartite(dao, CoroutineScope(lavori + Dispatchers.IO)) { ora++ }
     private fun finisciLavori() = runBlocking { lavori.children.toList().joinAll() }
-    private fun schema(seme: Int = 1) = generaSudoku(Livello.FACILE, Random(seme))!!
-    private fun crea(seme: Int = 1) = runBlocking { (archivio.crea(schema(seme)) as Creazione.Riuscita).id }
+    private fun nuova(seme: Int = 1) = PartitaSudoku(generaSudoku(Livello.FACILE, Random(seme))!!)
+    private fun crea(seme: Int = 1) = runBlocking { (archivio.crea(nuova(seme)) as Creazione.Riuscita).id }
     private fun aperte() = runBlocking { archivio.aperte.first() }
 
-    private val mosse = PartitaSudoku(schema()).let { p ->
+    private val mosse = nuova().let { p ->
         val libera = (0..80).first { !p.data(it) }
         listOf(Mossa.Seleziona(libera), Mossa.CambiaMatita, Mossa.Cifra(2), Mossa.Cifra(6), Mossa.CambiaMatita, Mossa.Cifra(9), Mossa.Annulla)
     }
@@ -57,7 +62,7 @@ class ArchivioPartiteTest {
     /** Criterio C2: salvata mossa per mossa, riaperta da un'altra base dati sullo stesso file. */
     @Test fun `dopo la chiusura restano note, annullamenti, selezione e tempo`() {
         val id = crea()
-        var partita = PartitaSudoku(schema())
+        var partita = nuova()
         mosse.forEachIndexed { i, m -> partita = partita.applica(m); archivio.salva(id, partita, 1000L * i) }
         finisciLavori()
         base.close()
@@ -65,9 +70,9 @@ class ArchivioPartiteTest {
         base = apri()
         archivio = archivio(base.partite())
         val riletta = runBlocking { archivio.leggi(id)!! }
-        assertEquals(partita, riletta.sudoku())
+        assertEquals(partita, riletta.partita())
         assertEquals(6000L, riletta.tempo)
-        assertTrue(riletta.sudoku().stato.annulla.isNotEmpty() && riletta.sudoku().stato.ripeti.isNotEmpty())
+        assertTrue(partita.stato.annulla.isNotEmpty() && partita.stato.ripeti.isNotEmpty())
     }
 
     /** Criterio C4. */
@@ -75,18 +80,39 @@ class ArchivioPartiteTest {
         repeat(5) { crea(it) }
         val prima = aperte()
         assertEquals(5, prima.size)
-        assertEquals(Creazione.Troppe, runBlocking { archivio.crea(schema(9)) })
+        assertEquals(Creazione.Troppe, runBlocking { archivio.crea(nuova(9)) })
         assertEquals(prima, aperte())
         runBlocking { archivio.chiudi(prima[2].id) }
         assertEquals(prima - prima[2], aperte())
         crea(9)
         assertEquals(5, aperte().size)
+        assertTrue("ogni gioco ha le sue cinque", runBlocking { archivio.crea(crucipuzzle) } is Creazione.Riuscita)
+        assertEquals(6, aperte().size)
+    }
+
+    private val crucipuzzle by lazy {
+        val app = ApplicationProvider.getApplicationContext<CrucidianoApp>()
+        PartitaCrucipuzzle(generaCrucipuzzle(runBlocking { app.parole.await() }, Tema.ARTE, 10, Livello.MEDIO, Random(1))!!)
+    }
+
+    @Test fun `un crucipuzzle si riapre com'era, e il registro ne conosce la misura`() {
+        val id = runBlocking { (archivio.crea(crucipuzzle) as Creazione.Riuscita).id }
+        val parola = crucipuzzle.schema.parole[3].caselle(10)
+        val giocata = crucipuzzle.applica(MossaCrucipuzzle.Traccia(parola.first(), parola.last())).applica(MossaCrucipuzzle.Tocca(5))
+        assertEquals(setOf(3), giocata.stato.trovate)
+        archivio.salva(id, giocata, 7000)
+        finisciLavori()
+        assertEquals(giocata, aperte().single().partita)
+        archivio.concludi(runBlocking { archivio.leggi(id)!! }, giocata, 8000, Esito.CHIUSA)
+        finisciLavori()
+        val registro = runBlocking { base.partite().conclusioni() }.single()
+        assertEquals(listOf(Gioco.CRUCIPUZZLE, "10"), listOf(registro.gioco, registro.formato))
     }
 
     @Test fun `l'ultima usata sta in cima all'elenco`() {
         val (a, b) = listOf(crea(1), crea(2))
         assertEquals(listOf(b, a), aperte().map { it.id })
-        archivio.salva(a, PartitaSudoku(schema(1)), 0)
+        archivio.salva(a, nuova(1), 0)
         finisciLavori()
         assertEquals(listOf(a, b), aperte().map { it.id })
     }
@@ -94,7 +120,7 @@ class ArchivioPartiteTest {
     @Test fun `una partita finita passa nel registro e non torna aperta`() {
         val id = crea()
         val salvata = runBlocking { archivio.leggi(id)!! }
-        val partita = PartitaSudoku(schema(), StatoSudoku(aiuti = 2))
+        val partita = nuova().copy(stato = StatoSudoku(aiuti = 2))
         archivio.concludi(salvata, partita, 5000, Esito.FINITA)
         archivio.salva(id, partita, 6000) // un salvataggio arrivato tardi
         finisciLavori()
@@ -114,8 +140,8 @@ class ArchivioPartiteTest {
         val (buona, rovinata) = listOf(crea(1), crea(2))
         runBlocking { base.partite().aggiorna(Progresso(rovinata, "{rotto", 0, 0, 0, ora++)) }
         val elenco = aperte().associateBy { it.id }
-        assertNotNull(elenco.getValue(buona).sudoku)
-        assertNull(elenco.getValue(rovinata).sudoku)
+        assertNotNull(elenco.getValue(buona).partita)
+        assertNull(elenco.getValue(rovinata).partita)
         assertEquals("{rotto", runBlocking { archivio.leggi(rovinata)!! }.stato)
     }
 
@@ -129,11 +155,11 @@ class ArchivioPartiteTest {
             }
         }
         archivio = archivio(dao)
-        val partita = mosse.fold(PartitaSudoku(schema())) { p, m -> p.applica(m) }
+        val partita = mosse.fold(nuova()) { p, m -> p.applica(m) }
         archivio.salva(id, partita, 3000)
         finisciLavori()
         assertTrue(archivio.fallito.value)
-        assertEquals("lo stato in coda vale anche se non è scritto", partita, runBlocking { archivio.leggi(id)!! }.sudoku())
+        assertEquals("lo stato in coda vale anche se non è scritto", partita, runBlocking { archivio.leggi(id)!! }.partita())
 
         piena = false
         archivio.salva(id, partita.applica(Mossa.Annulla), 4000)

@@ -25,6 +25,11 @@ import it.crucidiano.app.aggiornamento.AggiornamentoViewModel
 import it.crucidiano.app.aggiornamento.ApriInstallatore
 import it.crucidiano.app.aspetto.LocalPenna
 import it.crucidiano.app.aspetto.carta
+import it.crucidiano.app.crucipuzzle.CrucipuzzleViewModel
+import it.crucidiano.app.crucipuzzle.SceltaCrucipuzzle
+import it.crucidiano.app.crucipuzzle.SchermataCrucipuzzle
+import it.crucidiano.app.crucipuzzle.SchermataNuovoCrucipuzzle
+import it.crucidiano.app.crucipuzzle.nuovoCrucipuzzle
 import it.crucidiano.app.dati.ArchivioPartite
 import it.crucidiano.app.dati.Creazione
 import it.crucidiano.app.impostazioni.ImpostazioniViewModel
@@ -34,10 +39,10 @@ import it.crucidiano.app.partita.PartiteViewModel
 import it.crucidiano.app.partita.SchermataAperte
 import it.crucidiano.app.prima.PrimaPagina
 import it.crucidiano.app.prima.Uscite
-import it.crucidiano.app.sudoku.NuovoSudokuViewModel
 import it.crucidiano.app.sudoku.SchermataNuovoSudoku
 import it.crucidiano.app.sudoku.SchermataSudoku
 import it.crucidiano.app.sudoku.SudokuViewModel
+import it.crucidiano.app.sudoku.nuovoSudoku
 import it.crucidiano.motori.Gioco
 import it.crucidiano.motori.Livello
 import kotlinx.serialization.Serializable
@@ -46,10 +51,24 @@ import kotlinx.serialization.Serializable
 @Serializable internal data object Scelte : NavKey
 @Serializable internal data object Informazioni : NavKey
 
-/** Con [subito] la creazione parte senza chiedere il livello. */
+/** Con [subito] la creazione parte senza chiedere nulla. */
 @Serializable internal data class NuovoSudoku(val subito: Livello? = null) : NavKey
-@Serializable internal data class SudokuAperti(val perNuova: Boolean = false) : NavKey
+@Serializable internal data class NuovoCrucipuzzle(val subito: SceltaCrucipuzzle? = null) : NavKey
 @Serializable internal data class Sudoku(val id: String) : NavKey
+@Serializable internal data class Crucipuzzle(val id: String) : NavKey
+@Serializable internal data class Aperte(val gioco: Gioco, val perNuova: Boolean = false) : NavKey
+
+private fun nuova(gioco: Gioco): NavKey = when (gioco) {
+    Gioco.CRUCIPUZZLE -> NuovoCrucipuzzle()
+    Gioco.SUDOKU -> NuovoSudoku()
+    Gioco.CROCIATE -> error("Le parole crociate non ci sono ancora")
+}
+
+private fun partita(gioco: Gioco, id: String): NavKey = when (gioco) {
+    Gioco.CRUCIPUZZLE -> Crucipuzzle(id)
+    Gioco.SUDOKU -> Sudoku(id)
+    Gioco.CROCIATE -> error("Le parole crociate non ci sono ancora")
+}
 
 @Composable
 fun Crucidiano(app: CrucidianoApp, impostazioni: ImpostazioniViewModel, partite: PartiteViewModel) {
@@ -79,10 +98,10 @@ fun Crucidiano(app: CrucidianoApp, impostazioni: ImpostazioniViewModel, partite:
                             Uscite(
                                 nuova = {
                                     val pieno = aperte.count { a -> a.gioco == it } >= ArchivioPartite.MASSIMO
-                                    percorso.vai(if (pieno) SudokuAperti(perNuova = true) else NuovoSudoku())
+                                    percorso.vai(if (pieno) Aperte(it, perNuova = true) else nuova(it))
                                 },
-                                riprendi = { percorso.vai(Sudoku(it.id)) },
-                                aperte = { percorso.vai(SudokuAperti()) },
+                                riprendi = { percorso.vai(partita(it.gioco, it.id)) },
+                                aperte = { percorso.vai(Aperte(it)) },
                                 impostazioni = { percorso.vai(Scelte) },
                             ),
                         )
@@ -97,29 +116,34 @@ fun Crucidiano(app: CrucidianoApp, impostazioni: ImpostazioniViewModel, partite:
                         )
                     }
                     entry<Informazioni> {
-                        val creazioni by impostazioni.creazioni.collectAsStateWithLifecycle(emptyList())
-                        SchermataInformazioni(creazioni, indietro)
+                        val sudoku by impostazioni.creazioniSudoku.collectAsStateWithLifecycle(emptyList())
+                        val crucipuzzle by impostazioni.creazioniCrucipuzzle.collectAsStateWithLifecycle(emptyList())
+                        SchermataInformazioni(sudoku, crucipuzzle, indietro)
                     }
                     entry<NuovoSudoku> { chiave ->
-                        val modello = viewModel { NuovoSudokuViewModel(chiave.subito, app.partite, app.impostazioni) }
-                        val nuovo by modello.stato.collectAsStateWithLifecycle()
-                        LaunchedEffect(nuovo.esito) {
-                            when (val esito = nuovo.esito) {
-                                is Creazione.Riuscita -> percorso.dallaPrima(Sudoku(esito.id))
-                                Creazione.Troppe -> percorso.dallaPrima(SudokuAperti(perNuova = true))
-                                Creazione.Fallita, null -> Unit
-                            }
-                        }
-                        SchermataNuovoSudoku(nuovo, modello::scegli, modello::inizia, modello::annulla, indietro)
+                        val modello = viewModel { nuovoSudoku(chiave.subito, app.partite, app.impostazioni) }
+                        val stato by modello.stato.collectAsStateWithLifecycle()
+                        DopoLaCreazione(stato.esito, Gioco.SUDOKU, percorso)
+                        SchermataNuovoSudoku(stato, modello::scegli, modello::inizia, modello::annulla, indietro)
                     }
-                    entry<SudokuAperti> { chiave ->
+                    entry<NuovoCrucipuzzle> { chiave ->
+                        val modello = viewModel {
+                            app.parole.start() // mentre si sceglie il tema, l'archivio è già in lettura
+                            nuovoCrucipuzzle(chiave.subito, app.partite, app.impostazioni, app.parole::await)
+                        }
+                        val stato by modello.stato.collectAsStateWithLifecycle()
+                        DopoLaCreazione(stato.esito, Gioco.CRUCIPUZZLE, percorso)
+                        SchermataNuovoCrucipuzzle(stato, modello::scegli, modello::inizia, modello::annulla, indietro)
+                    }
+                    entry<Aperte> { chiave ->
                         val tutte = partite.aperte.collectAsStateWithLifecycle().value ?: return@entry
-                        val aperte = tutte.filter { it.gioco == Gioco.SUDOKU }
+                        val aperte = tutte.filter { it.gioco == chiave.gioco }
                         LaunchedEffect(aperte.size) {
-                            if (chiave.perNuova && aperte.size < ArchivioPartite.MASSIMO) percorso.dallaPrima(NuovoSudoku())
+                            if (chiave.perNuova && aperte.size < ArchivioPartite.MASSIMO) percorso.dallaPrima(nuova(chiave.gioco))
                         }
                         SchermataAperte(
-                            aperte, chiave.perNuova, { percorso.dallaPrima(Sudoku(it)) }, partite::chiudi, indietro,
+                            chiave.gioco, aperte, chiave.perNuova, { percorso.dallaPrima(partita(chiave.gioco, it)) },
+                            partite::chiudi, indietro,
                         )
                     }
                     entry<Sudoku> { chiave ->
@@ -128,9 +152,25 @@ fun Crucidiano(app: CrucidianoApp, impostazioni: ImpostazioniViewModel, partite:
                             onNuova = { percorso.dallaPrima(NuovoSudoku(subito = it)) }, onPrima = { percorso.dallaPrima() },
                         )
                     }
+                    entry<Crucipuzzle> { chiave ->
+                        SchermataCrucipuzzle(
+                            viewModel { CrucipuzzleViewModel(chiave.id, app.partite) }, scelte,
+                            onNuova = { percorso.dallaPrima(NuovoCrucipuzzle(subito = it)) }, onPrima = { percorso.dallaPrima() },
+                        )
+                    }
                 },
             )
         }
+    }
+}
+
+/** Creata la partita ci si entra; se nel frattempo sono già cinque, si sceglie quale chiudere. */
+@Composable
+private fun DopoLaCreazione(esito: Creazione?, gioco: Gioco, percorso: NavBackStack<NavKey>) = LaunchedEffect(esito) {
+    when (esito) {
+        is Creazione.Riuscita -> percorso.dallaPrima(partita(gioco, esito.id))
+        Creazione.Troppe -> percorso.dallaPrima(Aperte(gioco, perNuova = true))
+        Creazione.Fallita, null -> Unit
     }
 }
 

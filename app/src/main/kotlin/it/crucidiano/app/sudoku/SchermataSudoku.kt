@@ -1,123 +1,64 @@
 package it.crucidiano.app.sudoku
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.keepScreenOn
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.LifecycleResumeEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import it.crucidiano.app.aspetto.Colori
 import it.crucidiano.app.aspetto.Disposizione
-import it.crucidiano.app.aspetto.Etichetta
-import it.crucidiano.app.aspetto.Intestazione
-import it.crucidiano.app.aspetto.Stili
-import it.crucidiano.app.aspetto.Testo
 import it.crucidiano.app.dati.Esito
 import it.crucidiano.app.impostazioni.Impostazioni
 import it.crucidiano.app.impostazioni.Mano
-import it.crucidiano.app.impostazioni.Pagina
 import it.crucidiano.app.partita.Avviso
 import it.crucidiano.app.partita.Comandi
 import it.crucidiano.app.partita.Comando
 import it.crucidiano.app.partita.Domanda
 import it.crucidiano.app.partita.FinePartita
+import it.crucidiano.app.partita.IntestazionePartita
 import it.crucidiano.app.partita.Menu
 import it.crucidiano.app.partita.PaginaDiGioco
 import it.crucidiano.app.partita.PannelloAiuto
-import it.crucidiano.app.partita.PartitaIlleggibile
 import it.crucidiano.app.partita.PennaOMatita
+import it.crucidiano.app.partita.SchermataPartita
+import it.crucidiano.app.partita.StatoPartita
 import it.crucidiano.motori.Livello
 import it.crucidiano.motori.inLettere
-import it.crucidiano.motori.orologio
 import it.crucidiano.motori.sudoku.Aiuto
 import it.crucidiano.motori.sudoku.Gradino
 import it.crucidiano.motori.sudoku.Mossa
 import it.crucidiano.motori.sudoku.PartitaSudoku
 import it.crucidiano.motori.sudoku.spiega
-import kotlinx.coroutines.delay
 
-/** Lega la partita al ciclo di vita: il tempo scorre e lo schermo resta acceso solo mentre si gioca. */
 @Composable
-fun SchermataSudoku(modello: SudokuViewModel, impostazioni: Impostazioni, onNuova: (Livello) -> Unit, onPrima: () -> Unit) {
-    val stato by modello.stato.collectAsStateWithLifecycle()
-    val attivo by modello.attivo.collectAsStateWithLifecycle()
-    val fallito by modello.salvataggioFallito.collectAsStateWithLifecycle()
-    LifecycleResumeEffect(modello) {
-        modello.riprendi()
-        onPauseOrDispose { modello.ferma() }
+fun SchermataSudoku(modello: SudokuViewModel, impostazioni: Impostazioni, onNuova: (Livello) -> Unit, onPrima: () -> Unit) =
+    SchermataPartita(modello, "Sudoku", impostazioni, onPrima) { stato, fallito ->
+        SudokuAperto(
+            stato, impostazioni, modello::gioca, modello::mostraSoluzione, { onNuova(stato.partita.livello) }, onPrima,
+            tempo = modello::tempo, salvataggioFallito = fallito,
+        )
     }
-    val vibra by rememberUpdatedState(impostazioni.vibrazione)
-    val dito = LocalHapticFeedback.current
-    LaunchedEffect(modello) {
-        for (v in modello.vibrazioni) if (vibra) {
-            dito.performHapticFeedback(if (v == Vibrazione.FINE) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
-        }
-    }
-    when (val s = stato) {
-        StatoSudoku.Lettura -> Unit
-        StatoSudoku.Assente -> LaunchedEffect(Unit) { onPrima() }
-        StatoSudoku.Illeggibile -> Pagina("Sudoku", onPrima) { PartitaIlleggibile(Modifier.padding(top = 20.dp)) }
-        is StatoSudoku.Aperta -> Box(
-            Modifier
-                .fillMaxSize()
-                .then(if (attivo && s.fine == null) Modifier.keepScreenOn() else Modifier)
-                .pointerInput(Unit) {
-                    awaitEachGesture {
-                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                        modello.tocco()
-                    }
-                },
-        ) {
-            SudokuAperto(
-                s, impostazioni, modello::gioca, modello::mostraSoluzione, { onNuova(s.partita.schema.livello) }, onPrima,
-                tempo = modello::tempo, salvataggioFallito = fallito,
-            )
-        }
-    }
-}
 
 private enum class Foglio { MENU, SOLUZIONE }
 
 @Composable
 fun SudokuAperto(
-    stato: StatoSudoku.Aperta,
+    stato: StatoPartita.Aperta<PartitaSudoku>,
     impostazioni: Impostazioni,
     onMossa: (Mossa) -> Unit,
     onSoluzione: () -> Unit,
@@ -147,14 +88,9 @@ fun SudokuAperto(
             Modifier.align(Alignment.TopCenter).safeDrawingPadding().widthIn(max = if (affiancato) 1200.dp else 660.dp)
                 .padding(start = margine, end = margine, bottom = margine.coerceAtMost(14.dp)),
             intestazione = {
-                Column {
-                    Intestazione("Sudoku", onPrima) {
-                        Etichetta(partita.schema.livello.nome, Modifier.offset(x = (-12).dp, y = 3.dp))
-                        Spacer(Modifier.weight(1f))
-                        if (impostazioni.cronometro && fine == null) Cronometro(tempo)
-                        if (fine == null) TrePunti { foglio = Foglio.MENU }
-                    }
-                }
+                IntestazionePartita(
+                    "Sudoku", partita, inCorso = fine == null, tempo.takeIf { impostazioni.cronometro }, onPrima,
+                ) { foglio = Foglio.MENU }
             },
             griglia = {
                 // Mentre si legge un aiuto la casella scelta prima distrae, a meno che l'aiuto non l'abbia appena scritta.
@@ -260,30 +196,4 @@ private fun AiutoSudoku(
         },
         onChiudi = { onMossa(Mossa.ChiudiAiuto) }, modifier, corpo,
     )
-}
-
-@Composable
-private fun Cronometro(tempo: () -> Long) {
-    var ora by remember { mutableLongStateOf(tempo()) }
-    LaunchedEffect(tempo) {
-        while (true) {
-            ora = tempo()
-            delay((1000 - ora % 1000).coerceAtLeast(100)) // da fermo non deve girare a vuoto
-        }
-    }
-    Testo(orologio(ora), Stili.Tasto.copy(fontFeatureSettings = "tnum"), colore = Colori.Secondario)
-}
-
-@Composable
-private fun TrePunti(onClick: () -> Unit) {
-    val tocco = remember { MutableInteractionSource() }
-    val premuto by tocco.collectIsPressedAsState()
-    Box(
-        Modifier
-            .size(48.dp)
-            .background(if (premuto) Colori.Selezione else Color.Transparent)
-            .clickable(tocco, indication = null, role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = "Menu" },
-        contentAlignment = Alignment.Center,
-    ) { Testo("•••", Stili.Tasto) }
 }

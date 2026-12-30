@@ -1,6 +1,9 @@
 package it.crucidiano.motori.sudoku
 
+import it.crucidiano.motori.Formato
+import it.crucidiano.motori.Gioco
 import it.crucidiano.motori.Livello
+import it.crucidiano.motori.Partita
 import kotlinx.serialization.Serializable
 
 /** Lo schema non cambia mai dopo la creazione. */
@@ -80,7 +83,13 @@ sealed interface Mossa {
 }
 
 /** Schema e stato insieme: è ciò che si vede sullo schermo. */
-data class PartitaSudoku(val schema: SchemaSudoku, val stato: StatoSudoku = StatoSudoku()) {
+data class PartitaSudoku(val schema: SchemaSudoku, val stato: StatoSudoku = StatoSudoku()) : Partita {
+    override val gioco get() = Gioco.SUDOKU
+    override val livello get() = schema.livello
+    override val aiuti get() = stato.aiuti
+    override fun schemaInTesto() = Formato.scrivi(schema)
+    override fun statoInTesto() = Formato.scrivi(stato)
+
     /** La cifra visibile, data o scritta a penna; 0 se non c'è. */
     fun cifra(casella: Int) = schema.data(casella).takeIf { it != 0 } ?: (stato.caselle[casella] and 15)
     fun note(casella: Int): List<Int> = (stato.caselle[casella] shr 4).cifre()
@@ -99,7 +108,7 @@ data class PartitaSudoku(val schema: SchemaSudoku, val stato: StatoSudoku = Stat
     val risolta: Boolean get() = (0..80).all { cifra(it) == schema.giusta(it) }
 
     /** Quanta parte delle caselle da riempire è stata riempita, da 0 a 100. */
-    val percentuale: Int
+    override val percentuale: Int
         get() {
             val daRiempire = schema.date.count { it == '.' }
             return (daRiempire - vuote) * 100 / daRiempire

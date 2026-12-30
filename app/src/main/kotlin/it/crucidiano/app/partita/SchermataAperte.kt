@@ -21,9 +21,14 @@ import it.crucidiano.app.aspetto.Filetto
 import it.crucidiano.app.aspetto.Pulsante
 import it.crucidiano.app.aspetto.Stili
 import it.crucidiano.app.aspetto.Testo
+import it.crucidiano.app.crucipuzzle.MiniaturaCrucipuzzle
+import it.crucidiano.app.crucipuzzle.progresso
 import it.crucidiano.app.dati.PartitaAperta
 import it.crucidiano.app.impostazioni.Pagina
 import it.crucidiano.app.sudoku.MiniaturaSudoku
+import it.crucidiano.motori.Gioco
+import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
+import it.crucidiano.motori.sudoku.PartitaSudoku
 
 @Composable
 fun PartitaIlleggibile(modifier: Modifier = Modifier) = Testo(
@@ -33,11 +38,12 @@ fun PartitaIlleggibile(modifier: Modifier = Modifier) = Testo(
 /** L'elenco delle partite aperte di un gioco. Con [perNuova] serve a fare posto alla sesta. */
 @Composable
 fun SchermataAperte(
-    aperte: List<PartitaAperta>, perNuova: Boolean, onRiprendi: (String) -> Unit, onChiudi: (String) -> Unit, onIndietro: () -> Unit,
+    gioco: Gioco, aperte: List<PartitaAperta>, perNuova: Boolean, onRiprendi: (String) -> Unit, onChiudi: (String) -> Unit,
+    onIndietro: () -> Unit,
 ) {
     var daChiudere by rememberSaveable { mutableStateOf<String?>(null) }
     Box(Modifier.fillMaxSize()) {
-        Pagina("Sudoku aperti", onIndietro) {
+        Pagina(if (gioco == Gioco.CRUCIPUZZLE) "Crucipuzzle aperti" else "Sudoku aperti", onIndietro) {
             val testo = when {
                 aperte.isEmpty() -> "Nessuna partita aperta."
                 perNuova -> "Hai già cinque partite aperte. Chiudine una per cominciarne un’altra."
@@ -47,20 +53,25 @@ fun SchermataAperte(
             aperte.forEachIndexed { i, partita ->
                 if (i > 0 || perNuova) Filetto()
                 Row(Modifier.fillMaxWidth().padding(vertical = 16.dp), Arrangement.spacedBy(16.dp)) {
-                    partita.sudoku?.let { MiniaturaSudoku(it, Modifier.size(112.dp)) }
+                    val aperta = partita.partita
+                    when (aperta) {
+                        is PartitaSudoku -> MiniaturaSudoku(aperta, Modifier.size(112.dp))
+                        is PartitaCrucipuzzle -> MiniaturaCrucipuzzle(aperta, Modifier.size(112.dp))
+                    }
                     Column(Modifier.weight(1f)) {
-                        Testo(partita.livello.nome, Stili.Titolo.copy(fontSize = 23.sp))
-                        if (partita.sudoku == null) {
-                            PartitaIlleggibile(Modifier.padding(vertical = 8.dp))
-                        } else {
-                            Testo(
-                                if (partita.percentuale == 0) "Ancora tutto da riempire" else "Completato al ${partita.percentuale} per cento",
-                                Stili.Corpo,
-                                Modifier.padding(top = 4.dp, bottom = 12.dp), Colori.Secondario,
-                            )
+                        Testo(
+                            if (aperta is PartitaCrucipuzzle) "${aperta.schema.tema.nome} ${aperta.lato}×${aperta.lato}" else partita.livello.nome,
+                            Stili.Titolo.copy(fontSize = 23.sp),
+                        )
+                        val punto = when {
+                            aperta is PartitaCrucipuzzle -> "Livello ${aperta.livello.nome.lowercase()}. ${aperta.progresso()}"
+                            partita.percentuale == 0 -> "Ancora tutto da riempire"
+                            else -> "Completato al ${partita.percentuale} per cento"
                         }
+                        if (aperta == null) PartitaIlleggibile(Modifier.padding(vertical = 8.dp))
+                        else Testo(punto, Stili.Corpo, Modifier.padding(top = 4.dp, bottom = 12.dp), Colori.Secondario)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (partita.sudoku != null) {
+                            if (aperta != null) {
                                 Pulsante("Riprendi", { onRiprendi(partita.id) }, Modifier.weight(1f), principale = !perNuova)
                             }
                             Pulsante("Chiudi", { daChiudere = partita.id }, Modifier.weight(1f), principale = perNuova)

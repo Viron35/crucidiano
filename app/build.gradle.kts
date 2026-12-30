@@ -15,8 +15,8 @@ android {
         applicationId = "it.crucidiano.app" // definitivo: cambiarlo fa perdere le partite
         minSdk = 36
         targetSdk = 37
-        versionCode = 300
-        versionName = "0.3.0"
+        versionCode = 400
+        versionName = "0.4.0"
         // Una copia che si crede vecchia, per provare l'aggiornamento sull'emulatore. Non si pubblica.
         providers.gradleProperty("versioneDiProva").orNull?.let { versionCode = 1; versionName = it }
         // Può solo leggere le versioni pubblicate (docs/CHIAVE.md). Nelle compilazioni locali è vuota.
@@ -57,7 +57,32 @@ android {
 // La struttura di ogni versione del database resta nella repo: serve a provare le migrazioni.
 ksp { arg("room.schemaLocation", "$projectDir/database") }
 
+/** Controlla i contenuti e ne fa l'archivio dell'app. Un contenuto non valido ferma la compilazione. */
+abstract class ComponiArchivio : JavaExec() {
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val contenuti: ConfigurableFileCollection
+    @get:Internal abstract val cartella: DirectoryProperty
+    @get:OutputDirectory abstract val uscita: DirectoryProperty
+
+    init {
+        mainClass = "it.crucidiano.strumenti.ContenutiKt"
+        argumentProviders.add(CommandLineArgumentProvider { listOf(cartella, uscita).map { it.get().asFile.path } })
+    }
+}
+
+val strumenti = configurations.create("strumenti") {
+    attributes.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+}
+
+val componiArchivio = tasks.register<ComponiArchivio>("componiArchivio") {
+    classpath = strumenti
+    cartella = rootDir.resolve("contenuti")
+    contenuti.from(fileTree(rootDir.resolve("contenuti")) { include("**/*.tsv") })
+}
+
+androidComponents.onVariants { it.sources.assets?.addGeneratedSourceDirectory(componiArchivio, ComponiArchivio::uscita) }
+
 dependencies {
+    strumenti(project(":strumenti"))
     implementation(project(":motori"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.foundation)

@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "crucidiano"
-include(":motori", ":app")
+include(":motori", ":strumenti", ":app")

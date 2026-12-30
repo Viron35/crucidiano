@@ -1,5 +1,9 @@
 package it.crucidiano.motori
 
+import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
+import it.crucidiano.motori.crucipuzzle.SchemaCrucipuzzle
+import it.crucidiano.motori.crucipuzzle.StatoCrucipuzzle
+import it.crucidiano.motori.sudoku.PartitaSudoku
 import it.crucidiano.motori.sudoku.SchemaSudoku
 import it.crucidiano.motori.sudoku.StatoSudoku
 import kotlinx.serialization.json.Json
@@ -13,6 +17,23 @@ object Formato {
 
     fun scrivi(schema: SchemaSudoku) = json.encodeToString(schema)
     fun scrivi(stato: StatoSudoku) = json.encodeToString(stato)
+    fun scrivi(schema: SchemaCrucipuzzle) = json.encodeToString(schema)
+    fun scrivi(stato: StatoCrucipuzzle) = json.encodeToString(stato)
+
+    /** Lancia [PartitaIlleggibile] se uno dei due testi è rovinato. */
+    fun leggi(gioco: Gioco, schema: String, stato: String): Partita = when (gioco) {
+        Gioco.SUDOKU -> PartitaSudoku(leggiSchemaSudoku(schema), leggiStatoSudoku(stato))
+        Gioco.CRUCIPUZZLE -> leggi { crucipuzzle(schema, stato) }
+        Gioco.CROCIATE -> throw PartitaIlleggibile(IllegalArgumentException("Gioco in preparazione"))
+    }
+
+    private fun crucipuzzle(testoSchema: String, testoStato: String): PartitaCrucipuzzle {
+        val schema = json.decodeFromString<SchemaCrucipuzzle>(testoSchema)
+        val stato = json.decodeFromString<StatoCrucipuzzle>(testoStato)
+        require(schema.v == 1 && schema.gioco == "crucipuzzle" && stato.v == 1)
+        require(stato.trovate.all { it in schema.parole.indices } && (stato.prima ?: 0) in schema.griglia.indices)
+        return PartitaCrucipuzzle(schema, stato)
+    }
 
     fun leggiSchemaSudoku(testo: String): SchemaSudoku =
         leggi { json.decodeFromString<SchemaSudoku>(testo).also { require(it.v == 1 && it.gioco == "sudoku") } }

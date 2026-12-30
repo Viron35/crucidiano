@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Prova di fumo su emulatore: cambia la penna, gioca una mossa, chiude a forza, aggiorna, ricontrolla tutto,
-# prova gli aiuti e alla fine l'aggiornamento dall'app, con una copia che si crede vecchia.
+# Prova di fumo su emulatore: gioca con l'ultima versione pubblicata, ci installa sopra quella nuova e ricontrolla tutto,
+# prova gli aiuti del sudoku, un crucipuzzle intero con i gesti di Android e alla fine l'aggiornamento dall'app, con una
+# copia che si crede vecchia.
 set -Eeuo pipefail
-APK=$1 VECCHIA=$2
+APK=$1 VECCHIA=$2 PUBBLICATA=$3
 USCITA=emulatore
 APP=it.crucidiano.app
 SDK=$ANDROID_HOME
@@ -34,7 +35,7 @@ adb shell cmd uimode night yes > /dev/null # il tema scuro di sistema non deve c
 # Chiave usa e getta: serve solo a installare qui, non ha niente a che fare con quella definitiva.
 keytool -genkeypair -keystore prova.p12 -storepass provaprova -alias prova -keyalg RSA -validity 2 -dname CN=Prova 2> /dev/null
 firma() { "$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)/apksigner" sign --ks prova.p12 --ks-pass pass:provaprova --out "$2" "$1"; }
-firma "$APK" prova.apk; firma "$VECCHIA" vecchia.apk
+firma "$APK" prova.apk; firma "$VECCHIA" vecchia.apk; firma "$PUBBLICATA" pubblicata.apk
 
 # Le foto vanno anche nel registro, rimpicciolite: si leggono senza scaricare i file dell'esecuzione.
 foto() {
@@ -86,12 +87,14 @@ rossa_scelta() {
 }
 
 adb logcat -c
-adb install prova.apk
+adb install pubblicata.apk
 apri; foto 1-prima
 tocca Impostazioni 'text="Rossa"'; tocca Rossa 'text="Rossa"'; rossa_scelta "Il tocco su Rossa non ha effetto"; foto 2-penna-rossa
-adb shell input keyevent BACK
+adb shell input keyevent BACK; aspetta CRUCIDIANO
 
-tocca Nuova 'text="Inizia"'; foto 3-nuova
+# Fino alla 0.3.0 il pulsante era uno solo e senza descrizione.
+NUOVA=Nuova; grep -q 'Sudoku: nuova' "$USCITA/schermo.xml" && NUOVA='@Sudoku: nuova'
+tocca "$NUOVA" 'text="Inizia"'; foto 3-nuova
 tocca Inizia 'content-desc="Griglia'
 read -r X1 Y1 X2 Y2 < <(bordi 'content-desc="Griglia')
 MOSSA=""
@@ -101,10 +104,12 @@ for R in 5 6 7; do for C in $(seq 9); do # la prima casella vuota da metà grigl
 done; done
 [ -n "$MOSSA" ] || fallisce "Nessuna casella vuota risponde al tocco"
 tocca '@Cifra 5,' "$MOSSA"; foto 4-partita
-adb shell am force-stop "$APP" # subito dopo la mossa: deve essere già salvata
-adb install -r prova.apk   # aggiornamento sopra la versione installata
+# Aggiornamento con l'app lasciata a metà nelle impostazioni, come dopo "Cerca aggiornamenti".
+adb shell input keyevent BACK; tocca Impostazioni 'text="Rossa"'; adb shell input keyevent HOME; sleep 3
+adb install -r prova.apk
 apri; foto 5-dopo-aggiornamento
-tocca Riprendi "$MOSSA"; foto 6-partita-ripresa
+tocca '@Sudoku: riprendi' "$MOSSA"; foto 6-partita-ripresa
+adb shell am force-stop "$APP"; apri; tocca '@Sudoku: riprendi' "$MOSSA"
 tocca Verifica 'casell[ae] sbagliat\|Nessun errore'
 tocca Annulla "${MOSSA%: 5}: vuota" # l'aiuto deve partire da uno schema senza sbagli
 tocca Aiuto 'text="Dove guardare"'; tocca 'Perch[^"]*' 'text="Fai la mossa"'; foto 7-aiuto
@@ -112,6 +117,36 @@ tocca 'Fai la mossa' 'text="Fatto"'; foto 8-aiuto-fatto
 adb shell input keyevent BACK; aspetta 'text="Annulla"' # Indietro chiude l'aiuto, non la partita
 adb shell input keyevent BACK
 tocca Impostazioni 'text="Rossa"'; rossa_scelta "La penna non è rimasta"
+adb shell input keyevent BACK
+
+# Crucipuzzle con la navigazione a gesti: trascinare dal bordo vuol dire Indietro, ma non sulla griglia.
+navigazione() { adb shell cmd overlay enable-exclusive --category "com.android.internal.systemui.navbar.$1"; sleep 8; }
+navigazione gestural
+tocca '@Crucipuzzle: nuova' 'text="Inizia"'
+adb shell input swipe 5 1200 500 1200 200 # controprova: qui il gesto deve funzionare
+compare 'CRUCIDIANO' 10 || fallisce "Il gesto Indietro non è attivo: la prova sulla griglia non direbbe nulla"
+tocca '@Crucipuzzle: nuova' 'text="Inizia"'
+tocca '12[^"]*12' 'text="Inizia"'; tocca Difficile 'In tutte le direzioni'; foto 6a-crucipuzzle-nuovo
+tocca Inizia 'content-desc="Griglia\.'; sleep 2; schermo; foto 6b-crucipuzzle
+read -r X1 Y1 X2 Y2 < <(bordi 'content-desc="Griglia\.')
+for R in $(seq 12); do
+  Y=$((Y1 + (2 * R - 1) * (Y2 - Y1) / 24))
+  adb shell input swipe $((X1 + 4)) $Y $((X1 + 400)) $Y 200; adb shell input swipe $((X2 - 4)) $Y $((X2 - 400)) $Y 200
+done
+compare 'content-desc="Griglia\.' 5 || fallisce "Trascinando dai bordi della griglia si esce dalla partita"
+for _ in 1 2 3 4; do # le parole in fondo all'elenco si vedono scorrendolo
+  python3 .github/crucipuzzle.py "$USCITA/schermo.xml" > "$USCITA/parole.txt"
+  while read -r A B C D; do adb shell input swipe "$A" "$B" "$C" "$D" 350 < /dev/null; done < "$USCITA/parole.txt"
+  compare 'Trovate tutte' 2 && break
+  adb shell input swipe 500 $((Y2 + 700)) 500 $((Y2 + 350)) 400; sleep 1; schermo
+done
+aspetta 'Trovate tutte'; foto 6c-crucipuzzle-trovate
+adb shell am force-stop "$APP"; apri; foto 6d-prima-pagina
+tocca '@Crucipuzzle: riprendi' 'Trovate tutte'
+tocca @Menu 'text="Mostra soluzione"'; tocca 'Mostra soluzione' 'Mostrare la soluzione'
+tocca 'Mostra soluzione' 'text="SOLUZIONE"'; foto 6e-crucipuzzle-soluzione
+tocca 'Prima pagina' CRUCIDIANO
+navigazione threebutton
 
 # Aggiornamento dall'app: scarica davvero l'ultima versione pubblicata e la passa ad Android; senza rete deve dirlo.
 adb uninstall "$APP" > /dev/null; adb install vecchia.apk
@@ -154,4 +189,4 @@ adb logcat -d -b main,system,crash > "$USCITA/android.log"
 if grep -E "ANR in $APP|Process: $APP|>>> $APP <<<" "$USCITA/android.log"; then
   echo "Crucidiano si è bloccato o arrestato"; grep -A30 "Process: $APP" "$USCITA/android.log" || true; exit 1
 fi
-echo "Tutto bene: avvio, impostazioni, sudoku, aiuti, chiusura forzata e aggiornamenti."
+echo "Tutto bene: aggiornamento dalla versione pubblicata, impostazioni, sudoku, aiuti, crucipuzzle, gesti e ricerca di aggiornamenti."

@@ -3,12 +3,15 @@ package it.crucidiano.app
 import android.Manifest
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.os.Bundle
+import android.view.View
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -17,16 +20,23 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.test.platform.app.InstrumentationRegistry
+import it.crucidiano.app.dati.PartitaAperta
 import it.crucidiano.motori.Livello
+import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
+import it.crucidiano.motori.crucipuzzle.Tema
+import it.crucidiano.motori.inLettere
 import it.crucidiano.motori.sudoku.PartitaSudoku
 import it.crucidiano.motori.sudoku.generaSudoku
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -44,6 +54,11 @@ class AppTest {
 
     private fun tocca(testo: String) = regola.onNodeWithText(testo).run {
         runCatching { performScrollTo() } // la pagina di gioco non scorre
+        performClick()
+    }
+
+    private fun premi(descrizione: String) = regola.onNodeWithContentDescription(descrizione).run {
+        runCatching { performScrollTo() }
         performClick()
     }
 
@@ -66,6 +81,22 @@ class AppTest {
         regola.onNodeWithText("Nera").assertIsSelected()
     }
 
+    /** Lo stato conservato da Android contiene nomi di schermate che un'altra versione non conosce. */
+    @Test fun `dopo un aggiornamento si riparte dalla prima pagina`() {
+        tocca("Impostazioni"); compare("Nera")
+        val stato = Bundle()
+        regola.runOnUiThread { InstrumentationRegistry.getInstrumentation().callActivityOnSaveInstanceState(regola.activity, stato) }
+        fun riapri(versione: Int): Boolean {
+            stato.putInt("versione", versione)
+            regola.runOnUiThread { regola.activity.setContentView(View(regola.activity)) } // resta solo la schermata nuova
+            val nuova = Robolectric.buildActivity(MainActivity::class.java).setup(Bundle(stato))
+            regola.waitUntil(5_000) { regola.onAllNodesWithText("Impostazioni").fetchSemanticsNodes().isNotEmpty() }
+            return regola.onAllNodesWithText("CRUCIDIANO").fetchSemanticsNodes().isNotEmpty().also { nuova.pause().stop().destroy() }
+        }
+        assertEquals(false, riapri(BuildConfig.VERSION_CODE))
+        assertEquals(true, riapri(300))
+    }
+
     @Test fun `due tocchi veloci aprono la schermata una volta sola`() {
         regola.mainClock.autoAdvance = false
         repeat(2) { regola.onNodeWithText("Impostazioni").performClick() }
@@ -85,16 +116,17 @@ class AppTest {
 
     private val archivio get() = (regola.activity.application as CrucidianoApp).partite
     private fun aperte() = runBlocking { archivio.aperte.first() }
+    private fun PartitaAperta.sudoku() = partita as PartitaSudoku
     private fun compare(testo: String) = regola.waitUntil(10_000) {
         regola.onAllNodesWithText(testo).fetchSemanticsNodes().isNotEmpty()
     }
 
     private val griglia get() = regola.onNodeWithContentDescription("Griglia", substring = true)
     private fun nuova(livello: String): PartitaSudoku {
-        tocca("Nuova"); compare("Inizia")
+        premi("Sudoku: nuova"); compare("Inizia")
         tocca(livello); tocca("Inizia")
         regola.waitUntil(10_000) { runCatching { griglia.assertExists() }.isSuccess }
-        return aperte().first().sudoku!!
+        return aperte().first().sudoku()
     }
 
     private fun toccaCasella(c: Int) = griglia.performTouchInput {
@@ -167,7 +199,7 @@ class AppTest {
         compare("Annulla")
         tocca("Aiuto"); tocca("Perché?"); compare("Fai la mossa")
         tocca("Fai la mossa"); compare("Fatto")
-        val dopo = aperte().single().sudoku!!
+        val dopo = aperte().single().sudoku()
         val scritta = dopo.stato.stampate.single()
         casella(scritta, "${partita.schema.giusta(scritta)}")
         toccaCasella(scritta) // toccare la griglia chiude il pannello
@@ -217,7 +249,7 @@ class AppTest {
             chiudi(); tocca("Nuova")
             regola.waitUntil(10_000) { aperte().size == 1 }
             compare("Annulla")
-            schemi += aperte().single().sudoku!!.schema
+            schemi += aperte().single().sudoku().schema
         }
         chiudi(); tocca("Prima pagina"); compare("QUATTRO LIVELLI")
         schemi += nuova("Facile").schema
@@ -226,14 +258,55 @@ class AppTest {
 
     /** Criterio C4, visto dallo schermo. */
     @Test fun `con cinque partite aperte Nuova chiede quale chiudere`() {
-        runBlocking { repeat(5) { archivio.crea(generaSudoku(Livello.FACILE, Random(it))!!) } }
+        runBlocking { repeat(5) { archivio.crea(PartitaSudoku(generaSudoku(Livello.FACILE, Random(it))!!)) } }
         compare("Altre quattro aperte")
         val prima = aperte()
-        tocca("Nuova")
+        premi("Sudoku: nuova")
         compare("Hai già cinque partite aperte. Chiudine una per cominciarne un’altra.")
         regola.onAllNodesWithText("Chiudi")[1].performScrollTo().performClick()
         tocca("Chiudi la partita")
         compare("Inizia")
         assertEquals(prima - prima[1], aperte())
+    }
+
+    private fun trascina(da: Int, a: Int, lato: Int) = griglia.performTouchInput {
+        fun centro(c: Int) = Offset((c % lato + 0.5f) * width / lato, (c / lato + 0.5f) * height / lato)
+        down(centro(da)); for (i in 1..6) moveTo(centro(da) + (centro(a) - centro(da)) * (i / 6f)); up()
+    }
+
+    @Test fun `un crucipuzzle si gioca trascinando o con due tocchi e si ritrova dov'era`() {
+        premi("Crucipuzzle: nuova"); compare("Inizia")
+        tocca("Storia"); tocca("10×10"); tocca("Medio")
+        compare("Anche in diagonale, sempre verso destra.")
+        tocca("Inizia"); compare("Trascina dalla prima all’ultima lettera")
+        val schema = (aperte().single().partita as PartitaCrucipuzzle).schema
+        assertEquals(listOf(Tema.STORIA, 10, Livello.MEDIO), listOf(schema.tema, schema.lato, schema.livello))
+        val totale = inLettere(schema.parole.size)
+        val (prima, seconda) = schema.parole.map { it.caselle(10) }
+
+        trascina(prima.first(), prima.last() + if (schema.parole[0].dir.dc != 0) -1 else -10, 10) // una lettera in meno
+        compare("Trascina dalla prima all’ultima lettera")
+        trascina(prima.last(), prima.first(), 10); compare("Una parola su $totale")
+        regola.onNodeWithText(schema.parole[0].testo).assert(hasStateDescription("trovata"))
+        griglia.performTouchInput { click(Offset((seconda.first() % 10 + 0.5f) * width / 10, (seconda.first() / 10 + 0.5f) * height / 10)) }
+        compare("Ora tocca l’ultima lettera della parola")
+        griglia.performTouchInput { click(Offset((seconda.last() % 10 + 0.5f) * width / 10, (seconda.last() / 10 + 0.5f) * height / 10)) }
+        compare("Due parole su $totale")
+
+        regola.activityRule.scenario.recreate(); compare("Due parole su $totale")
+        regola.onNodeWithContentDescription("Indietro").performClick()
+        compare("Due parole su $totale. Livello medio.")
+        premi("Crucipuzzle: riprendi"); compare("Due parole su $totale")
+
+        for (n in schema.parole.drop(2)) n.caselle(10).let { trascina(it.first(), it.last(), 10) }
+        compare("Trovate tutte: ora leggi le lettere rimaste")
+        regola.onNodeWithContentDescription("Menu").performClick(); tocca("Mostra soluzione")
+        compare("Mostrare la soluzione?"); tocca("Mostra soluzione"); compare("SOLUZIONE")
+        regola.onNodeWithText(schema.chiave.testo).assertExists()
+        regola.waitUntil(5_000) { aperte().isEmpty() }
+        tocca("Nuova"); compare("Trascina dalla prima all’ultima lettera")
+        val altro = (aperte().single().partita as PartitaCrucipuzzle).schema
+        assertEquals(listOf(Tema.STORIA, 10, Livello.MEDIO), listOf(altro.tema, altro.lato, altro.livello))
+        assertNotEquals(schema.chiave, altro.chiave)
     }
 }

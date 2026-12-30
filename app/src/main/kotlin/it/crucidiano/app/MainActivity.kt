@@ -28,11 +28,22 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val chiaro = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         enableEdgeToEdge(chiaro, chiaro)
-        super.onCreate(savedInstanceState)
+        super.onCreate(savedInstanceState?.takeIf { it.getInt(VERSIONE) == BuildConfig.VERSION_CODE })
         // Il telefono resta in verticale, il tablet ruota liberamente.
         if (resources.configuration.smallestScreenWidthDp < 600) {
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
         setContent { Crucidiano(app, impostazioni, partite) }
     }
+
+    /**
+     * Android conserva la posizione nell'app anche attraverso un aggiornamento, ma i nomi delle schermate cambiano da una
+     * compilazione all'altra: rileggerli con un'altra versione la farebbe chiudere. In quel caso si riparte dalla prima pagina.
+     */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(VERSIONE, BuildConfig.VERSION_CODE)
+    }
+
+    private companion object { const val VERSIONE = "versione" }
 }

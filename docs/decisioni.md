@@ -211,3 +211,20 @@ Dettagli proposti in questa tappa, confermati dall'utente con l'approvazione:
 - Sul telefono la spiegazione copre comandi e tastierino, non la griglia.
 - Con una cifra tenuta attiva, toccare una casella la scrive; toccare un'altra cifra la sostituisce.
 - Cronometro, vibrazione, errori subito ed evidenziazioni sono caselle da spuntare nelle impostazioni.
+
+### Tappa 4 (30 dicembre 2026)
+
+Le 401 [frasi per la chiave](frasi-chiave.md) sono approvate dall'utente così come proposte.
+
+Dettagli proposti in questa tappa, da confermare con l'approvazione:
+
+| Tema | Scelta | Motivo |
+|---|---|---|
+| Barra di navigazione | Nascosta mentre si gioca al crucipuzzle, solo con la navigazione a gesti | È l'unico modo che Android offre per non uscire trascinando dal bordo su tutta la griglia |
+| Numero di parole | Circa 12, 15 e 23, invece di 12, 18 e 25 | Le frasi approvate occupano da 12 a 25 caselle: con più parole servirebbero parole più corte |
+| Parole vietate | Ammesse solo dentro una parola da trovare | Altrimenti ARGENTO, PENELOPE e altre parole normali non uscirebbero mai |
+| Elenco | In maiuscolo | Si confronta meglio con la griglia |
+| Annulla e Ripeti | Non ci sono nel crucipuzzle | Restano solo parole giuste: non c'è nulla da annullare |
+| Chiave finché non si può scrivere | Tutte le parole trovate lasciano la partita aperta | Si finisce con la 0.5.0, senza perdere il lavoro fatto |
+
+Nell'archivio web sono stati corretti gli accenti di circa 130 parole, 8 definizioni troppo lunghe o che contenevano la risposta, e un carattere rovinato.

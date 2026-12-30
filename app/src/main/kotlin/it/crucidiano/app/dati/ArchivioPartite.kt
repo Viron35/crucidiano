@@ -4,9 +4,8 @@ import android.database.SQLException
 import it.crucidiano.motori.Formato
 import it.crucidiano.motori.Gioco
 import it.crucidiano.motori.Livello
+import it.crucidiano.motori.Partita
 import it.crucidiano.motori.PartitaIlleggibile
-import it.crucidiano.motori.sudoku.PartitaSudoku
-import it.crucidiano.motori.sudoku.SchemaSudoku
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -21,9 +20,9 @@ import kotlinx.coroutines.sync.withLock
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-/** Una partita da mostrare negli elenchi. [sudoku] è `null` se il salvataggio non si legge. */
+/** Una partita da mostrare negli elenchi. [partita] è `null` se il salvataggio non si legge. */
 data class PartitaAperta(
-    val id: String, val gioco: Gioco, val livello: Livello, val percentuale: Int, val sudoku: PartitaSudoku?,
+    val id: String, val gioco: Gioco, val livello: Livello, val percentuale: Int, val partita: Partita?,
 )
 
 sealed interface Creazione {
@@ -52,14 +51,15 @@ class ArchivioPartite(
     val fallito: StateFlow<Boolean> = _fallito.asStateFlow()
 
     val aperte: Flow<List<PartitaAperta>> = dao.aperte()
-        .map { salvate -> salvate.map { PartitaAperta(it.id, it.gioco, it.livello, it.percentuale, it.sudokuONull()) } }
+        .map { salvate -> salvate.map { PartitaAperta(it.id, it.gioco, it.livello, it.percentuale, it.partitaONull()) } }
         .flowOn(Dispatchers.Default)
 
-    suspend fun crea(schema: SchemaSudoku): Creazione {
+    suspend fun crea(partita: Partita): Creazione {
         val ora = adesso()
         val nuova = PartitaSalvata(
-            id = UUID.randomUUID().toString(), gioco = Gioco.SUDOKU, livello = schema.livello,
-            schema = Formato.scrivi(schema), stato = Formato.scrivi(PartitaSudoku(schema).stato),
+            id = UUID.randomUUID().toString(), gioco = partita.gioco, livello = partita.livello,
+            formato = partita.lato?.toString(), tema = partita.tema,
+            schema = partita.schemaInTesto(), stato = partita.statoInTesto(),
             creata = ora, aggiornata = ora,
         )
         return try {
@@ -69,13 +69,13 @@ class ArchivioPartite(
         }
     }
 
-    fun salva(id: String, partita: PartitaSudoku, tempo: Long) = metti(id, Attesa(progresso(id, partita, tempo)))
+    fun salva(id: String, partita: Partita, tempo: Long) = metti(id, Attesa(progresso(id, partita, tempo)))
 
-    fun concludi(salvata: PartitaSalvata, partita: PartitaSudoku, tempo: Long, esito: Esito) = metti(
+    fun concludi(salvata: PartitaSalvata, partita: Partita, tempo: Long, esito: Esito) = metti(
         salvata.id,
         Attesa(
             progresso(salvata.id, partita, tempo),
-            salvata.conclusione(esito).copy(tempo = tempo, aiuti = partita.stato.aiuti),
+            salvata.conclusione(esito).copy(tempo = tempo, aiuti = partita.aiuti),
         ),
     )
 
@@ -102,9 +102,9 @@ class ArchivioPartite(
     }
 
     /** La conversione in testo avviene nella coda, fuori dal thread principale. */
-    private fun progresso(id: String, partita: PartitaSudoku, tempo: Long): () -> Progresso {
+    private fun progresso(id: String, partita: Partita, tempo: Long): () -> Progresso {
         val quando = adesso()
-        return { Progresso(id, Formato.scrivi(partita.stato), partita.percentuale, tempo, partita.stato.aiuti, quando) }
+        return { Progresso(id, partita.statoInTesto(), partita.percentuale, tempo, partita.aiuti, quando) }
     }
 
     private fun metti(id: String, attesa: Attesa) {
@@ -127,7 +127,7 @@ class ArchivioPartite(
     private fun PartitaSalvata.conclusione(esito: Esito) =
         Conclusione(id, gioco, livello, formato, esito, tempo, aiuti, adesso())
 
-    private fun PartitaSalvata.sudokuONull() = try { sudoku() } catch (_: PartitaIlleggibile) { null }
+    private fun PartitaSalvata.partitaONull() = try { partita() } catch (_: PartitaIlleggibile) { null }
 
     companion object {
         /** Partite aperte per ogni gioco. */
@@ -136,4 +136,4 @@ class ArchivioPartite(
 }
 
 /** Lancia [PartitaIlleggibile] se il testo è rovinato. */
-fun PartitaSalvata.sudoku() = PartitaSudoku(Formato.leggiSchemaSudoku(schema), Formato.leggiStatoSudoku(stato))
+fun PartitaSalvata.partita(): Partita = Formato.leggi(gioco, schema, stato)

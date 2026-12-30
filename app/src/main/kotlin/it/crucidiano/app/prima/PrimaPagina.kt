@@ -18,6 +18,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -36,9 +38,12 @@ import it.crucidiano.app.aspetto.Stili
 import it.crucidiano.app.aspetto.Testo
 import it.crucidiano.app.aspetto.Voce
 import it.crucidiano.app.aspetto.fissi
+import it.crucidiano.app.crucipuzzle.progresso
 import it.crucidiano.app.dati.PartitaAperta
 import it.crucidiano.motori.Gioco
+import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
 import it.crucidiano.motori.inLettere
+import it.crucidiano.motori.sudoku.PartitaSudoku
 
 /** Un gioco raccontato come un articolo. */
 private data class Articolo(
@@ -48,7 +53,7 @@ private data class Articolo(
 )
 
 /** Cosa si può fare da un articolo. Le voci che non servono in questo momento sono `null`. */
-private class Azioni(val nuova: () -> Unit, val riprendi: (() -> Unit)?, val altre: Pair<String, () -> Unit>?)
+private class Azioni(val gioco: String, val nuova: () -> Unit, val riprendi: (() -> Unit)?, val altre: Pair<String, () -> Unit>?)
 
 /** Dove si va toccando un gioco. */
 class Uscite(
@@ -65,7 +70,7 @@ private val fissi = mapOf(
     Gioco.CRUCIPUZZLE to Articolo(
         "Crucipuzzle",
         "Parole nascoste in ogni direzione. Le lettere che restano formano una frase.",
-        listOf("qzare", "lunat", "osrio", "tcive", "raman"),
+        listOf("qzare", "lunat", "osrio", "tcive", "raman"), "Quindici temi",
     ),
     Gioco.SUDOKU to Articolo(
         "Sudoku",
@@ -74,43 +79,51 @@ private val fissi = mapOf(
     ),
 )
 
-/** L'articolo del sudoku parla dell'ultima partita usata, se ce n'è una. */
-private fun sudoku(aperte: List<PartitaAperta>, uscite: Uscite): Articolo {
-    val fisso = fissi.getValue(Gioco.SUDOKU)
-    val ultima = aperte.firstOrNull { it.sudoku != null }
+/** L'articolo di un gioco pronto: parla dell'ultima partita usata, se ce n'è una. */
+private fun articolo(gioco: Gioco, tutte: List<PartitaAperta>, uscite: Uscite): Articolo {
+    val aperte = tutte.filter { it.gioco == gioco }
+    val ultima = aperte.firstOrNull { it.partita != null }
     val altre = aperte.size - if (ultima == null) 0 else 1
-    val azioni = Azioni(
-        nuova = { uscite.nuova(Gioco.SUDOKU) },
-        riprendi = ultima?.let { { uscite.riprendi(it) } },
-        altre = when (altre) {
-            0 -> null
-            1 -> "Un’altra aperta"
-            else -> "Altre ${inLettere(altre)} aperte"
-        }?.let { it to { uscite.aperte(Gioco.SUDOKU) } },
+    val articolo = fissi.getValue(gioco).copy(
+        azioni = Azioni(
+            gioco = fissi.getValue(gioco).titolo,
+            nuova = { uscite.nuova(gioco) },
+            riprendi = ultima?.let { { uscite.riprendi(it) } },
+            altre = when (altre) {
+                0 -> null
+                1 -> "Un’altra aperta"
+                else -> "Altre ${inLettere(altre)} aperte"
+            }?.let { it to { uscite.aperte(gioco) } },
+        ),
     )
-    val partita = ultima?.sudoku ?: return fisso.copy(azioni = azioni)
-    val mancano = inLettere(partita.vuote).replaceFirstChar { it.uppercase() }
-    return fisso.copy(
-        occhiello = ultima.livello.nome,
-        testo = when (partita.vuote) {
-            0 -> "Griglia piena, ma c’è almeno un errore."
-            1 -> "Una sola casella ancora da riempire."
-            else -> "$mancano caselle ancora da riempire."
-        },
-        figura = List(3) { r ->
-            (0..2).joinToString("") { c ->
-                val casella = r * 9 + c
-                val cifra = partita.cifra(casella)
-                if (cifra == 0) "." else if (partita.data(casella)) "$cifra" else "*$cifra"
-            }
-        },
-        azioni = azioni,
-    )
+    return when (val partita = ultima?.partita) {
+        is PartitaSudoku -> articolo.copy(
+            occhiello = partita.livello.nome,
+            testo = when (partita.vuote) {
+                0 -> "Griglia piena, ma c’è almeno un errore."
+                1 -> "Una sola casella ancora da riempire."
+                else -> "${inLettere(partita.vuote).replaceFirstChar(Char::uppercaseChar)} caselle ancora da riempire."
+            },
+            figura = List(3) { r ->
+                (0..2).joinToString("") { c ->
+                    val casella = r * 9 + c
+                    val cifra = partita.cifra(casella)
+                    if (cifra == 0) "." else if (partita.data(casella)) "$cifra" else "*$cifra"
+                }
+            },
+        )
+        is PartitaCrucipuzzle -> articolo.copy(
+            occhiello = partita.schema.tema.nome,
+            testo = "${partita.progresso()}. Livello ${partita.livello.nome.lowercase()}.",
+            figura = partita.schema.griglia.lowercase().chunked(partita.schema.lato).take(5).map { it.take(5) },
+        )
+        else -> articolo
+    }
 }
 
 @Composable
 fun PrimaPagina(aperte: List<PartitaAperta>, uscite: Uscite) {
-    val articoli = fissi + (Gioco.SUDOKU to sudoku(aperte.filter { it.gioco == Gioco.SUDOKU }, uscite))
+    val articoli = fissi + listOf(Gioco.CRUCIPUZZLE, Gioco.SUDOKU).map { it to articolo(it, aperte, uscite) }
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
         val disposizione = Disposizione.per(maxWidth, maxHeight)
         val margine = if (disposizione == Disposizione.TELEFONO) 16.dp else 34.dp
@@ -232,7 +245,9 @@ private fun Colonna(
 private fun Azioni(azioni: Azioni, modifier: Modifier) {
     Column(modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(8.dp, Alignment.Bottom)) {
         azioni.altre?.let { (testo, apri) -> Voce(testo, apri, stile = Stili.Collegamento) }
-        azioni.riprendi?.let { Pulsante("Riprendi", it, Modifier.fillMaxWidth(), principale = true) }
-        Pulsante("Nuova", azioni.nuova, Modifier.fillMaxWidth(), principale = azioni.riprendi == null)
+        // Letti ad alta voce, i pulsanti dei due giochi sarebbero uguali.
+        fun largo(voce: String) = Modifier.fillMaxWidth().semantics { contentDescription = "${azioni.gioco}: $voce" }
+        azioni.riprendi?.let { Pulsante("Riprendi", it, largo("riprendi"), principale = true) }
+        Pulsante("Nuova", azioni.nuova, largo("nuova"), principale = azioni.riprendi == null)
     }
 }

@@ -1,14 +1,19 @@
 package it.crucidiano.app.impostazioni
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.crucidiano.app.aspetto.Penna
+import it.crucidiano.app.crucipuzzle.SceltaCrucipuzzle
 import it.crucidiano.motori.Livello
+import it.crucidiano.motori.crucipuzzle.SchemaCrucipuzzle
+import it.crucidiano.motori.crucipuzzle.Tema
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -32,7 +37,7 @@ data class Impostazioni(
 )
 
 /** Quanto è durata la creazione di uno schema, in millisecondi. Si legge in "Informazioni". */
-data class TempoCreazione(val livello: Livello, val durata: Long)
+data class TempoCreazione(val livello: Livello, val durata: Long, val lato: Int? = null)
 
 class ArchivioImpostazioni(private val dati: DataStore<Preferences>) {
     val impostazioni: Flow<Impostazioni> = dati.data.map { it.impostazioni() }
@@ -48,12 +53,33 @@ class ArchivioImpostazioni(private val dati: DataStore<Preferences>) {
     /** L'ultimo livello scelto, già selezionato alla partita successiva. */
     val livelloSudoku: Flow<Livello> = dati.data.map { it[LIVELLO_SUDOKU].voce(Livello.FACILE) }
 
-    /** Le ultime creazioni di sudoku, dalla più recente. */
-    val creazioni: Flow<List<TempoCreazione>> = dati.data.map { p ->
-        p[CREAZIONI].orEmpty().lines().mapNotNull { riga ->
-            val (livello, durata) = riga.split(' ').takeIf { it.size == 2 } ?: return@mapNotNull null
-            TempoCreazione(livello.voce(Livello.FACILE), durata.toLongOrNull() ?: return@mapNotNull null)
+    val ultimoCrucipuzzle: Flow<SceltaCrucipuzzle> = dati.data.map { p ->
+        SceltaCrucipuzzle(
+            tema = if (p[CRUCIPUZZLE_TEMA] == A_SORPRESA) null else p[CRUCIPUZZLE_TEMA].voce(Tema.MISTO),
+            lato = p[CRUCIPUZZLE_LATO]?.takeIf { it in SchemaCrucipuzzle.MISURE } ?: SchemaCrucipuzzle.MISURE.first(),
+            livello = p[CRUCIPUZZLE_LIVELLO].voce(Livello.FACILE).coerceAtMost(Livello.DIFFICILE),
+        )
+    }
+
+    /** Le chiavi degli ultimi crucipuzzle, da non ripetere subito. */
+    val chiaviRecenti: Flow<Set<String>> = dati.data.map { it[CRUCIPUZZLE_CHIAVI].orEmpty().lines().toSet() }
+
+    /** Le ultime creazioni, dalla più recente: "livello durata" e, nel crucipuzzle, anche il lato. */
+    val creazioniSudoku: Flow<List<TempoCreazione>> = creazioni(CREAZIONI)
+    val creazioniCrucipuzzle: Flow<List<TempoCreazione>> = creazioni(CRUCIPUZZLE_CREAZIONI)
+
+    private fun creazioni(dove: Preferences.Key<String>) = dati.data.map { p ->
+        p[dove].orEmpty().lines().mapNotNull { riga ->
+            val campi = riga.split(' ').takeIf { it.size >= 2 } ?: return@mapNotNull null
+            TempoCreazione(
+                campi[0].voce(Livello.FACILE), campi[1].toLongOrNull() ?: return@mapNotNull null, campi.getOrNull(2)?.toIntOrNull(),
+            )
         }
+    }
+
+    /** Mette [riga] in cima e tiene le ultime [quante]. */
+    private fun MutablePreferences.aggiungi(dove: Preferences.Key<String>, riga: String, quante: Int) {
+        this[dove] = (listOf(riga) + this[dove].orEmpty().lines()).take(quante).joinToString("\n").trim()
     }
 
     /** [modifica] riceve i valori appena letti: due cambi ravvicinati non si cancellano a vicenda. */
@@ -73,7 +99,17 @@ class ArchivioImpostazioni(private val dati: DataStore<Preferences>) {
     suspend fun sudokuCreato(livello: Livello, durata: Long) {
         dati.edit { p ->
             p[LIVELLO_SUDOKU] = livello.name
-            p[CREAZIONI] = (listOf("${livello.name} $durata") + p[CREAZIONI].orEmpty().lines()).take(8).joinToString("\n").trim()
+            p.aggiungi(CREAZIONI, "${livello.name} $durata", 8)
+        }
+    }
+
+    suspend fun crucipuzzleCreato(scelta: SceltaCrucipuzzle, chiave: String, durata: Long) {
+        dati.edit { p ->
+            p[CRUCIPUZZLE_TEMA] = scelta.tema?.name ?: A_SORPRESA
+            p[CRUCIPUZZLE_LATO] = scelta.lato
+            p[CRUCIPUZZLE_LIVELLO] = scelta.livello.name
+            p.aggiungi(CRUCIPUZZLE_CHIAVI, chiave, 150)
+            p.aggiungi(CRUCIPUZZLE_CREAZIONI, "${scelta.livello.name} $durata ${scelta.lato}", 8)
         }
     }
 
@@ -87,6 +123,12 @@ class ArchivioImpostazioni(private val dati: DataStore<Preferences>) {
         val CIFRE_UGUALI = booleanPreferencesKey("sudoku_cifre_uguali")
         val LIVELLO_SUDOKU = stringPreferencesKey("sudoku_livello")
         val CREAZIONI = stringPreferencesKey("sudoku_creazioni")
+        val CRUCIPUZZLE_TEMA = stringPreferencesKey("crucipuzzle_tema")
+        val CRUCIPUZZLE_LATO = intPreferencesKey("crucipuzzle_lato")
+        val CRUCIPUZZLE_LIVELLO = stringPreferencesKey("crucipuzzle_livello")
+        val CRUCIPUZZLE_CHIAVI = stringPreferencesKey("crucipuzzle_chiavi")
+        val CRUCIPUZZLE_CREAZIONI = stringPreferencesKey("crucipuzzle_creazioni")
+        const val A_SORPRESA = "A_SORPRESA"
 
         /** Un valore sconosciuto, per esempio di una versione futura, torna a quello iniziale. */
         inline fun <reified T : Enum<T>> String?.voce(iniziale: T): T =
@@ -101,5 +143,6 @@ class ImpostazioniViewModel(private val archivio: ArchivioImpostazioni) : ViewMo
 
     fun cambia(modifica: (Impostazioni) -> Impostazioni) { viewModelScope.launch { archivio.cambia(modifica) } }
 
-    val creazioni: Flow<List<TempoCreazione>> = archivio.creazioni
+    val creazioniSudoku: Flow<List<TempoCreazione>> = archivio.creazioniSudoku
+    val creazioniCrucipuzzle: Flow<List<TempoCreazione>> = archivio.creazioniCrucipuzzle
 }

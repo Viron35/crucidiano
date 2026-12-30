@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -15,14 +16,19 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import it.crucidiano.app.aggiornamento.Aggiornamento
 import it.crucidiano.app.aggiornamento.SezioneAggiornamenti
 import it.crucidiano.app.aspetto.LocalPenna
 import it.crucidiano.app.aspetto.Penna
 import it.crucidiano.app.aspetto.carta
+import it.crucidiano.app.crucipuzzle.CrucipuzzleAperto
+import it.crucidiano.app.crucipuzzle.SceltaCrucipuzzle
+import it.crucidiano.app.crucipuzzle.SchermataNuovoCrucipuzzle
 import it.crucidiano.app.dati.Esito
 import it.crucidiano.app.dati.PartitaAperta
 import it.crucidiano.app.impostazioni.Impostazioni
@@ -32,20 +38,24 @@ import it.crucidiano.app.impostazioni.SchermataImpostazioni
 import it.crucidiano.app.impostazioni.TempoCreazione
 import it.crucidiano.app.informazioni.SchermataInformazioni
 import it.crucidiano.app.partita.Fine
+import it.crucidiano.app.partita.NuovaPartita
 import it.crucidiano.app.partita.SchermataAperte
+import it.crucidiano.app.partita.StatoPartita.Aperta
 import it.crucidiano.app.prima.PrimaPagina
 import it.crucidiano.app.prima.Uscite
-import it.crucidiano.app.sudoku.NuovoSudoku
 import it.crucidiano.app.sudoku.SchermataNuovoSudoku
-import it.crucidiano.app.sudoku.StatoSudoku.Aperta
 import it.crucidiano.app.sudoku.SudokuAperto
 import it.crucidiano.motori.Gioco
 import it.crucidiano.motori.Livello
+import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
+import it.crucidiano.motori.crucipuzzle.Tema
+import it.crucidiano.motori.crucipuzzle.generaCrucipuzzle
 import it.crucidiano.motori.sudoku.Gradino
 import it.crucidiano.motori.sudoku.Mossa
 import it.crucidiano.motori.sudoku.PartitaSudoku
 import it.crucidiano.motori.sudoku.Tecnica
 import it.crucidiano.motori.sudoku.generaSudoku
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -55,6 +65,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import kotlin.random.Random
+import it.crucidiano.motori.crucipuzzle.Mossa as MossaCrucipuzzle
 
 /** I quattro formati della specifica, in dp e densità reali. */
 enum class Formato(val qualificatori: String) {
@@ -71,7 +82,7 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
     @get:Rule val regola = createComposeRule()
 
     @Composable
-    private fun Sudoku(stato: Aperta, impostazioni: Impostazioni = Impostazioni()) =
+    private fun Sudoku(stato: Aperta<PartitaSudoku>, impostazioni: Impostazioni = Impostazioni()) =
         SudokuAperto(stato, impostazioni, {}, {}, {}, {}, tempo = { 751_000 })
 
     /** [prima] tocca ciò che serve ad arrivare alla situazione da fotografare. */
@@ -112,12 +123,12 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
 
     @Test fun primaPagina() = fotografa("prima") { PrimaPagina(emptyList(), Uscite()) }
 
-    @Test fun primaPaginaInCorso() = fotografa("prima-in-corso") { PrimaPagina(esempi.take(3), Uscite()) }
+    @Test fun primaPaginaInCorso() = fotografa("prima-in-corso") { PrimaPagina(esempi.take(3) + crucipuzzleAperti, Uscite()) }
 
-    @Test fun nuovoSudoku() = fotografa("nuovo") { SchermataNuovoSudoku(NuovoSudoku(Livello.MEDIO), {}, {}, {}, {}) }
+    @Test fun nuovoSudoku() = fotografa("nuovo") { SchermataNuovoSudoku(NuovaPartita(Livello.MEDIO), {}, {}, {}, {}) }
 
     @Test fun nuovoInCorso() = fotografa("nuovo-in-corso", prima = { mainClock.advanceTimeBy(1_100) }) {
-        SchermataNuovoSudoku(NuovoSudoku(Livello.ESPERTO, inCorso = true), {}, {}, {}, {})
+        SchermataNuovoSudoku(NuovaPartita(Livello.ESPERTO, inCorso = true), {}, {}, {}, {})
     }
 
     @Test fun sudokuInCorso() = fotografa("sudoku") { Sudoku(Aperta(inCorso), Impostazioni(cronometro = true)) }
@@ -162,11 +173,53 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
 
     @Test fun sudokuVerificato() = fotografa("sudoku-verifica") { Sudoku(Aperta(pienaConErrore.applica(Mossa.Verifica))) }
 
-    @Test fun sudokuAperti() = fotografa("aperti") { SchermataAperte(esempi, true, {}, {}, {}) }
+    @Test fun sudokuAperti() = fotografa("aperti") { SchermataAperte(Gioco.SUDOKU, esempi, true, {}, {}, {}) }
 
     @Test fun sudokuDaChiudere() = fotografa(
         "aperti-domanda", prima = { onAllNodesWithText("Chiudi")[0].performClick() },
-    ) { SchermataAperte(esempi.take(2), false, {}, {}, {}) }
+    ) { SchermataAperte(Gioco.SUDOKU, esempi.take(2), false, {}, {}, {}) }
+
+    @Composable
+    private fun Crucipuzzle(stato: Aperta<PartitaCrucipuzzle>, impostazioni: Impostazioni = Impostazioni()) =
+        CrucipuzzleAperto(stato, impostazioni, {}, {}, {}, {}, tempo = { 312_000 })
+
+    @Test fun nuovoCrucipuzzle() = fotografa("crucipuzzle-nuovo") {
+        SchermataNuovoCrucipuzzle(NuovaPartita(SceltaCrucipuzzle(Tema.CUCINA, 10, Livello.MEDIO)), {}, {}, {}, {})
+    }
+
+    @Test fun crucipuzzleOtto() = fotografa("crucipuzzle-8") { Crucipuzzle(Aperta(crucipuzzle(Tema.CUCINA, 8, Livello.FACILE, 3))) }
+
+    /** Con il dito ancora giù su una parola. */
+    @Test fun crucipuzzleInCorso() = crucipuzzle(Tema.GEOGRAFIA, 10, Livello.DIFFICILE, 7).let { partita ->
+        val caselle = partita.schema.parole.last().caselle(10)
+        fotografa(
+            "crucipuzzle-10",
+            prima = {
+                onNodeWithContentDescription("Griglia", substring = true).performTouchInput {
+                    fun centro(c: Int) = Offset((c % 10 + 0.5f) * width / 10, (c / 10 + 0.5f) * height / 10)
+                    down(centro(caselle.first())); moveTo(centro(caselle.last()))
+                }
+                mainClock.advanceTimeBy(100)
+            },
+        ) { Crucipuzzle(Aperta(partita), Impostazioni(cronometro = true)) }
+    }
+
+    /** L'elenco più lungo. */
+    @Test fun crucipuzzleDodici() = fotografa("crucipuzzle-12", Penna.ROSSA) {
+        Crucipuzzle(Aperta(crucipuzzle(Tema.MISTO, 12, Livello.MEDIO, 12)), Impostazioni(mano = Mano.SINISTRA))
+    }
+
+    @Test fun crucipuzzleTutteTrovate() = fotografa("crucipuzzle-trovate") {
+        Crucipuzzle(Aperta(crucipuzzle(Tema.NATURA, 10, Livello.MEDIO, 99)))
+    }
+
+    @Test fun crucipuzzleSoluzione() = fotografa("crucipuzzle-soluzione", Penna.NERA) {
+        Crucipuzzle(Aperta(crucipuzzle(Tema.CINEMA, 12, Livello.DIFFICILE, 6), Fine(Esito.CHIUSA, 312_000, 0)))
+    }
+
+    @Test fun crucipuzzleAperti() = fotografa("crucipuzzle-aperti") {
+        SchermataAperte(Gioco.CRUCIPUZZLE, crucipuzzleAperti, false, {}, {}, {})
+    }
 
     @Test fun impostazioni() = fotografa("impostazioni", Penna.ROSSA) {
         SchermataImpostazioni(Impostazioni(Penna.ROSSA), Aggiornamento.Fermo, {}, {}, {}, {})
@@ -184,7 +237,9 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
     }
 
     @Test fun informazioni() = fotografa("informazioni") {
-        SchermataInformazioni(listOf(TempoCreazione(Livello.ESPERTO, 340), TempoCreazione(Livello.FACILE, 12))) {}
+        SchermataInformazioni(
+            listOf(TempoCreazione(Livello.ESPERTO, 340), TempoCreazione(Livello.FACILE, 12)), listOf(TempoCreazione(Livello.DIFFICILE, 25, 12)),
+        ) {}
     }
 
     companion object {
@@ -220,6 +275,21 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
         private val esempi = Livello.entries.mapIndexed { i, l ->
             PartitaAperta("$i", Gioco.SUDOKU, l, 20 * i, nuova(l, i).riempi(10 * i))
         } + PartitaAperta("rovinata", Gioco.SUDOKU, Livello.MEDIO, 40, null)
+
+        private val parole by lazy { runBlocking { ApplicationProvider.getApplicationContext<CrucidianoApp>().parole.await() } }
+
+        /** Un crucipuzzle con le prime [trovate] parole già segnate. */
+        private fun crucipuzzle(tema: Tema, lato: Int, livello: Livello, trovate: Int) =
+            PartitaCrucipuzzle(generaCrucipuzzle(parole, tema, lato, livello, Random(4))!!).let { nuova ->
+                nuova.schema.parole.take(trovate).map { it.caselle(lato) }
+                    .fold(nuova) { p, c -> p.applica(MossaCrucipuzzle.Traccia(c.first(), c.last())) }
+            }
+
+        private val crucipuzzleAperti by lazy {
+            listOf(
+                crucipuzzle(Tema.TECNOLOGIA, 12, Livello.DIFFICILE, 21), crucipuzzle(Tema.CUCINA, 8, Livello.FACILE, 0),
+            ).mapIndexed { i, p -> PartitaAperta("c$i", Gioco.CRUCIPUZZLE, p.livello, p.percentuale, p) }
+        }
 
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0} {1}")

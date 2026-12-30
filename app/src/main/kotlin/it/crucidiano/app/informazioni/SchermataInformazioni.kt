@@ -34,7 +34,9 @@ private val licenze = listOf(
 private fun secondi(millisecondi: Long) = String.format(Locale.ITALIAN, "%.2f secondi", millisecondi / 1000.0)
 
 @Composable
-fun SchermataInformazioni(creazioni: List<TempoCreazione>, onIndietro: () -> Unit) = Pagina("Informazioni", onIndietro) {
+fun SchermataInformazioni(
+    sudoku: List<TempoCreazione>, crucipuzzle: List<TempoCreazione>, onIndietro: () -> Unit,
+) = Pagina("Informazioni", onIndietro) {
     Spacer(Modifier.height(16.dp))
     Testo("Crucidiano, versione ${BuildConfig.VERSION_NAME}", Stili.Tasto)
     Testo(
@@ -42,13 +44,14 @@ fun SchermataInformazioni(creazioni: List<TempoCreazione>, onIndietro: () -> Uni
             "aggiornamenti”, e solo per leggere da GitHub.",
         Stili.Corpo, Modifier.padding(top = 6.dp),
     )
-    if (creazioni.isNotEmpty()) {
+    if (sudoku.isNotEmpty() || crucipuzzle.isNotEmpty()) {
         Testo("Tempi di creazione", Stili.Titolo.copy(fontSize = 23.sp), Modifier.padding(top = 24.dp))
         Testo(
-            "Quanto ci ha messo questo dispositivo a comporre gli ultimi sudoku.",
+            "Quanto ci ha messo questo dispositivo a comporre gli ultimi schemi.",
             Stili.Corpo, Modifier.padding(vertical = 6.dp), Colori.Secondario,
         )
-        creazioni.forEach { Testo("${it.livello.nome}: ${secondi(it.durata)}", Stili.Corpo) }
+        crucipuzzle.forEach { Testo("Crucipuzzle ${it.lato}×${it.lato}, ${it.livello.nome.lowercase()}: ${secondi(it.durata)}", Stili.Corpo) }
+        sudoku.forEach { Testo("Sudoku, ${it.livello.nome.lowercase()}: ${secondi(it.durata)}", Stili.Corpo) }
     }
     Testo("Caratteri", Stili.Titolo.copy(fontSize = 23.sp), Modifier.padding(top = 24.dp))
     Testo(

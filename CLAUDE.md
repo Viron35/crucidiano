@@ -4,7 +4,7 @@ App Android personale con parole crociate, crucipuzzle e sudoku, in stile giorna
 
 ## Stato
 
-Fase 4, tappe 1, 2 e 3 di 10 approvate (fino alla 0.3.0): sudoku completo e aggiornamento dall'app. In corso la tappa 4, crucipuzzle giocabile: prima le frasi per la chiave, proposte in `docs/frasi-chiave.md` e da far approvare all'utente. Specifica approvata il 30 dicembre 2026. Aggiorna questa sezione a ogni tappa conclusa.
+Fase 4, tappe 1, 2 e 3 di 10 approvate (fino alla 0.3.0): sudoku completo e aggiornamento dall'app. Tappa 4, crucipuzzle giocabile, pubblicata con la 0.4.0 e da far approvare all'utente. Poi la tappa 5: chiave da scrivere, aiuti e fine partita del crucipuzzle. Specifica approvata il 30 dicembre 2026. Aggiorna questa sezione a ogni tappa conclusa.
 
 ## Dove guardare
 
@@ -27,6 +27,7 @@ Fase 4, tappe 1, 2 e 3 di 10 approvate (fino alla 0.3.0): sudoku completo e aggi
 
 - Nomi del dominio in italiano, gli stessi della specifica: `Partita`, `Schema`, `Stato`, `Mossa`, `Definizione`, `Livello`.
 - Regole, generatori e mosse stanno in `motori`, Kotlin puro: funzioni pure, casualità ricevuta come parametro. La UI le chiama soltanto.
+- Parole, frasi e parole vietate stanno in `contenuti/`. `strumenti` le controlla e ne fa l'archivio dell'app a ogni compilazione: un errore la ferma e dice file e riga. `contenuti/originali` non si modifica.
 - I nomi dei test non hanno lettere accentate: qui la compilazione fallisce.
 - Un errore di gioco diventa prima un test in `motori`, con il seme che lo riproduce.
 - Le definizioni seguono le regole in `SPEC.md`, punto 9.3.
@@ -34,7 +35,7 @@ Fase 4, tappe 1, 2 e 3 di 10 approvate (fino alla 0.3.0): sudoku completo e aggi
 ## Comandi
 
 ```bash
-./gradlew :motori:test :app:testDebugUnitTest
+./gradlew :motori:test :strumenti:test :app:testDebugUnitTest
 ./gradlew :app:lintRelease :app:assembleRelease
 ```
 

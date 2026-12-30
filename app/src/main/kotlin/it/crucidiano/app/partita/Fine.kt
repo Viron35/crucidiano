@@ -28,7 +28,9 @@ data class Fine(val esito: Esito, val tempo: Long, val aiuti: Int)
 
 /** Prende il posto della tastiera quando la partita è finita o chiusa. */
 @Composable
-fun FinePartita(fine: Fine, onNuova: () -> Unit, onPrima: () -> Unit) = Column(verticalArrangement = Arrangement.SpaceEvenly) {
+fun FinePartita(
+    fine: Fine, onNuova: () -> Unit, onPrima: () -> Unit, modifier: Modifier = Modifier,
+) = Column(modifier, verticalArrangement = Arrangement.SpaceEvenly) {
     val risolto = fine.esito == Esito.FINITA
     Timbro(if (risolto) "Risolto" else "Soluzione", Modifier.align(Alignment.CenterHorizontally))
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(3.dp), Alignment.CenterHorizontally) {
