@@ -27,6 +27,7 @@ adb shell settings put global window_animation_scale 0
 # L'emulatore appena avviato è lento e può coprire lo schermo con "System UI isn't responding".
 # Gli arresti e i blocchi di Crucidiano si cercano nel registro, qui sotto.
 adb shell settings put global hide_error_dialogs 1
+sleep 30 # finisce i lavori del primo avvio: prima, i tocchi si perdono
 adb shell cmd uimode night yes > /dev/null # il tema scuro di sistema non deve cambiare niente
 
 # Chiave usa e getta: serve solo a installare qui, non ha niente a che fare con quella definitiva.
@@ -39,26 +40,48 @@ foto() {
   echo "::group::foto $1"; convert "$USCITA/$1.png" -resize 480x -quality 75 jpg:- | base64 -w 2000 | sed "s/^/FOTO $1 /"; echo "::endgroup::"
 }
 schermo() { adb shell uiautomator dump /sdcard/s.xml > /dev/null 2>&1 && adb pull /sdcard/s.xml "$USCITA/schermo.xml" > /dev/null; }
-aspetta() { for _ in $(seq 20); do schermo && grep -q "$1" "$USCITA/schermo.xml" && return; sleep 1; done; foto errore; echo "Non trovo: $1"; exit 1; }
+compare() { for _ in $(seq "$2"); do schermo && grep -q "$1" "$USCITA/schermo.xml" && return; sleep 1; done; return 1; }
+fallisce() { foto errore; echo "$1"; exit 1; }
+aspetta() { compare "$1" 20 || fallisce "Non trovo: $1"; }
+# tocca <testo> <cosa deve comparire dopo>
 tocca() {
   aspetta "text=\"$1\""
   read -r X Y < <(grep -oE "text=\"$1\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" "$USCITA/schermo.xml" | head -1 \
     | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1 \2 \3 \4/' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
   adb shell input tap "$X" "$Y"
+  if ! compare "$2" 5; then
+    echo "::warning::Tocco su \"$1\" perso e ripetuto: se succede spesso il difetto è nell'app, non nell'emulatore."
+    adb shell input tap "$X" "$Y"; aspetta "$2"
+  fi
 }
-apri() { adb shell am start -W -n "$APP/.MainActivity" > /dev/null; aspetta CRUCIDIANO; }
+apri() {
+  adb shell am start -W -n "$APP/.MainActivity" > /dev/null
+  for _ in $(seq 20); do
+    FUOCO=$(adb shell dumpsys window | grep mCurrentFocus || true)
+    [[ $FUOCO == *$APP* ]] && break; sleep 1
+  done
+  aspetta CRUCIDIANO
+}
+# Tra i tre elementi che seguono una voce scelta deve esserci "Rossa".
+rossa_scelta() {
+  for _ in $(seq 10); do
+    if schermo; then
+      SCELTE=$(sed 's/>/>\n/g' "$USCITA/schermo.xml" | grep -A3 -E '(checked|selected)="true"' || true)
+      [[ $SCELTE == *Rossa* ]] && return
+    fi
+    sleep 1
+  done
+  fallisce "$1"
+}
 
 adb logcat -c
 adb install prova.apk
 apri; foto 1-prima
-tocca Impostazioni; tocca Rossa; sleep 1; foto 2-penna-rossa
+tocca Impostazioni 'text="Rossa"'; tocca Rossa 'text="Rossa"'; rossa_scelta "Il tocco su Rossa non ha effetto"; foto 2-penna-rossa
 adb shell am force-stop "$APP"
 adb install -r prova.apk   # aggiornamento sopra la versione installata
 apri; foto 3-dopo-aggiornamento
-tocca Impostazioni; aspetta "Rossa"
-# Tra gli elementi che seguono una voce scelta deve esserci "Rossa".
-SCELTE=$(sed 's/>/>\n/g' "$USCITA/schermo.xml" | grep -A3 -E '(checked|selected)="true"' || true)
-[[ $SCELTE == *Rossa* ]] || { foto errore; echo "La penna non è rimasta"; exit 1; }
+tocca Impostazioni 'text="Rossa"'; rossa_scelta "La penna non è rimasta"
 adb logcat -d -b main,system,crash > "$USCITA/android.log"
 if grep -E "ANR in $APP|Process: $APP|>>> $APP <<<" "$USCITA/android.log"; then
   echo "Crucidiano si è bloccato o arrestato"; grep -A30 "Process: $APP" "$USCITA/android.log" || true; exit 1
