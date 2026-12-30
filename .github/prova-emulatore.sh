@@ -127,7 +127,7 @@ adb shell input swipe 5 1200 500 1200 200 # controprova: qui il gesto deve funzi
 compare 'CRUCIDIANO' 10 || fallisce "Il gesto Indietro non è attivo: la prova sulla griglia non direbbe nulla"
 tocca '@Crucipuzzle: nuova' 'text="Inizia"'
 tocca '12[^"]*12' 'text="Inizia"'; tocca Difficile 'In tutte le direzioni'; foto 6a-crucipuzzle-nuovo
-tocca Inizia 'content-desc="Griglia\.'
+tocca Inizia 'content-desc="Griglia\.\|text="Got it"'
 # La prima volta che un'app nasconde la barra, Android lo annuncia e aspetta una conferma.
 if compare 'text="Got it"' 10; then foto 6b-avviso-di-android; tocca 'Got it' 'content-desc="Griglia\.'; fi
 aspetta 'content-desc="Griglia\.'; foto 6b-crucipuzzle

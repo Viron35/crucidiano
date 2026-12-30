@@ -1,5 +1,5 @@
 """Legge dallo schermo la griglia e l'elenco di un crucipuzzle e dice dove trascinare: "x1 y1 x2 y2", una riga per parola."""
-import re, sys, xml.etree.ElementTree as xml
+import re, sys, unicodedata, xml.etree.ElementTree as xml
 
 nodi = list(xml.parse(sys.argv[1]).iter("node"))
 griglia = next(n for n in nodi if n.get("content-desc").startswith("Griglia. "))
@@ -19,9 +19,8 @@ def cerca(parola):
                     return f"{centro(*posti[0])} {centro(*posti[-1])}"
 
 
-senza_accenti = str.maketrans("ÀÈÉÌÒÓÙÜÖ", "AEEIOOUUO")
 for n in nodi:
-    parola = re.sub("[^A-Z]", "", n.get("text").translate(senza_accenti))
+    parola = re.sub("[^A-Z]", "", unicodedata.normalize("NFD", n.get("text")))
     if n.get("text").isupper() and len(parola) > 2 and int(re.findall(r"\d+", n.get("bounds"))[1]) > y2:
         dove = cerca(parola)
         if dove:
