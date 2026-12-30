@@ -2,7 +2,7 @@ name: Compila
 
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: ["claude/**"] # main riceve solo commit già provati qui
     paths-ignore: ["docs/**", "**.md"]
   workflow_dispatch:
 

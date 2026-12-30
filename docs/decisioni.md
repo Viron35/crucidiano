@@ -31,6 +31,10 @@ Raccolte nella Fase 2, una sessione alla volta. Motivi e dati di partenza in [re
 - Il tempo si ferma quando l'app non è in primo piano.
 - L'identificativo dell'app e la chiave di firma non cambiano mai.
 
+### Dopo la prova della tappa 1
+
+- Nelle impostazioni "Sinistra" sta a sinistra e "Destra" a destra, come le mani.
+
 ### Rischio accettato
 
 Senza backup automatico, se un dispositivo si rompe, si perde o viene sostituito si recupera solo ciò che è stato esportato.

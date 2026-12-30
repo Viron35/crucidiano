@@ -14,8 +14,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** La mano che tocca: decide da che lato stanno tastiera e comandi. */
-enum class Mano(val nome: String) { DESTRA("Destra"), SINISTRA("Sinistra") }
+/** La mano che tocca: decide da che lato stanno tastiera e comandi. Nell'ordine in cui si vedono. */
+enum class Mano(val nome: String) { SINISTRA("Sinistra"), DESTRA("Destra") }
 
 data class Impostazioni(val penna: Penna = Penna.BLU, val mano: Mano = Mano.DESTRA)
 
