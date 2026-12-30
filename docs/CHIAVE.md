@@ -62,3 +62,5 @@ GitHub li conserva cifrati: dopo il salvataggio non si possono più rileggere, s
 ## 6. Avvisami
 
 Scrivimi "chiave pronta" e pubblico la prima versione installabile.
+
+Fatto il 30 dicembre 2026. L'impronta pubblica della chiave è in `.github/controlla-chiave.sh`: se i segreti venissero sostituiti con un'altra chiave, la pubblicazione si fermerebbe.

@@ -22,6 +22,11 @@ esac
 # Solo dati pubblici: scadenza e impronta del certificato.
 grep -E "Valid from|SHA256:" <<< "$ESITO"
 
+# Impronta pubblica della chiave definitiva. Con un'altra chiave l'APK non si installerebbe sopra
+# quello esistente, e disinstallare fa perdere le partite: questa riga non va cambiata.
+IMPRONTA=2C:F5:06:F1:CB:63:6A:CA:AB:A2:54:02:E4:79:4E:18:EB:2F:FB:A7:97:2E:8B:4A:76:91:11:CF:3B:2A:6A:36
+[[ $ESITO == *"SHA256: $IMPRONTA"* ]] || errore "La chiave nei segreti non è quella con cui è stata pubblicata l'app."
+
 if gh release view "v$V" > /dev/null 2>&1; then
   echo "::notice::La versione $V è già pubblicata."
 else

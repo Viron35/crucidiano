@@ -4,7 +4,7 @@ App Android personale con parole crociate, crucipuzzle e sudoku, in stile giorna
 
 ## Stato
 
-Fase 4, tappa 1 di 10 completata, in attesa che l'utente crei la chiave di firma (`docs/CHIAVE.md`), provi l'app e approvi: app con prima pagina, impostazioni e informazioni; i tre giochi sono "in preparazione". Specifica approvata il 30 dicembre 2026. Aggiorna questa sezione a ogni tappa conclusa.
+Fase 4, tappa 1 di 10 completata e pubblicata (0.1.0 e 0.1.1, uguali, per provare l'aggiornamento), in attesa che l'utente la provi e approvi: app con prima pagina, impostazioni e informazioni; i tre giochi sono "in preparazione". Specifica approvata il 30 dicembre 2026. Aggiorna questa sezione a ogni tappa conclusa.
 
 ## Dove guardare
 
@@ -19,7 +19,7 @@ Fase 4, tappa 1 di 10 completata, in attesa che l'utente crei la chiave di firma
 - Una tappa per volta. Finisce con test, fotografie nei quattro formati, commit, push, APK, istruzioni per installare e un resoconto diviso in funziona / non funziona / non verificato. Poi fermati.
 - Scegli la soluzione più semplice; una libreria nuova va motivata nel commit.
 - La repo contiene il CSV e resta privata.
-- La chiave di firma vive solo nei segreti di GitHub (`docs/CHIAVE.md`). `it.crucidiano.app` e la firma restano identici per sempre: cambiarli fa perdere le partite.
+- La chiave di firma vive solo nei segreti di GitHub (`docs/CHIAVE.md`). `it.crucidiano.app` e la firma restano identici per sempre: cambiarli fa perdere le partite. `.github/controlla-chiave.sh` ferma la pubblicazione se l'impronta è diversa.
 - Il manifest resta senza permesso Internet.
 - Ogni modifica al database o al JSON di schemi e stati porta migrazione e test con un salvataggio della versione precedente.
 
