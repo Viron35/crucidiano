@@ -19,10 +19,17 @@ object Formato {
 
     fun leggiStatoSudoku(testo: String): StatoSudoku =
         leggi {
+            // La versione 1 (0.2.0) non aveva cifra attiva, verifica e aiuti: valgono quelli iniziali.
             json.decodeFromString<StatoSudoku>(testo).also { s ->
-                require(s.v == 1 && (s.selezione ?: 0) in 0..80)
+                require(s.v in 1..2 && (s.selezione ?: 0) in 0..80 && (s.attiva ?: 1) in 1..9)
                 require((s.annulla + s.ripeti).all { mossa -> mossa.all { it.c in 0..80 } })
-            }
+                require((s.stampate + s.sbagliate.orEmpty()).all { it in 0..80 })
+                s.aiuto?.passo?.let { p ->
+                    val segni = p.togli + listOfNotNull(p.scrivi)
+                    require((p.caselle + segni.map { it.casella }).all { it in 0..80 } && p.zone.all { it in 0..26 })
+                    require((p.cifre + segni.map { it.cifra }).all { it in 1..9 })
+                }
+            }.copy(v = 2)
         }
 
     private inline fun <T> leggi(azione: () -> T): T =

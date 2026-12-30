@@ -1,8 +1,9 @@
 package it.crucidiano.motori.sudoku
 
 import it.crucidiano.motori.Livello
+import kotlinx.serialization.Serializable
 
-/** Dalla più semplice alla più difficile: è l'ordine in cui si cercano. */
+/** Dalla più semplice alla più difficile: è l'ordine in cui si cercano. I nomi finiscono nei salvataggi. */
 enum class Tecnica(val livello: Livello) {
     ULTIMA_CASELLA(Livello.FACILE),
     SINGOLO_NASCOSTO_RIQUADRO(Livello.FACILE),
@@ -21,12 +22,14 @@ enum class Tecnica(val livello: Livello) {
     QUATERNA_NASCOSTA(Livello.ESPERTO),
 }
 
+@Serializable
 data class Segno(val casella: Int, val cifra: Int)
 
 /**
  * Un ragionamento: su [cifre], guardando [caselle] dentro [zone], si può scrivere [scrivi] oppure escludere [togli].
  * Contiene ciò che serve sia ad assegnare il livello sia a spiegare un aiuto.
  */
+@Serializable
 data class Passo(
     val tecnica: Tecnica,
     val cifre: List<Int>,
@@ -36,14 +39,18 @@ data class Passo(
     val togli: List<Segno> = emptyList(),
 )
 
-/** Risolve come una persona: sempre la tecnica più semplice disponibile, mai a tentativi. */
-class Risolutore(date: IntArray) {
+/**
+ * Risolve come una persona: sempre la tecnica più semplice disponibile, mai a tentativi.
+ * [escluse] sono le cifre già scartate in ogni casella, come maschera.
+ */
+class Risolutore(date: IntArray, escluse: List<Int> = emptyList()) {
     private val cifre = IntArray(81)
     private val candidati = IntArray(81) { TUTTE }
     private var vuote = 81
 
     init {
         for (c in 0..80) if (date[c] != 0) scrivi(c, date[c])
+        escluse.forEachIndexed { c, maschera -> candidati[c] = candidati[c] and maschera.inv() }
     }
 
     val risolto get() = vuote == 0

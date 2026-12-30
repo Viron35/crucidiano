@@ -1,11 +1,13 @@
 package it.crucidiano.motori
 
+import it.crucidiano.motori.sudoku.Gradino
 import it.crucidiano.motori.sudoku.Mossa
 import it.crucidiano.motori.sudoku.PartitaSudoku
 import it.crucidiano.motori.sudoku.SchemaSudoku
 import it.crucidiano.motori.sudoku.generaSudoku
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
 
@@ -39,6 +41,24 @@ class FormatoTest {
         assertEquals(true, letta.stato.matita)
         assertEquals(listOf(2, 1), listOf(letta.stato.annulla.size, letta.stato.ripeti.size))
         assertEquals(4, letta.applica(Mossa.Ripeti).cifra(2))
+        assertEquals("si salva nel formato nuovo", 2, letta.stato.v)
+        assertEquals(listOf(null, null, 0), letta.stato.run { listOf(attiva, sbagliate, aiuti) })
+    }
+
+    /** Criterio C9: salvataggio della 0.3.0, con cifra attiva, un errore segnato, cifre stampate, un'esclusione e un aiuto aperto. */
+    @Test
+    fun siLeggeLaVersione2() {
+        val letta = PartitaSudoku(
+            Formato.leggiSchemaSudoku(file("sudoku-schema-esperto-v1.json")), Formato.leggiStatoSudoku(file("sudoku-stato-v2.json")),
+        )
+        val s = letta.stato
+        assertEquals(listOf(7, true, 27), listOf(s.attiva, s.matita, s.aiuti))
+        assertEquals(25, s.stampate.size)
+        assertEquals(1, s.sbagliate!!.size)
+        assertEquals(s.sbagliate, letta.errori)
+        assertEquals(Gradino.PERCHE to 2, s.aiuto!!.gradino to s.aiuto.passo!!.togli.size)
+        assertTrue(s.escluse.any { it != 0 })
+        assertEquals(s, Formato.leggiStatoSudoku(Formato.scrivi(s)))
     }
 
     @Test
@@ -52,7 +72,8 @@ class FormatoTest {
             assertThrows(testo, PartitaIlleggibile::class.java) { Formato.leggiSchemaSudoku(testo) }
         }
         val stato = Formato.scrivi(partita.stato)
-        for (testo in listOf(stato.replace("\"selezione\":2", "\"selezione\":81"), stato.replace("\"c\":2", "\"c\":-1"), """{"v":1,"caselle":[1]}""")) {
+        for (testo in listOf(stato.replace("\"selezione\":2", "\"selezione\":81"), stato.replace("\"c\":2", "\"c\":-1"), stato.replace("\"v\":2", "\"v\":99"),
+            stato.replace("\"attiva\":null", "\"attiva\":0"), stato.replace("\"stampate\":[]", "\"stampate\":[81]"), """{"v":1,"caselle":[1]}""")) {
             assertThrows(testo, PartitaIlleggibile::class.java) { Formato.leggiStatoSudoku(testo) }
         }
     }
