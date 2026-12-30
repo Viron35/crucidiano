@@ -150,7 +150,7 @@ Bozze approvate: [telefono](design/telefono.jpg), [tablet](design/tablet.jpg). M
 
 ### Fuori dalla prima versione
 
-Scrittura con S Pen, sudoku diagonale, parole crociate per materia, parole del CSV oltre le prime 10.000, tema scuro.
+Scrittura con S Pen, sudoku diagonale, parole crociate per materia, parole del CSV oltre le prime 10.000. Il tema scuro non è rimandato: è escluso.
 
 ### Colori
 
