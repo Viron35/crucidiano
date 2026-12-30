@@ -116,5 +116,5 @@ jobs:
 
           Codice: $GITHUB_SHA"
           }
-          # GitHub rifiuta l'etichetta su un commit con automazioni diverse da main: in quel caso la mette su main.
+          # Una volta GitHub ha rispinto la prima forma con un 403 mai spiegato: la seconda mette l'etichetta su main.
           crea --target "$GITHUB_SHA" || crea
