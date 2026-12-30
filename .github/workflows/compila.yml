@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: compila-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false # in coda: una pubblicazione non si interrompe a metà
 
 jobs:
   # Dice subito se la chiave di firma va bene e se questa versione è da pubblicare.
