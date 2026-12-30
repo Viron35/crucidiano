@@ -29,7 +29,7 @@ app/src/main/java/com/crucidiano/
 - Non scrivere codice di gioco senza aver letto SPEC.md.
 - Non aggiungere dipendenze senza motivo. Le dipendenze previste sono: Compose BOM, Material 3, Compose Adaptive, Room, Navigation. Nient'altro salvo necessità documentata.
 - Non creare file README, documentazione aggiuntiva o commenti prolissi. La documentazione sta in SPEC.md, PIANO.md e docs/.
-- Non copiare grafica, schemi o definizioni da app o riviste esistenti.
+- Non copiare grafica, schemi o definizioni da app o riviste esistenti. Basarsi su app esistenti per pattern di interazione e UX va bene: non reinventare la ruota, personalizzarla.
 - Il keystore di firma non va mai nel repository.
 
 ## Stile del codice
