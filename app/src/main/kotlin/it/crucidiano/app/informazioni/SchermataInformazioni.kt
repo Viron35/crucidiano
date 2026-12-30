@@ -22,6 +22,8 @@ import it.crucidiano.app.aspetto.Stili
 import it.crucidiano.app.aspetto.Testo
 import it.crucidiano.app.aspetto.Voce
 import it.crucidiano.app.impostazioni.Pagina
+import it.crucidiano.app.impostazioni.TempoCreazione
+import java.util.Locale
 
 private val licenze = listOf(
     "Old Standard TT" to R.raw.licenza_oldstandard,
@@ -29,14 +31,24 @@ private val licenze = listOf(
     "Kalam" to R.raw.licenza_kalam,
 )
 
+private fun secondi(millisecondi: Long) = String.format(Locale.ITALIAN, "%.2f secondi", millisecondi / 1000.0)
+
 @Composable
-fun SchermataInformazioni(onIndietro: () -> Unit) = Pagina("Informazioni", onIndietro) {
+fun SchermataInformazioni(creazioni: List<TempoCreazione>, onIndietro: () -> Unit) = Pagina("Informazioni", onIndietro) {
     Spacer(Modifier.height(16.dp))
     Testo("Crucidiano, versione ${BuildConfig.VERSION_NAME}", Stili.Tasto)
     Testo(
         "L’app non può collegarsi a internet: partite e impostazioni restano su questo dispositivo.",
         Stili.Corpo, Modifier.padding(top = 6.dp),
     )
+    if (creazioni.isNotEmpty()) {
+        Testo("Tempi di creazione", Stili.Titolo.copy(fontSize = 23.sp), Modifier.padding(top = 24.dp))
+        Testo(
+            "Quanto ci ha messo questo dispositivo a comporre gli ultimi sudoku.",
+            Stili.Corpo, Modifier.padding(vertical = 6.dp), Colori.Secondario,
+        )
+        creazioni.forEach { Testo("${it.livello.nome}: ${secondi(it.durata)}", Stili.Corpo) }
+    }
     Testo("Caratteri", Stili.Titolo.copy(fontSize = 23.sp), Modifier.padding(top = 24.dp))
     Testo(
         "Tutti e tre sono liberi, con licenza SIL Open Font License 1.1. Tocca un nome per leggerla.",

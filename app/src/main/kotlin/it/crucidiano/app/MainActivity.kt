@@ -13,10 +13,15 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import it.crucidiano.app.impostazioni.ImpostazioniViewModel
 import it.crucidiano.app.navigazione.Crucidiano
+import it.crucidiano.app.partita.PartiteViewModel
 
 class MainActivity : ComponentActivity() {
+    private val app get() = application as CrucidianoApp
     private val impostazioni: ImpostazioniViewModel by viewModels {
-        viewModelFactory { initializer { ImpostazioniViewModel((application as CrucidianoApp).impostazioni) } }
+        viewModelFactory { initializer { ImpostazioniViewModel(app.impostazioni) } }
+    }
+    private val partite: PartiteViewModel by viewModels {
+        viewModelFactory { initializer { PartiteViewModel(app.partite) } }
     }
 
     @SuppressLint("SourceLockedOrientationActivity") // scelta di prodotto, solo sui telefoni
@@ -28,6 +33,6 @@ class MainActivity : ComponentActivity() {
         if (resources.configuration.smallestScreenWidthDp < 600) {
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
-        setContent { Crucidiano(impostazioni) }
+        setContent { Crucidiano(app, impostazioni, partite) }
     }
 }

@@ -31,16 +31,32 @@ import it.crucidiano.app.aspetto.Filetto
 import it.crucidiano.app.aspetto.FilettoDoppio
 import it.crucidiano.app.aspetto.FilettoVerticale
 import it.crucidiano.app.aspetto.Miniatura
+import it.crucidiano.app.aspetto.Pulsante
 import it.crucidiano.app.aspetto.Stili
 import it.crucidiano.app.aspetto.Testo
 import it.crucidiano.app.aspetto.Voce
 import it.crucidiano.app.aspetto.fissi
+import it.crucidiano.app.dati.PartitaAperta
 import it.crucidiano.motori.Gioco
+import it.crucidiano.motori.inLettere
 
-/** Un gioco raccontato come un articolo. Finché non è pronto, l'occhiello dice "In preparazione". */
-private data class Articolo(val titolo: String, val testo: String, val figura: List<String>)
+/** Un gioco raccontato come un articolo. */
+private data class Articolo(
+    val titolo: String, val testo: String, val figura: List<String>, val occhiello: String = "In preparazione",
+    /** `null` finché il gioco non è pronto. */
+    val azioni: Azioni? = null,
+)
 
-private val articoli = mapOf(
+/** Cosa si può fare da un articolo. Le voci che non servono in questo momento sono `null`. */
+private class Azioni(val nuova: () -> Unit, val riprendi: (() -> Unit)?, val altre: Pair<String, () -> Unit>?)
+
+/** Dove si va toccando un gioco. */
+class Uscite(
+    val nuova: (Gioco) -> Unit = {}, val riprendi: (PartitaAperta) -> Unit = {}, val aperte: (Gioco) -> Unit = {},
+    val impostazioni: () -> Unit = {},
+)
+
+private val fissi = mapOf(
     Gioco.CROCIATE to Articolo(
         "Parole crociate",
         "Schemi sempre nuovi in tre formati e tre gradi di difficoltà. Si scrive a penna, o a matita quando non si è sicuri.",
@@ -54,12 +70,47 @@ private val articoli = mapOf(
     Gioco.SUDOKU to Articolo(
         "Sudoku",
         "Quattro livelli, tutti risolvibili con la sola logica.",
-        listOf("5.3", ".7.", "6.1"),
+        listOf("5.3", ".7.", "6.1"), "Quattro livelli",
     ),
 )
 
+/** L'articolo del sudoku parla dell'ultima partita usata, se ce n'è una. */
+private fun sudoku(aperte: List<PartitaAperta>, uscite: Uscite): Articolo {
+    val fisso = fissi.getValue(Gioco.SUDOKU)
+    val ultima = aperte.firstOrNull { it.sudoku != null }
+    val altre = aperte.size - if (ultima == null) 0 else 1
+    val azioni = Azioni(
+        nuova = { uscite.nuova(Gioco.SUDOKU) },
+        riprendi = ultima?.let { { uscite.riprendi(it) } },
+        altre = when (altre) {
+            0 -> null
+            1 -> "Un’altra aperta"
+            else -> "Altre ${inLettere(altre)} aperte"
+        }?.let { it to { uscite.aperte(Gioco.SUDOKU) } },
+    )
+    val partita = ultima?.sudoku ?: return fisso.copy(azioni = azioni)
+    val mancano = inLettere(partita.vuote).replaceFirstChar { it.uppercase() }
+    return fisso.copy(
+        occhiello = ultima.livello.nome,
+        testo = when (partita.vuote) {
+            0 -> "Griglia piena, ma c’è almeno un errore."
+            1 -> "Una sola casella ancora da riempire."
+            else -> "$mancano caselle ancora da riempire."
+        },
+        figura = List(3) { r ->
+            (0..2).joinToString("") { c ->
+                val casella = r * 9 + c
+                val cifra = partita.cifra(casella)
+                if (cifra == 0) "." else if (partita.data(casella)) "$cifra" else "*$cifra"
+            }
+        },
+        azioni = azioni,
+    )
+}
+
 @Composable
-fun PrimaPagina(onImpostazioni: () -> Unit) {
+fun PrimaPagina(aperte: List<PartitaAperta>, uscite: Uscite) {
+    val articoli = fissi + (Gioco.SUDOKU to sudoku(aperte.filter { it.gioco == Gioco.SUDOKU }, uscite))
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
         val disposizione = Disposizione.per(maxWidth, maxHeight)
         val margine = if (disposizione == Disposizione.TELEFONO) 16.dp else 34.dp
@@ -73,24 +124,24 @@ fun PrimaPagina(onImpostazioni: () -> Unit) {
             when (disposizione) {
                 Disposizione.TELEFONO -> {
                     Testata(corpo = 43.dp, motto = 14.sp)
-                    Apertura(titolo = 39.sp, casella = 23.dp, corpo = 15.sp)
+                    Apertura(articoli.getValue(Gioco.CROCIATE), titolo = 39.sp, casella = 23.dp, corpo = 15.sp)
                     Filetto()
-                    DueColonne(titolo = 25.sp, casella = 18.dp, corpo = 14.5.sp, spazio = 12.dp)
+                    DueColonne(articoli, titolo = 25.sp, casella = 18.dp, corpo = 14.5.sp, spazio = 12.dp)
                 }
                 Disposizione.TABLET_VERTICALE -> {
                     Testata(corpo = 78.dp, motto = 19.sp)
-                    Apertura(titolo = 64.sp, casella = 62.dp, corpo = 21.sp)
+                    Apertura(articoli.getValue(Gioco.CROCIATE), titolo = 64.sp, casella = 62.dp, corpo = 21.sp)
                     Filetto()
-                    DueColonne(titolo = 40.sp, casella = 52.dp, corpo = 19.sp, spazio = 24.dp)
+                    DueColonne(articoli, titolo = 40.sp, casella = 52.dp, corpo = 19.sp, spazio = 24.dp)
                 }
                 Disposizione.TABLET_ORIZZONTALE -> {
                     Testata(corpo = 78.dp, motto = 19.sp)
-                    TreColonne()
+                    TreColonne(articoli)
                 }
             }
             Filetto()
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                Voce("Impostazioni", onImpostazioni)
+                Voce("Impostazioni", uscite.impostazioni)
             }
         }
     }
@@ -113,13 +164,12 @@ private fun Testata(corpo: Dp, motto: TextUnit) {
 
 /** L'articolo principale: titolo centrato a tutta pagina, figura e testo affiancati. */
 @Composable
-private fun Apertura(titolo: TextUnit, casella: Dp, corpo: TextUnit) {
-    val articolo = articoli.getValue(Gioco.CROCIATE)
+private fun Apertura(articolo: Articolo, titolo: TextUnit, casella: Dp, corpo: TextUnit) {
     Column(
         Modifier.fillMaxWidth().padding(vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Etichetta("In preparazione")
+        Etichetta(articolo.occhiello)
         Testo(
             articolo.titolo, Stili.Titolo.copy(fontSize = titolo, textAlign = TextAlign.Center),
             Modifier.padding(top = 5.dp, bottom = 10.dp),
@@ -132,35 +182,39 @@ private fun Apertura(titolo: TextUnit, casella: Dp, corpo: TextUnit) {
 }
 
 @Composable
-private fun ColumnScope.DueColonne(titolo: TextUnit, casella: Dp, corpo: TextUnit, spazio: Dp) {
+private fun ColumnScope.DueColonne(
+    articoli: Map<Gioco, Articolo>, titolo: TextUnit, casella: Dp, corpo: TextUnit, spazio: Dp,
+) {
     Row(Modifier.fillMaxWidth().weight(1f)) {
-        Colonna(Gioco.CRUCIPUZZLE, titolo, casella, corpo, Modifier.weight(1f).padding(end = spazio))
+        Colonna(articoli.getValue(Gioco.CRUCIPUZZLE), titolo, casella, corpo, Modifier.weight(1f).padding(end = spazio))
         FilettoVerticale()
-        Colonna(Gioco.SUDOKU, titolo, casella, corpo, Modifier.weight(1f).padding(start = spazio))
+        Colonna(articoli.getValue(Gioco.SUDOKU), titolo, casella, corpo, Modifier.weight(1f).padding(start = spazio))
     }
 }
 
 @Composable
-private fun ColumnScope.TreColonne() {
+private fun ColumnScope.TreColonne(articoli: Map<Gioco, Articolo>) {
     Row(Modifier.fillMaxWidth().weight(1f)) {
-        Colonna(Gioco.CROCIATE, 56.sp, 44.dp, 19.sp, Modifier.weight(1.9f).padding(end = 26.dp), affiancata = true)
+        Colonna(
+            articoli.getValue(Gioco.CROCIATE), 56.sp, 44.dp, 19.sp, Modifier.weight(1.9f).padding(end = 26.dp),
+            affiancata = true,
+        )
         FilettoVerticale()
-        Colonna(Gioco.CRUCIPUZZLE, 36.sp, 34.dp, 17.sp, Modifier.weight(1f).padding(horizontal = 24.dp))
+        Colonna(articoli.getValue(Gioco.CRUCIPUZZLE), 36.sp, 34.dp, 17.sp, Modifier.weight(1f).padding(horizontal = 24.dp))
         FilettoVerticale()
-        Colonna(Gioco.SUDOKU, 36.sp, 34.dp, 17.sp, Modifier.weight(1f).padding(start = 24.dp))
+        Colonna(articoli.getValue(Gioco.SUDOKU), 36.sp, 34.dp, 17.sp, Modifier.weight(1f).padding(start = 24.dp))
     }
 }
 
 @Composable
 private fun Colonna(
-    gioco: Gioco, titolo: TextUnit, casella: Dp, corpo: TextUnit, modifier: Modifier, affiancata: Boolean = false,
+    articolo: Articolo, titolo: TextUnit, casella: Dp, corpo: TextUnit, modifier: Modifier, affiancata: Boolean = false,
 ) {
-    val articolo = articoli.getValue(gioco)
     // Le figure hanno tutte la stessa larghezza, quale che sia il numero di caselle.
     val figura = @Composable { Miniatura(articolo.figura, casella * 5 / articolo.figura.size) }
     val testo = @Composable { Testo(articolo.testo, Stili.Corpo.copy(fontSize = corpo)) }
     Column(modifier.padding(vertical = 14.dp)) {
-        Etichetta("In preparazione")
+        Etichetta(articolo.occhiello)
         Testo(articolo.titolo, Stili.Titolo.copy(fontSize = titolo), Modifier.padding(top = 5.dp, bottom = 9.dp))
         if (affiancata) {
             Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) { figura(); testo() }
@@ -169,5 +223,16 @@ private fun Colonna(
             Spacer(Modifier.height(10.dp))
             testo()
         }
+        articolo.azioni?.let { Azioni(it, Modifier.weight(1f)) }
+    }
+}
+
+/** I pulsanti stanno in fondo alla colonna, alla stessa altezza in tutti gli articoli. */
+@Composable
+private fun Azioni(azioni: Azioni, modifier: Modifier) {
+    Column(modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(8.dp, Alignment.Bottom)) {
+        azioni.altre?.let { (testo, apri) -> Voce(testo, apri, stile = Stili.Collegamento) }
+        azioni.riprendi?.let { Pulsante("Riprendi", it, Modifier.fillMaxWidth(), principale = true) }
+        Pulsante("Nuova", azioni.nuova, Modifier.fillMaxWidth(), principale = azioni.riprendi == null)
     }
 }

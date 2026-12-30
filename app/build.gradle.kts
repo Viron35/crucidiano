@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -14,8 +15,8 @@ android {
         applicationId = "it.crucidiano.app" // definitivo: cambiarlo fa perdere le partite
         minSdk = 36
         targetSdk = 37
-        versionCode = 101
-        versionName = "0.1.1"
+        versionCode = 200
+        versionName = "0.2.0"
     }
 
     buildTypes {
@@ -47,6 +48,9 @@ android {
     }
 }
 
+// La struttura di ogni versione del database resta nella repo: serve a provare le migrazioni.
+ksp { arg("room.schemaLocation", "$projectDir/database") }
+
 dependencies {
     implementation(project(":motori"))
     implementation(platform(libs.compose.bom))
@@ -54,10 +58,13 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.lifecycle.viewmodel.navigation3)
     implementation(libs.navigation3.runtime)
     implementation(libs.navigation3.ui)
     implementation(libs.datastore.preferences)
     implementation(libs.serialization.core)
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
 
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(platform(libs.compose.bom))

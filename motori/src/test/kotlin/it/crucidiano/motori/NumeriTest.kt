@@ -12,4 +12,19 @@ class NumeriTest {
         )
         attesi.forEach { (n, testo) -> assertEquals(testo, inLettere(n)) }
     }
+
+    @Test
+    fun durate() {
+        val attese = mapOf(
+            0L to "0 secondi", 1L to "1 secondo", 60L to "1 minuto", 61L to "1 minuto e 1 secondo",
+            751L to "12 minuti e 31 secondi", 3600L to "1 ora", 3905L to "1 ora e 5 minuti", 7260L to "2 ore e 1 minuto",
+        )
+        attese.forEach { (secondi, testo) -> assertEquals(testo, durata(secondi * 1000 + 999)) }
+    }
+
+    @Test
+    fun cronometro() {
+        val attesi = mapOf(5L to "0:05", 751L to "12:31", 3909L to "1:05:09")
+        attesi.forEach { (secondi, testo) -> assertEquals(testo, orologio(secondi * 1000)) }
+    }
 }

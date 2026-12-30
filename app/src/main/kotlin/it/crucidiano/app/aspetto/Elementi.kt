@@ -5,9 +5,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +19,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -78,7 +82,7 @@ fun Pulsante(testo: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
             .background(fondo)
             .border(1.dp, Colori.Inchiostro)
             .clickable(tocco, indication = null, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 5.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Testo(testo, Stili.Tasto, colore = if (principale) Colori.Carta else Colori.Inchiostro)
@@ -99,9 +103,9 @@ fun Voce(testo: String, onClick: () -> Unit, modifier: Modifier = Modifier, stil
     ) { Testo(testo, stile) }
 }
 
-/** Intestazione delle schermate interne: ritorno e titolo. */
+/** Intestazione delle schermate interne: ritorno, titolo e, se serve, altro a destra. */
 @Composable
-fun Intestazione(titolo: String, onIndietro: () -> Unit) {
+fun Intestazione(titolo: String, onIndietro: () -> Unit, altro: @Composable RowScope.() -> Unit = {}) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         val tocco = remember { MutableInteractionSource() }
         val premuto by tocco.collectIsPressedAsState()
@@ -114,8 +118,36 @@ fun Intestazione(titolo: String, onIndietro: () -> Unit) {
             contentAlignment = Alignment.CenterStart,
         ) { Testo("‹", Stili.Tasto.copy(fontSize = 30.dp.fissi()), Modifier.offset(y = (-3).dp)) }
         Testo(titolo, Stili.Titolo.copy(fontSize = 25.sp), Modifier.offset(x = (-22).dp))
+        altro()
     }
     FilettoDoppio()
+}
+
+/** Una riga di scelte in cui una sola è attiva. */
+@Composable
+fun <T> Scelte(voci: List<T>, scelta: T, onScelta: (T) -> Unit, contenuto: @Composable (T) -> Unit) {
+    Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        voci.forEach { voce ->
+            Scelta(voce == scelta, { onScelta(voce) }, Modifier.weight(1f)) { contenuto(voce) }
+        }
+    }
+}
+
+@Composable
+fun Scelta(
+    attiva: Boolean, onScelta: () -> Unit, modifier: Modifier = Modifier,
+    allineamento: Alignment.Horizontal = Alignment.CenterHorizontally, contenuto: @Composable () -> Unit,
+) {
+    Column(
+        modifier
+            .heightIn(min = 48.dp)
+            .background(if (attiva) Colori.Casella else Colori.Carta)
+            .border(if (attiva) 3.dp else 1.dp, Colori.Inchiostro)
+            .selectable(attiva, role = Role.RadioButton, onClick = onScelta)
+            .padding(horizontal = 6.dp, vertical = 9.dp),
+        horizontalAlignment = allineamento,
+        verticalArrangement = Arrangement.Center,
+    ) { contenuto() }
 }
 
 /** Misura che non segue la dimensione del carattere di sistema: per testata, griglie e simboli. */

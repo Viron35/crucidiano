@@ -41,6 +41,7 @@ Scelte di "Nuova partita": parole crociate = formato e livello; crucipuzzle = te
 - Se non ci sono partite aperte, Riprendi non compare. Con 5 partite aperte, Nuova chiede prima quale chiudere.
 - Dalla partita, Indietro torna alla prima pagina senza chiedere nulla: è già tutto salvato.
 - A fine partita, sulla stessa schermata: timbro "Risolto", tempo, aiuti usati, "Nuova" (stesse scelte) e "Prima pagina".
+- "Partite aperte" mostra la griglia in piccolo con ciò che è già scritto. Se serve a fare posto a una partita nuova, dopo la chiusura si passa alle scelte.
 - Mentre lo schema si crea compare "Sto componendo lo schema", con "Annulla" se dura più di un secondo.
 
 ### 2.2 Disposizione
@@ -57,6 +58,8 @@ Riferimenti visivi: [telefono](design/telefono.jpg), [tablet](design/tablet.jpg)
 - La disposizione dipende dallo spazio: sotto 600 dp di larghezza è "telefono"; sopra, conta se la finestra è più alta o più larga.
 - Il telefono resta in verticale ◆. Il tablet ruota liberamente e la partita resta identica: casella selezionata, zoom, pannelli.
 - **Comandi** (annulla, ripeti, verifica, aiuto): sul telefono stanno tra la griglia e la tastiera, vicini al pollice ([bozza](design/comandi.jpg)). Nella prima bozza quello spazio era vuoto e Aiuto stava in alto ◆.
+- **Penna o matita**, nel sudoku: due pulsanti affiancati sopra il tastierino, ognuno scritto con il suo strumento; quello attivo ha il bordo spesso. Nel tastierino il decimo tasto è "Canc".
+- **Fine partita**: la griglia resta ferma; timbro, tempo e pulsanti prendono il posto di comandi e tastierino.
 - **Se lo spazio non basta** (carattere di sistema ingrandito, definizione lunga) si riduce prima il vuoto, poi la griglia. Comandi e tasti restano alti 48 dp.
 - **Mano invertita**: sul tablet orizzontale i due lati si scambiano; sul telefono si specchiano l'ordine dei comandi e i tasti laterali Matita e Cancella.
 

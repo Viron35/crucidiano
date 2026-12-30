@@ -35,6 +35,17 @@ Raccolte nella Fase 2, una sessione alla volta. Motivi e dati di partenza in [re
 
 - Nelle impostazioni "Sinistra" sta a sinistra e "Destra" a destra, come le mani.
 
+### Tappa 2: dettagli scelti durante lo sviluppo, da confermare con la prova
+
+| Tema | Scelta | Motivo |
+|---|---|---|
+| Penna o matita nel sudoku | Due pulsanti affiancati sopra il tastierino | Le due file da cinque erano già piene; così si vede sempre con cosa si scrive |
+| Comandi | Solo Annulla e Ripeti; Verifica e Aiuto compaiono alla tappa 3 | Un pulsante che non fa nulla confonde |
+| Soluzione mostrata | Le cifre che mancavano o erano sbagliate compaiono stampate, chiare; le tue giuste restano a penna | Si vede subito cosa mancava |
+| Note del sudoku | Posizione fissa per cifra, tre per tre | Si riconosce la cifra anche dal posto |
+
+Misure: 200 schemi per livello, su un computer. Esperto: metà entro 34 ms, il più lento 441 ms. La riserva di schemi non serve, salvo sorprese sui telefoni: i tempi veri si leggono in "Informazioni".
+
 ### Rischio accettato
 
 Senza backup automatico, se un dispositivo si rompe, si perde o viene sostituito si recupera solo ciò che è stato esportato.

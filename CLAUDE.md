@@ -4,7 +4,7 @@ App Android personale con parole crociate, crucipuzzle e sudoku, in stile giorna
 
 ## Stato
 
-Fase 4, tappa 1 di 10 approvata (versioni 0.1.0 e 0.1.1). Tappa 2, sudoku giocabile, in corso. Specifica approvata il 30 dicembre 2026. Aggiorna questa sezione a ogni tappa conclusa.
+Fase 4, tappa 1 di 10 approvata (versioni 0.1.0 e 0.1.1). Tappa 2, sudoku giocabile, completata e pubblicata (0.2.0), in attesa che l'utente la provi e approvi. Mancano al sudoku aiuti, verifica, evidenziazioni, cifra tenuta attiva, vibrazione, disposizioni tablet e mano invertita: tappa 3. Specifica approvata il 30 dicembre 2026. Aggiorna questa sezione a ogni tappa conclusa.
 
 ## Dove guardare
 
@@ -27,6 +27,7 @@ Fase 4, tappa 1 di 10 approvata (versioni 0.1.0 e 0.1.1). Tappa 2, sudoku giocab
 
 - Nomi del dominio in italiano, gli stessi della specifica: `Partita`, `Schema`, `Stato`, `Mossa`, `Definizione`, `Livello`.
 - Regole, generatori e mosse stanno in `motori`, Kotlin puro: funzioni pure, casualità ricevuta come parametro. La UI le chiama soltanto.
+- I nomi dei test non hanno lettere accentate: qui la compilazione fallisce.
 - Un errore di gioco diventa prima un test in `motori`, con il seme che lo riproduce.
 - Le definizioni seguono le regole in `SPEC.md`, punto 9.3.
 

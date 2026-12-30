@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prova di fumo su emulatore: installa l'APK, cambia la penna, chiude a forza, aggiorna, ricontrolla.
+# Prova di fumo su emulatore: cambia la penna, gioca una mossa, chiude a forza, aggiorna, ricontrolla tutto.
 set -Eeuo pipefail
 APK=$1
 USCITA=emulatore
@@ -43,11 +43,17 @@ schermo() { adb shell uiautomator dump /sdcard/s.xml > /dev/null 2>&1 && adb pul
 compare() { for _ in $(seq "$2"); do schermo && grep -q "$1" "$USCITA/schermo.xml" && return; sleep 1; done; return 1; }
 fallisce() { foto errore; echo "$1"; exit 1; }
 aspetta() { compare "$1" 20 || fallisce "Non trovo: $1"; }
-# tocca <testo> <cosa deve comparire dopo>
+# bordi <attributo>: x1 y1 x2 y2 del primo elemento che lo contiene
+bordi() {
+  grep -oE "$1[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" "$USCITA/schermo.xml" | head -1 \
+    | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1 \2 \3 \4/'
+}
+# tocca <testo, oppure @inizio della descrizione> <cosa deve comparire dopo>
 tocca() {
-  aspetta "text=\"$1\""
-  read -r X Y < <(grep -oE "text=\"$1\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" "$USCITA/schermo.xml" | head -1 \
-    | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1 \2 \3 \4/' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
+  local COSA="text=\"$1\""
+  [[ $1 == @* ]] && COSA="content-desc=\"${1#@}"
+  aspetta "$COSA"
+  read -r X Y < <(bordi "$COSA" | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
   adb shell input tap "$X" "$Y"
   if ! compare "$2" 5; then
     echo "::warning::Tocco su \"$1\" perso e ripetuto: se succede spesso il difetto è nell'app, non nell'emulatore."
@@ -78,12 +84,26 @@ adb logcat -c
 adb install prova.apk
 apri; foto 1-prima
 tocca Impostazioni 'text="Rossa"'; tocca Rossa 'text="Rossa"'; rossa_scelta "Il tocco su Rossa non ha effetto"; foto 2-penna-rossa
-adb shell am force-stop "$APP"
+adb shell input keyevent BACK
+
+tocca Nuova 'text="Inizia"'; foto 3-nuova
+tocca Inizia 'content-desc="Griglia'
+read -r X1 Y1 X2 Y2 < <(bordi 'content-desc="Griglia')
+MOSSA=""
+for R in 5 6 7; do for C in $(seq 9); do # la prima casella vuota da metà griglia in giù
+  adb shell input tap $((X1 + (2 * C - 1) * (X2 - X1) / 18)) $((Y1 + (2 * R - 1) * (Y2 - Y1) / 18))
+  if compare "riga $R, colonna $C: vuota" 1; then MOSSA="riga $R, colonna $C: 5"; break 2; fi
+done; done
+[ -n "$MOSSA" ] || fallisce "Nessuna casella vuota risponde al tocco"
+tocca '@Cifra 5,' "$MOSSA"; foto 4-partita
+adb shell am force-stop "$APP" # subito dopo la mossa: deve essere già salvata
 adb install -r prova.apk   # aggiornamento sopra la versione installata
-apri; foto 3-dopo-aggiornamento
+apri; foto 5-dopo-aggiornamento
+tocca Riprendi "$MOSSA"; foto 6-partita-ripresa
+adb shell input keyevent BACK
 tocca Impostazioni 'text="Rossa"'; rossa_scelta "La penna non è rimasta"
 adb logcat -d -b main,system,crash > "$USCITA/android.log"
 if grep -E "ANR in $APP|Process: $APP|>>> $APP <<<" "$USCITA/android.log"; then
   echo "Crucidiano si è bloccato o arrestato"; grep -A30 "Process: $APP" "$USCITA/android.log" || true; exit 1
 fi
-echo "Tutto bene: avvio, impostazioni, chiusura forzata e aggiornamento."
+echo "Tutto bene: avvio, impostazioni, sudoku, chiusura forzata e aggiornamento."

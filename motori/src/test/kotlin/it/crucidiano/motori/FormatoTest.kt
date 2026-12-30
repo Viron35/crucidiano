@@ -51,7 +51,10 @@ class FormatoTest {
         for (testo in rovinati) {
             assertThrows(testo, PartitaIlleggibile::class.java) { Formato.leggiSchemaSudoku(testo) }
         }
-        assertThrows(PartitaIlleggibile::class.java) { Formato.leggiStatoSudoku("""{"v":1,"caselle":[1,2]}""") }
+        val stato = Formato.scrivi(partita.stato)
+        for (testo in listOf(stato.replace("\"selezione\":2", "\"selezione\":81"), stato.replace("\"c\":2", "\"c\":-1"), """{"v":1,"caselle":[1]}""")) {
+            assertThrows(testo, PartitaIlleggibile::class.java) { Formato.leggiStatoSudoku(testo) }
+        }
     }
 
     @Test

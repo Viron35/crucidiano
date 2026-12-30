@@ -1,28 +1,20 @@
 package it.crucidiano.app.impostazioni
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import it.crucidiano.app.aspetto.AMano
@@ -31,6 +23,7 @@ import it.crucidiano.app.aspetto.Filetto
 import it.crucidiano.app.aspetto.Intestazione
 import it.crucidiano.app.aspetto.Miniatura
 import it.crucidiano.app.aspetto.Penna
+import it.crucidiano.app.aspetto.Scelte
 import it.crucidiano.app.aspetto.Stili
 import it.crucidiano.app.aspetto.Testo
 import it.crucidiano.app.aspetto.Voce
@@ -40,6 +33,7 @@ fun SchermataImpostazioni(
     stato: Impostazioni,
     onPenna: (Penna) -> Unit,
     onMano: (Mano) -> Unit,
+    onCronometro: (Boolean) -> Unit,
     onInformazioni: () -> Unit,
     onIndietro: () -> Unit,
 ) = Pagina("Impostazioni", onIndietro) {
@@ -60,7 +54,18 @@ fun SchermataImpostazioni(
     Sezione("Mano")
     Scelte(Mano.entries, stato.mano, onMano) { Testo(it.nome, Stili.Tasto) }
     Testo(
-        "Tastiera e comandi si spostano dal lato che usi. Lo vedrai dal primo gioco.",
+        "Tastiera e comandi si spostano dal lato che usi. Lo vedrai dalla prossima versione.",
+        Stili.Corpo, Modifier.padding(top = 10.dp), Colori.Secondario,
+    )
+    Spacer(Modifier.height(20.dp))
+    Filetto()
+
+    Sezione("Cronometro")
+    Scelte(listOf(false, true), stato.cronometro, onCronometro) {
+        Testo(if (it) "Visibile" else "Nascosto", Stili.Tasto)
+    }
+    Testo(
+        "Il tempo si registra comunque e si legge a fine partita.",
         Stili.Corpo, Modifier.padding(top = 10.dp), Colori.Secondario,
     )
     Spacer(Modifier.height(20.dp))
@@ -83,24 +88,4 @@ fun Pagina(titolo: String, onIndietro: () -> Unit, contenuto: @Composable Column
 @Composable
 private fun Sezione(titolo: String) {
     Testo(titolo, Stili.Titolo.copy(fontSize = 23.sp), Modifier.padding(top = 18.dp, bottom = 10.dp))
-}
-
-@Composable
-private fun <T> Scelte(voci: List<T>, scelta: T, onScelta: (T) -> Unit, contenuto: @Composable (T) -> Unit) {
-    Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        voci.forEach { voce ->
-            val attiva = voce == scelta
-            Column(
-                Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp)
-                    .background(if (attiva) Colori.Casella else Colori.Carta)
-                    .border(if (attiva) 3.dp else 1.dp, Colori.Inchiostro)
-                    .selectable(attiva, role = Role.RadioButton) { onScelta(voce) }
-                    .padding(horizontal = 6.dp, vertical = 9.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) { contenuto(voce) }
-        }
-    }
 }
