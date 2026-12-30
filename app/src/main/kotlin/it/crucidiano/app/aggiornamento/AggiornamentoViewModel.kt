@@ -1,5 +1,6 @@
 package it.crucidiano.app.aggiornamento
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.channels.Channel
@@ -52,6 +53,7 @@ class AggiornamentoViewModel(private val aggiornatore: Aggiornatore) : ViewModel
                     Aggiornamento.Pronto(nuova.nome, file)
                 }
             } catch (e: IOException) {
+                Log.w("Crucidiano", "Aggiornamento non riuscito", e) // il messaggio a schermo riassume, qui resta il motivo preciso
                 Aggiornamento.Fallito(motivo(e, trovata))
             }
         }

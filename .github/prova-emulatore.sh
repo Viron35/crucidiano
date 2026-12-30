@@ -43,7 +43,10 @@ foto() {
 }
 schermo() { adb shell uiautomator dump /sdcard/s.xml > /dev/null 2>&1 && adb pull /sdcard/s.xml "$USCITA/schermo.xml" > /dev/null; }
 compare() { for _ in $(seq "$2"); do schermo && grep -q "$1" "$USCITA/schermo.xml" && return; sleep 1; done; return 1; }
-fallisce() { foto errore; echo "$1"; exit 1; }
+fallisce() {
+  foto errore; echo "$1"; echo "--- registro di Android ---"
+  adb logcat -d -b main,system,crash | grep -iE "crucidiano|packageinstaller|CertificateTransparency" | tail -60; exit 1
+}
 aspetta() { compare "$1" 20 || fallisce "Non trovo: $1"; }
 # bordi <attributo>: x1 y1 x2 y2 del primo elemento che lo contiene
 bordi() {
@@ -110,30 +113,37 @@ adb shell input keyevent BACK; aspetta 'text="Annulla"' # Indietro chiude l'aiut
 adb shell input keyevent BACK
 tocca Impostazioni 'text="Rossa"'; rossa_scelta "La penna non è rimasta"
 
-# Aggiornamento dall'app. Senza rete deve dirlo; con la rete scarica l'ultima versione pubblicata e la passa ad Android.
+# Aggiornamento dall'app: scarica davvero l'ultima versione pubblicata e la passa ad Android; senza rete deve dirlo.
 adb uninstall "$APP" > /dev/null; adb install vecchia.apk
 scorri() { for _ in $(seq 6); do schermo && grep -q "$1" "$USCITA/schermo.xml" && return; adb shell input swipe 500 1500 500 600 300; sleep 1; done; fallisce "Non trovo: $1"; }
+centro() { schermo; bordi "$1" | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'; }
+# installatore <pulsante>: lo tocca finché Android apre l'installazione
+installatore() {
+  for T in 1 2 3; do
+    read -r X Y < <(centro "$1"); adb shell input tap "$X" "$Y"
+    for _ in $(seq 25); do
+      adb shell dumpsys window | grep mCurrentFocus | grep packageinstaller && return
+      sleep 1
+    done
+    schermo; echo "::warning::Tentativo $T: l'installazione non si è aperta. Sullo schermo: $(grep -oE 'text="(Cerc|Scaric|GitHub|Il file|È già)[^"]*"' "$USCITA/schermo.xml" | tr '\n' ' ')"
+  done
+  fallisce "L'installatore non si è aperto"
+}
 apri; tocca Impostazioni 'text="Rossa"'; scorri 'Informazioni e licenze'
 if grep -q "senza la chiave" "$USCITA/schermo.xml"; then
   echo "::warning::App compilata senza CHIAVE_AGGIORNAMENTI: aggiornamento non provato."; foto 9-senza-chiave
 else
-  adb shell cmd connectivity airplane-mode enable; sleep 3
-  tocca 'Cerca aggiornamenti' 'controlla la connessione'; foto 9-senza-rete
-  adb shell cmd connectivity airplane-mode disable
-  for _ in $(seq 30); do adb shell ping -c1 -W2 api.github.com > /dev/null 2>&1 && break; sleep 2; done
-  sleep 5
-  read -r X Y < <(schermo; bordi 'text="Cerca aggiornamenti"' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
-  adb shell input tap "$X" "$Y"
   # La prima volta Android ferma tutto e chiede il permesso: è la schermata che vedrà l'utente.
-  for _ in $(seq 60); do adb shell dumpsys window | grep mCurrentFocus | grep -q packageinstaller && break; sleep 1; done
-  adb shell dumpsys window | grep mCurrentFocus | grep packageinstaller || fallisce "L'installatore non si è aperto"
-  sleep 3; foto 10-permesso
+  installatore 'text="Cerca aggiornamenti"'; sleep 3; foto 9-permesso
   adb shell input keyevent BACK; sleep 2
   adb shell appops set "$APP" REQUEST_INSTALL_PACKAGES allow
-  scorri 'text="Installa la '; foto 11-scaricata
-  read -r X Y < <(bordi 'text="Installa la ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
-  adb shell input tap "$X" "$Y"; sleep 6; foto 12-installatore
-  adb shell dumpsys window | grep mCurrentFocus | grep packageinstaller || fallisce "L'installatore non si è riaperto"
+  scorri 'text="Installa la '; foto 10-scaricata
+  installatore 'text="Installa la '; sleep 3; foto 11-installatore
+  adb shell input keyevent BACK; sleep 2
+  adb shell am force-stop "$APP"; adb shell cmd connectivity airplane-mode enable; sleep 3
+  apri; tocca Impostazioni 'text="Rossa"'; scorri 'Informazioni e licenze'
+  tocca 'Cerca aggiornamenti' 'controlla la connessione'; foto 12-senza-rete
+  adb shell cmd connectivity airplane-mode disable
 fi
 adb logcat -d -b main,system,crash > "$USCITA/android.log"
 if grep -E "ANR in $APP|Process: $APP|>>> $APP <<<" "$USCITA/android.log"; then
