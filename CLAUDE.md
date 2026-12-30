@@ -4,7 +4,7 @@ App Android personale con parole crociate, crucipuzzle e sudoku, in stile giorna
 
 ## Stato
 
-Fase 4, tappa 1 di 10 in corso: app con prima pagina, impostazioni e informazioni; i tre giochi sono "in preparazione". Specifica approvata il 30 dicembre 2026. Aggiorna questa sezione a ogni tappa conclusa.
+Fase 4, tappa 1 di 10 completata, in attesa che l'utente crei la chiave di firma (`docs/CHIAVE.md`), provi l'app e approvi: app con prima pagina, impostazioni e informazioni; i tre giochi sono "in preparazione". Specifica approvata il 30 dicembre 2026. Aggiorna questa sezione a ogni tappa conclusa.
 
 ## Dove guardare
 

@@ -4,6 +4,9 @@
     <!-- Sempre chiaro: il tema scuro del telefono non cambia l'app. -->
     <style name="Tema.Crucidiano" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/carta</item>
+        <!-- Ora, batteria e tasti di sistema scuri già dall'avvio, prima che parta il codice. -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:forceDarkAllowed">false</item>
         <item name="android:windowSplashScreenBackground">@color/carta</item>
     </style>
