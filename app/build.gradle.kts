@@ -4,9 +4,6 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// La chiave di firma esiste solo nei segreti di GitHub, che la passano con queste variabili.
-val chiave = providers.environmentVariable("CRUCIDIANO_KEYSTORE").orNull
-
 android {
     namespace = "it.crucidiano.app"
     compileSdk {
@@ -17,27 +14,15 @@ android {
         applicationId = "it.crucidiano.app" // definitivo: cambiarlo fa perdere le partite
         minSdk = 36
         targetSdk = 37
-        versionCode = 101
-        versionName = "0.1.1"
-    }
-
-    signingConfigs {
-        if (chiave != null) {
-            create("definitiva") {
-                storeFile = file(chiave)
-                storePassword = providers.environmentVariable("CRUCIDIANO_PASSWORD").get()
-                keyAlias = "crucidiano"
-                keyPassword = storePassword
-            }
-        }
+        versionCode = 100
+        versionName = "0.1.0"
     }
 
     buildTypes {
-        release {
+        release { // esce senza firma: la mette GitHub Actions, con la chiave nei segreti
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            signingConfig = signingConfigs.findByName("definitiva")
         }
     }
 

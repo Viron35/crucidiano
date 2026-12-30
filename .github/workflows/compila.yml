@@ -94,23 +94,27 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: 21, cache: gradle }
-      - name: Firma e pubblica
+      - uses: actions/download-artifact@v7
+        with: { name: apk-non-firmato, path: apk }
+      - name: Firma e pubblica l'APK provato sull'emulatore
         env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           CHIAVE: ${{ secrets.CHIAVE_BASE64 }}
-          CRUCIDIANO_PASSWORD: ${{ secrets.CHIAVE_PASSWORD }}
-          CRUCIDIANO_KEYSTORE: ${{ runner.temp }}/crucidiano.keystore
+          PASSWORD: ${{ secrets.CHIAVE_PASSWORD }}
           V: ${{ needs.chiave.outputs.versione }}
         run: |
-          trap 'rm -f "$CRUCIDIANO_KEYSTORE"' EXIT
-          printf '%s' "$CHIAVE" | base64 --decode > "$CRUCIDIANO_KEYSTORE"
-          ./gradlew --no-configuration-cache :app:assembleRelease
+          FILE=$(mktemp); trap 'rm -f "$FILE"' EXIT
+          printf '%s' "$CHIAVE" | base64 --decode > "$FILE"
           APK="crucidiano-$V.apk"
-          cp app/build/outputs/apk/release/app-release.apk "$APK"
-          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$APK"
-          gh release create "v$V" "$APK" --target "$GITHUB_SHA" --title "Crucidiano $V" --notes "Apri questo file dal telefono o dal tablet per installare o aggiornare."
+          FIRMA=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
+          "$FIRMA" sign --ks "$FILE" --ks-key-alias crucidiano --ks-pass env:PASSWORD --out "$APK" apk/*.apk
+          "$FIRMA" verify --print-certs "$APK"
+          crea() {
+            gh release create "v$V" "$APK" --title "Crucidiano $V" "$@" --notes "Apri il file .apk dal telefono o dal tablet per installare o aggiornare.
+
+          Codice: $GITHUB_SHA"
+          }
+          # GitHub rifiuta l'etichetta su un commit con automazioni diverse da main: in quel caso la mette su main.
+          crea --target "$GITHUB_SHA" || crea
