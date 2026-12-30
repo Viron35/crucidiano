@@ -24,6 +24,9 @@ done
 [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]
 echo "Android $(adb shell getprop ro.build.version.release) avviato in $SECONDS secondi"
 adb shell settings put global window_animation_scale 0
+# L'emulatore appena avviato è lento e può coprire lo schermo con "System UI isn't responding".
+# Gli arresti e i blocchi di Crucidiano si cercano nel registro, qui sotto.
+adb shell settings put global hide_error_dialogs 1
 adb shell cmd uimode night yes > /dev/null # il tema scuro di sistema non deve cambiare niente
 
 # Chiave usa e getta: serve solo a installare qui, non ha niente a che fare con quella definitiva.
@@ -56,5 +59,8 @@ tocca Impostazioni; aspetta "Rossa"
 # Tra gli elementi che seguono una voce scelta deve esserci "Rossa".
 SCELTE=$(sed 's/>/>\n/g' "$USCITA/schermo.xml" | grep -A3 -E '(checked|selected)="true"' || true)
 [[ $SCELTE == *Rossa* ]] || { foto errore; echo "La penna non è rimasta"; exit 1; }
-if adb logcat -d -b crash | grep -q "$APP"; then adb logcat -d -b crash; exit 1; fi
+adb logcat -d -b main,system,crash > "$USCITA/android.log"
+if grep -E "ANR in $APP|Process: $APP|>>> $APP <<<" "$USCITA/android.log"; then
+  echo "Crucidiano si è bloccato o arrestato"; grep -A30 "Process: $APP" "$USCITA/android.log" || true; exit 1
+fi
 echo "Tutto bene: avvio, impostazioni, chiusura forzata e aggiornamento."
