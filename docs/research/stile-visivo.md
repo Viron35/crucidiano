@@ -1,5 +1,7 @@
 # Stile visivo
 
+> **Superato in parte dalla Fase 2**: carta grigio giornale `#E8E7E3` invece della crema e nessun tema scuro. Valgono le [decisioni](../decisioni.md).
+
 Ricerca del 30 dicembre 2026. **[V]** fonte verificata, **[S]** fonte secondaria, **[M]** controllato da me sui file dei font, **[D]** mia deduzione.
 
 ## 1. Cosa fa sembrare "giornale" una schermata [D]

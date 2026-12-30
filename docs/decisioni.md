@@ -131,3 +131,46 @@ Nessun livello richiede di tentare a caso.
 ### Da verificare in sviluppo
 
 - Tempi di generazione dell'Esperto sul telefono: i sudoku che richiedono una figura precisa sono rari. Se serve troppo tempo, se ne preparano alcuni in anticipo.
+
+## Sessione 5: stile, tablet e priorità (30 dicembre 2026)
+
+Bozze approvate: [telefono](design/telefono.jpg), [tablet](design/tablet.jpg). Mostrano impaginazione, colori e caratteri; le partite sono di esempio.
+
+| Tema | Scelta | Motivo | Alternative scartate |
+|---|---|---|---|
+| Prima pagina | Un articolo di apertura (parole crociate) e due colonne sotto (crucipuzzle, sudoku), a posti fissi | Sembra un quotidiano e ogni gioco si trova a colpo d'occhio | Tre articoli in colonna; in apertura l'ultimo gioco usato |
+| Realismo | Misurato: grana appena percepibile, lettere scritte a penna | Si sente la carta, la lettura resta pulita | Essenziale, molto realistico, lettere irregolari |
+| Tema scuro | **Nessuno** | Scelta dell'utente: un giornale è chiaro | Due versioni scure (era consigliata quella con caselle nere) |
+| Colore della carta | Bianco sporco, **non giallo**: grigio giornale `#E8E7E3` | Richiesta dell'utente; fa risaltare le caselle e abbaglia meno | Crema `#F6F1E4` della ricerca, bianco caldo `#F5F3ED`, bianco neutro `#F2F2EF` |
+| Tablet | Disposizione propria nei due orientamenti: in orizzontale griglia e tastiera da un lato ed elenchi dall'altro, in verticale tutto impilato | Pensata per lo schermo grande | Solo orizzontale, tastiera sul lato degli elenchi |
+| S Pen | Puntatore preciso; la scrittura a mano si prova con un esperimento a giochi finiti | Il riconoscimento di una lettera singola è incerto | Scrittura subito, mai |
+| Animazioni | Poche e brevi, legate alla penna: lettera, ovale, riga che barra, timbro "Risolto" | Non fanno mai aspettare | Nessuna, scenografiche |
+| Suoni e vibrazione | Nessun suono; vibrazione leggera, disattivabile | Discreta | Fruscio di penna, niente |
+| Prima versione | Tutto ciò che è stato deciso nelle cinque sessioni | Si procede a tappe installabili | Versione ridotta |
+
+### Fuori dalla prima versione
+
+Scrittura con S Pen, sudoku diagonale, parole crociate per materia, parole del CSV oltre le prime 10.000, tema scuro.
+
+### Colori
+
+Contrasti calcolati; il minimo per il testo è 4,5.
+
+| Uso | Colore | Su carta | Su casella | Su selezione |
+|---|---|---|---|---|
+| Carta / casella / selezione | `#E8E7E3` / `#F6F5F2` / `#D2D3D2` | - | - | - |
+| Inchiostro | `#1A1A19` | 14,1 | 16,0 | 11,6 |
+| Testo secondario | `#5A5955` | 5,7 | 6,4 | 4,7 |
+| Penna | `#1B2F6B` | 10,2 | 11,6 | 8,4 |
+| Matita | `#595957` | 5,7 | 6,4 | 4,7 |
+| Errore | `#A3231C` | 6,0 | 6,8 | 5,0 |
+
+### Dettagli che ne derivano
+
+- Caratteri: Old Standard TT per i titoli, Source Serif 4 per testi e tasti, Kalam per penna e matita.
+- Gli errori si riconoscono anche da un segno, non solo dal colore. Lo stesso vale per la casella selezionata, che ha un bordo.
+- Il numero della casella non deve toccare la lettera, nemmeno con due cifre.
+- La sera si può contare solo sulla luminosità del telefono: la carta grigia aiuta, ma lo schermo resta chiaro.
+- Le animazioni si spengono se sono disattivate nel sistema.
+- Se il tablet non vibra, resta il segno visivo.
+- Le bozze coprono parole crociate e prima pagina: le schermate di sudoku e crucipuzzle seguono gli stessi elementi e si vedranno nelle rispettive tappe.
