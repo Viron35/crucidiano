@@ -220,7 +220,7 @@ Dettagli proposti in questa tappa, da confermare con l'approvazione:
 
 | Tema | Scelta | Motivo |
 |---|---|---|
-| Barra di navigazione | Nascosta mentre si gioca al crucipuzzle, solo con la navigazione a gesti | È l'unico modo che Android offre per non uscire trascinando dal bordo su tutta la griglia |
+| Barra di navigazione | Nascosta mentre si gioca al crucipuzzle, solo con la navigazione a gesti | È l'unico modo che Android offre per non uscire trascinando dal bordo su tutta la griglia. In cambio, la prima volta compare un avviso di Android e per uscire col gesto servono due passate |
 | Numero di parole | Circa 12, 15 e 23, invece di 12, 18 e 25 | Le frasi approvate occupano da 12 a 25 caselle: con più parole servirebbero parole più corte |
 | Parole vietate | Ammesse solo dentro una parola da trovare | Altrimenti ARGENTO, PENELOPE e altre parole normali non uscirebbero mai |
 | Elenco | In maiuscolo | Si confronta meglio con la griglia |
