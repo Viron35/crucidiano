@@ -1,0 +1,116 @@
+# Parole crociate
+
+Ricerca del 30 dicembre 2026. **[V]** fonte autorevole, **[S]** fonte secondaria, **[M]** misurato da me sui tuoi dati, **[D]** mia deduzione. Treccani e Mentinfuga sono state lette tramite i risultati di ricerca, non per intero.
+
+## 1. Lo schema italiano
+
+- Ogni sequenza di caselle bianche delimitata da nere o dal bordo è una parola, in orizzontale e in verticale. [V] ([Treccani, voce di S. Bartezzaghi](https://www.treccani.it/enciclopedia/parole-crociate_(Enciclopedia-dell'Italiano)/))
+- **Schema fisso**: caselle nere già disegnate e simmetriche. **Schema libero**: le decide l'autore, cercando di metterne poche. [V] (Treccani)
+- Tutte le parole devono essere collegate: lo schema non può dividersi in due. Indicazione pratica: una nera ogni 5-6 bianche, cioè il **14-17%**. [S] ([Mentinfuga](https://www.mentinfuga.com/come-fare-un-cruciverba-un-passatempo-nato-oltre-un-secolo-fa/))
+- Dagli anni Cinquanta sono ammessi nomi stranieri e le lettere J, K, W, X, Y. [V] (Treccani)
+- Convenzioni note [D]: accenti ignorati (CITTA), apostrofi e spazi tolti, sigle e targhe ammesse, parole di 2 lettere ammesse.
+
+| | Italiano | Americano |
+|---|---|---|
+| Parole di 2 lettere | sì [D] | no, minimo 3 [D] |
+| Simmetria | solo nello schema fisso [V] | [regola](https://www.otto.unito.it/it/articoli/alle-origini-del-cruciverba-con-bartezzaghi-100-anni-di-incroci-obbligati) [V] |
+| Formato | spesso rettangolare e più piccolo [D] | quadrato e più grande [V] |
+| Tema | raro [D] | frequente [D] |
+
+Varianti esistenti: a schema libero (il solutore trova anche le nere), facilitate, sillabiche, crittografate (numeri al posto delle definizioni). La crittografata non richiede definizioni: è una buona candidata per il futuro. [D]
+
+## 2. Algoritmi
+
+Il riempimento è un problema di soddisfacimento di vincoli: ogni parola è una variabile, ogni incrocio un vincolo ([Ginsberg, Dr.Fill](https://arxiv.org/abs/1401.4597)) [V]. Metodo adatto a noi [D]:
+
+1. disegno delle nere: simmetrico, collegato, senza blocchi 2×2;
+2. riempimento con ritorno indietro, partendo ogni volta dallo spazio con meno parole possibili e controllando subito gli incroci;
+3. se fallisce, altro disegno o una nera in più;
+4. voto di qualità: si generano molti schemi e si tengono i migliori.
+
+**Criteri di qualità** [D]: nere sotto il 18%, poche parole di 2 lettere, nessuna ripetizione, nessun incrocio tra due parole oscure, poche sigle, lunghezza media alta.
+
+## 3. I due dataset
+
+### Archivio del tuo progetto web [M]
+
+- 7.976 parole diverse (9.623 contando le ripetizioni tra materie) e **40.912 definizioni**, in media 5 per parola.
+- 18 materie, 3 gradi di notorietà, definizioni divise in facili, medie e difficili: è già la struttura che serve per la difficoltà.
+- Pulito: 11 definizioni contengono la risposta, quasi sempre in modo innocuo.
+- Il README dichiara che le definizioni sono originali.
+- Limite: poche parole corte. 195 di due lettere e 469 di tre.
+
+### CSV [M]
+
+- 447.163 righe, 77.104 risposte diverse.
+- **Problemi trovati**: circa 20.000 righe con testo di servizio ("La soluzione è una parola di 4 lettere", "Ricorda, la soluzione va in maiuscolo"), 22.867 doppioni, 5.256 residui sospetti, risposte unite senza spazi (ARANCIAAOROLOGERIA), errori di battitura (NACINARE), definizioni scadute nel tempo ("Ricomincia domenica").
+- Dopo una pulizia di prova restano 415.261 righe e 74.678 risposte. Quelle con almeno 3 definizioni, quindi più affidabili, sono 33.251.
+- Non ha né difficoltà né materie.
+
+### ⚠️ Provenienza del CSV
+
+Struttura, dimensione e contenuto coincidono con **[Cruciverb-IT (EVALITA 2026)](https://huggingface.co/datasets/cruciverb-it/evalita2026)**, circa 410.000 coppie raccolte in gran parte dal web ([articolo](https://ceur-ws.org/Vol-4195/62.pdf)). È una mia deduzione: confermami tu da dove viene. La sua licenza, letta tramite ricerca, consente **solo ricerca non commerciale** e dice che i diritti sulle singole definizioni restano ai rispettivi titolari.
+
+Questo **contrasta con la tua regola** "non copiare definizioni di app e riviste esistenti": molte sono con ogni probabilità proprio definizioni di riviste. Per un'app che usi solo tu il rischio pratico è basso, ma il CSV non va messo in una repo pubblica (la tua oggi è privata).
+
+Circa 1.960 definizioni dell'archivio web (4,8%) sono identiche a righe del CSV. Quelle che ho visto sono frasi brevi e generiche ("La Gioconda", "Lapis"), dove la coincidenza è naturale.
+
+## 4. Prova di riempimento [M]
+
+Usando il risolutore del tuo progetto web, 6 schemi simmetrici per caso, tutti completati e senza parole doppie:
+
+| Griglia | Archivio | Nere finali | Parole | Di 2 lettere | Con definizione tua |
+|---|---|---|---|---|---|
+| 11×11 | solo web | 21% | 43 | 20-25% | 100% |
+| 13×13 | solo web | 20% | 62 | 26-28% | 100% |
+| 11×11 | web + CSV (≥5 def.) | 15-19% | 39-45 | 14-21% | 59-72% |
+| 13×13 | web + CSV (≥5 def.) | 18-19% | 58-61 | 19-22% | 63-65% |
+
+Successo al primo tentativo su 13×13, senza aggiungere nere: **13 su 75 con il solo web, 40 su 44 con web + CSV** (≥3 definizioni). Tempi da frazioni di secondo a 6 secondi su questo computer.
+
+**Lettura**: il tuo archivio da solo basta per schemi validi, ma con qualche nera di troppo e troppe parole di 2 lettere. Con più parole gli schemi migliorano nettamente.
+
+**Ripetizioni**: con il solo web ogni 13×13 usa circa 13 parole di due lettere e 12 di tre. Su 500 schemi ogni parola di due lettere tornerebbe in media circa 34 volte e ogni parola di tre circa 13. Il vero limite è il vocabolario corto, non il numero di schemi.
+
+## 5. Da dove prendere parole e definizioni
+
+| Fonte | Qualità | Quantità | Licenza |
+|---|---|---|---|
+| Archivio web | alta, con livelli e materie | 41.000 def. | tua |
+| CSV, definizioni | variabile, stile autentico | 415.000 def. | problematica |
+| CSV, solo elenco parole | buona se filtrata per frequenza | 33.000 parole | rischio molto minore [D] |
+| [Dizionario LibreOffice](https://extensions.libreoffice.org/extensions/italian-dictionary-thesaurus-hyphenation-patterns), [Morph-it!](https://godzilla.sslmit.unibo.it/~eros/downloads/Morph-it.pdf) | solo parole, molte forme rare | enorme | GPL v3 / Creative Commons, da ricontrollare |
+| Wikizionario | definizioni da dizionario, non da enigmistica | grande | CC BY-SA |
+| Scrittura a mano | massima | lentissima | tua |
+| AI + revisione | buona, con errori di fatto e di concordanza | alta | tua [D] |
+
+**Raccomandazione**: definizioni dal tuo archivio web; elenco e frequenze del CSV per scegliere quali parole mancanti aggiungere; definizioni nuove scritte con AI secondo le regole del tuo progetto web, con controlli automatici (lunghezza, risposta non contenuta, doppioni) e tua revisione a campione. Si parte dalle parole corte, dove rende di più: qualche centinaio di parole di 3-5 lettere.
+
+## 6. Avere abbastanza schemi
+
+- **Pacchetto già pronto** (consigliato): schemi generati al computer con calma, votati, verificati da test e inclusi nell'app. Qualità controllata, nessuna attesa. Per esempio 300-500 schemi in tre formati.
+- **Generazione sul dispositivo**: infinita, ma con qualità più variabile.
+- **Aggiunte**: un nuovo pacchetto arriva con un aggiornamento dell'app, oppure importando un file.
+
+Le due strade possono convivere: il pacchetto nella prima versione, il generatore dopo.
+
+## 7. Interazione
+
+- Tocco su una casella: selezione; secondo tocco: cambio direzione. Definizione corrente in una barra sempre visibile, con frecce precedente/successiva; un tocco sulla barra cambia direzione. È uno schema d'uso diffuso, per esempio nei cruciverba di Apple News. [S, letto tramite ricerca]
+- Verifica e rivelazione su tre livelli: casella, parola, tutto. Controllo automatico opzionale. ([NYT](https://thenewyorktimeshelpcenter.helpjuice.com/360052406391-The-New-York-Times-Crossword-Puzzle)) [V]
+- **Tastiera interna** [D]: 26 lettere, cancella, cambio direzione. Evita suggerimenti e correzione automatica della tastiera Samsung e non copre la griglia.
+- **Telefono** [D]: griglia in alto, barra della definizione, tastiera in basso; elenco completo in un pannello. Fino a 11 colonne senza zoom; oltre serve lo zoom.
+- **Tablet** [D]: griglia da un lato, due colonne di definizioni dall'altro; in verticale, definizioni sotto.
+
+### Scrittura con S Pen (Tab S9 e S26 Ultra)
+
+- La scrittura nei campi di testo [funziona da Android 14](https://developer.android.com/develop/ui/compose/touch-input/stylus-input/stylus-input-in-text-fields) [V], ma è pensata per righe di testo, non per una lettera per casella.
+- [ML Kit](https://developers.google.com/ml-kit/vision/digital-ink-recognition/android) riconosce la scrittura sul dispositivo, [italiano incluso](https://developers.google.com/ml-kit/vision/digital-ink-recognition/base-models). Il modello pesa circa 20 MB e **va scaricato una volta da internet**: poi funziona offline. [V, tramite ricerca]
+- Non ho trovato dati sulla precisione con lettere singole: serve una prova sul tuo tablet.
+
+## Dubbi aperti
+
+1. Da dove viene il CSV e come vuoi usarlo: definizioni, solo parole, o niente?
+2. Formati preferiti: 11×11 per il telefono e 13×13 o 15×11 per il tablet?
+3. Accetti le parole di 2 lettere, limitandole, o le vuoi quasi assenti?
+4. S Pen nella prima versione o rimandata dopo una prova?
