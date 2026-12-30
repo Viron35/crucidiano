@@ -95,3 +95,39 @@ Senza backup automatico, se un dispositivo si rompe, si perde o viene sostituito
 - Le caselle della chiave mostrano la divisione in parole. Per scriverla si usa la stessa tastiera interna delle parole crociate.
 - La partita è finita quando tutte le parole sono state trovate e la chiave è corretta.
 - L'elenco delle frasi per la chiave va scritto e fatto rivedere prima della tappa del crucipuzzle: solo modi di dire, proverbi e titoli, niente testi di canzoni.
+
+## Sessione 4: sudoku (30 dicembre 2026)
+
+| Tema | Scelta | Motivo | Alternative scartate |
+|---|---|---|---|
+| Livelli | Quattro, definiti dalla tecnica più difficile richiesta: Facile, Medio, Difficile, Esperto | Le caselle date non misurano la difficoltà | Tre livelli; cinque, con "Diabolico" |
+| Varianti | Solo il classico; il diagonale si potrà aggiungere dopo | Si cura bene un gioco solo | Classico + diagonale, classico + Killer |
+| Inserimento | Casella e poi cifra; in alternativa, pressione lunga su una cifra per tenerla attiva e toccare più caselle | Il secondo modo è rapido per completare una cifra | Un solo modo |
+| Note | A mano, con la matita; si cancellano da sole quando una cifra scritta a penna le esclude; comando "Riempi le note" | Toglie il lavoro noioso, non il ragionamento | Tutto a mano, sempre automatiche |
+| Evidenziazioni | Riga, colonna e riquadro con un'ombra leggera, cifre uguali in grassetto; si spengono separatamente | Aiutano l'occhio senza dare soluzioni | Solo cifre uguali, nessuna |
+| Errori | I doppioni in riga, colonna o riquadro si segnano subito; il resto solo con "Verifica"; segnalazione immediata come opzione | Una svista non è un errore di ragionamento | Solo Verifica, tutto immediato |
+| Aiuti | Tre gradini: dove guardare, perché (tecnica spiegata), mossa | Insegnano invece di dare la risposta | Solo la mossa, aiuti + guida alle tecniche |
+| Tastierino sul telefono | Due file da cinque: cifre da 1 a 9 e cancella, con le cifre mancanti indicate | Tasti oltre la misura minima di 48 dp | Tre per tre, una fila |
+
+### Livelli
+
+| Livello | Tecniche ammesse | Richiede almeno |
+|---|---|---|
+| Facile | Ultima casella libera, singolo nascosto nel riquadro | - |
+| Medio | Anche singolo nascosto in riga e colonna, singolo nudo | Una di queste |
+| Difficile | Anche candidati bloccati, coppie nude e nascoste | Una di queste |
+| Esperto | Anche terne e quaterne, X-Wing, Swordfish, Skyscraper, XY-Wing | Una di queste |
+
+Nessun livello richiede di tentare a caso.
+
+### Dettagli che ne derivano
+
+- Un solo risolutore a tecniche umane serve sia per assegnare il livello sia per gli aiuti: restituisce i passi, non solo un voto.
+- Se nella griglia c'è un errore, l'aiuto lo segnala prima di proporre una mossa.
+- Le caselle date sono disposte in modo simmetrico e non si possono modificare.
+- "Annulla" e "Ripeti" sono senza limiti, valgono per tutti e tre i giochi e si salvano con la partita.
+- Il rettangolo unico non si usa: funziona solo dando per scontato che la soluzione sia unica, e sarebbe difficile da spiegare.
+
+### Da verificare in sviluppo
+
+- Tempi di generazione dell'Esperto sul telefono: i sudoku che richiedono una figura precisa sono rari. Se serve troppo tempo, se ne preparano alcuni in anticipo.
