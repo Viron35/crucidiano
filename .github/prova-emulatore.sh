@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Prova di fumo su emulatore: installa l'APK, cambia la penna, chiude a forza, aggiorna, ricontrolla.
+set -euo pipefail
+APK=$1
+USCITA=emulatore
+APP=it.crucidiano.app
+SDK=$ANDROID_HOME
+IMMAGINE="system-images;android-37.0;default;x86_64"
+export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
+mkdir -p "$USCITA"
+
+(yes || true) | sdkmanager "$IMMAGINE" emulator platform-tools > /dev/null
+echo no | avdmanager create avd -n prova -k "$IMMAGINE" -d pixel_6 --force > /dev/null
+emulator -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$USCITA/emulatore.log" 2>&1 &
+timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+adb shell settings put global window_animation_scale 0
+
+# Chiave usa e getta: serve solo a installare qui, non ha niente a che fare con quella definitiva.
+keytool -genkeypair -keystore prova.p12 -storepass provaprova -alias prova -keyalg RSA -validity 2 -dname CN=Prova 2> /dev/null
+"$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)/apksigner" sign --ks prova.p12 --ks-pass pass:provaprova --out prova.apk "$APK"
+
+foto() { adb exec-out screencap -p > "$USCITA/$1.png"; }
+schermo() { adb shell uiautomator dump /sdcard/s.xml > /dev/null 2>&1 && adb pull /sdcard/s.xml "$USCITA/schermo.xml" > /dev/null; }
+aspetta() { for _ in $(seq 20); do schermo && grep -q "$1" "$USCITA/schermo.xml" && return; sleep 1; done; foto errore; echo "Non trovo: $1"; exit 1; }
+tocca() {
+  aspetta "text=\"$1\""
+  read -r X Y < <(grep -oE "text=\"$1\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" "$USCITA/schermo.xml" | head -1 \
+    | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1 \2 \3 \4/' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
+  adb shell input tap "$X" "$Y"
+}
+apri() { adb shell am start -W -n "$APP/.MainActivity" > /dev/null; aspetta CRUCIDIANO; }
+
+adb logcat -c
+adb install prova.apk
+apri; foto 1-prima
+tocca Impostazioni; tocca Rossa; sleep 1; foto 2-penna-rossa
+adb shell am force-stop "$APP"
+adb install -r prova.apk   # aggiornamento sopra la versione installata
+apri; foto 3-dopo-aggiornamento
+tocca Impostazioni; aspetta "Rossa"
+# Tra gli elementi che seguono una voce scelta deve esserci "Rossa".
+SCELTE=$(sed 's/>/>\n/g' "$USCITA/schermo.xml" | grep -A3 -E '(checked|selected)="true"' || true)
+[[ $SCELTE == *Rossa* ]] || { foto errore; echo "La penna non è rimasta"; exit 1; }
+if adb logcat -d -b crash | grep -q "$APP"; then adb logcat -d -b crash; exit 1; fi
+echo "Tutto bene: avvio, impostazioni, chiusura forzata e aggiornamento."

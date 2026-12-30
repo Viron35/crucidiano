@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Due caselle di cruciverba: una nera, una con la C scritta a penna. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#1A1A19" android:pathData="M26,39h56v30h-56z" />
+    <path android:fillColor="#F6F5F2" android:pathData="M55,41h25v26h-25z" />
+    <path android:fillColor="#1B2F6B" android:pathData="M70.81 45.5Q71.46 45.5 72.22 46.65Q72.99 47.79 72.99 48.53Q72.99 49.28 72.69 49.28Q72.55 49.28 72.1 49.18Q71.65 49.09 71.32 49.09Q70.16 49.09 68.61 50.57Q67.06 52.05 65.96 54.12Q64.86 56.18 64.86 57.68Q64.86 58.42 65.09 58.76Q65.32 59.1 65.93 59.1Q67.52 59.1 69.17 58.61Q70.81 58.12 71.88 57.62Q72.94 57.13 73.09 57.13Q73.24 57.13 73.39 57.39Q73.54 57.66 73.54 58.03Q73.54 58.82 72.29 59.89Q71.04 60.97 69.27 61.74Q67.5 62.5 66.06 62.5Q64.63 62.5 63.04 60.76Q61.46 59.03 61.46 57.45Q61.46 55.25 62.87 52.44Q64.28 49.62 66.52 47.56Q68.75 45.5 70.81 45.5Z" />
+</vector>

@@ -5,7 +5,7 @@ Dieci tappe, raggruppate nei cinque blocchi che hai indicato. Ogni tappa finisce
 ## Cosa serve da te prima di iniziare
 
 1. **Approvare** la specifica, comprese le [proposte da confermare](SPEC.md#11-proposte-da-confermare).
-2. **Creare la chiave di firma**, una volta sola: un comando sul tuo computer, poi quattro valori da incollare nei segreti della repo su GitHub. Ti preparo la guida passo per passo nella tappa 1. Va conservata in due posti: se la perdi, gli aggiornamenti successivi richiedono di disinstallare l'app e le partite si perdono.
+2. **Creare la chiave di firma**, una volta sola: un comando sul tuo computer, poi due valori da incollare nei segreti della repo su GitHub: la [guida](CHIAVE.md) è passo per passo. Va conservata in due posti: se la perdi, gli aggiornamenti successivi richiedono di disinstallare l'app e le partite si perdono.
 3. **Decidere il ramo principale.** Oggi quello della repo è `claude/exciting-hamilton-9xvg4x`, del vecchio progetto, e io lavoro su un altro. Consiglio di creare `main` da questo lavoro e renderlo principale. Lo faccio solo con il tuo via libera.
 
 ## Le tappe
@@ -13,7 +13,7 @@ Dieci tappe, raggruppate nei cinque blocchi che hai indicato. Ogni tappa finisce
 ### Blocco 1: struttura
 
 **Tappa 1. App vuota ma vera**
-- Preparazione dell'ambiente: SDK Android, progetto a tre moduli, catalogo delle versioni.
+- Preparazione dell'ambiente: SDK Android, progetto a moduli (`motori` e `app`; `strumenti` nasce alla tappa 4, con i primi contenuti da controllare), catalogo delle versioni.
 - Aspetto: colori, caratteri, carta, filetti, pulsanti, icona.
 - Prima pagina nelle tre disposizioni, con i tre giochi "in preparazione". Impostazioni funzionanti: penna, mano.
 - GitHub Actions: compila, prova, firma e pubblica l'APK.

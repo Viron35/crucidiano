@@ -4,7 +4,7 @@ App Android personale con parole crociate, crucipuzzle e sudoku, in stile giorna
 
 ## Stato
 
-Fase 3: specifica in attesa di approvazione. Il codice dell'app inizia solo dopo l'approvazione dell'utente. Aggiorna questa sezione a ogni tappa conclusa.
+Fase 4, tappa 1 di 10 in corso: app con prima pagina, impostazioni e informazioni; i tre giochi sono "in preparazione". Specifica approvata il 30 dicembre 2026. Aggiorna questa sezione a ogni tappa conclusa.
 
 ## Dove guardare
 
@@ -19,7 +19,7 @@ Fase 3: specifica in attesa di approvazione. Il codice dell'app inizia solo dopo
 - Una tappa per volta. Finisce con test, fotografie nei quattro formati, commit, push, APK, istruzioni per installare e un resoconto diviso in funziona / non funziona / non verificato. Poi fermati.
 - Scegli la soluzione più semplice; una libreria nuova va motivata nel commit.
 - La repo contiene il CSV e resta privata.
-- La chiave di firma vive solo nei segreti di GitHub. `it.crucidiano.app` e la firma restano identici per sempre: cambiarli fa perdere le partite.
+- La chiave di firma vive solo nei segreti di GitHub (`docs/CHIAVE.md`). `it.crucidiano.app` e la firma restano identici per sempre: cambiarli fa perdere le partite.
 - Il manifest resta senza permesso Internet.
 - Ogni modifica al database o al JSON di schemi e stati porta migrazione e test con un salvataggio della versione precedente.
 
@@ -32,12 +32,12 @@ Fase 3: specifica in attesa di approvazione. Il codice dell'app inizia solo dopo
 
 ## Comandi
 
-Validi dalla tappa 1, quando il progetto esiste:
-
 ```bash
-./gradlew :motori:test
-./gradlew :app:testDebugUnitTest
-./gradlew :strumenti:run
+./gradlew :motori:test :app:testDebugUnitTest
+./gradlew :app:lintRelease :app:assembleRelease
 ```
 
-L'emulatore non funziona in questo ambiente (manca KVM): le schermate si controllano con le fotografie generate sulla JVM.
+- I test di `app` rifanno le fotografie in `app/build/fotografie`: guardale dopo ogni modifica alla UI. `FotografieTest` controlla da solo i testi tagliati; ogni schermata nuova va aggiunta lì.
+- L'SDK sta in `/opt/android-sdk`. L'emulatore qui non funziona (manca KVM): gira in GitHub Actions con `.github/prova-emulatore.sh`, e le sue foto sono tra i file dell'esecuzione.
+- Per pubblicare un APK aumenta `versionCode` e `versionName` in `app/build.gradle.kts`: GitHub Actions firma e crea la Release.
+- Se Maven Central risponde 429 usa la copia di Google: `/root/.gradle/init.d/copia-maven-central.gradle`.

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="carta">#E8E7E3</color>
+    <!-- Sempre chiaro: il tema scuro del telefono non cambia l'app. -->
+    <style name="Tema.Crucidiano" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/carta</item>
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:windowSplashScreenBackground">@color/carta</item>
+    </style>
+</resources>
