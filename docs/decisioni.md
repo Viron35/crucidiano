@@ -70,3 +70,28 @@ Senza backup automatico, se un dispositivo si rompe, si perde o viene sostituito
 
 - Tempi di generazione sul telefono più lento (S24): se un 13×13 richiede troppo, lo schema successivo si prepara in anticipo.
 - Che l'obiettivo sulle parole di 2 lettere sia raggiungibile senza peggiorare il resto.
+
+## Sessione 3: crucipuzzle (30 dicembre 2026)
+
+| Tema | Scelta | Motivo | Alternative scartate |
+|---|---|---|---|
+| Argomento | Un tema alla volta tra 15 materie, più "Misto" e "A sorpresa" | Le materie dell'archivio web sono già pronte e provate | Tutte le 18, più temi insieme, sempre misto |
+| Chiave finale | Frase breve (12-25 lettere) nelle griglie 10×10 e 12×12, parola singola nella 8×8 | Più soddisfacente da scoprire | Sempre una parola, sempre una frase a tema |
+| Misure | 8×8, 10×10, 12×12, uguali su telefono e tablet | Trascinamento preciso senza zoom | Anche 15×15; 10, 12 e 15 |
+| Livelli | Facile: orizzontale e verticale. Medio: anche diagonale. Difficile: tutte e 8 le direzioni | Differenza chiara, spiegabile in una riga | Modalità "solo definizioni", cinque livelli |
+| Selezione | Trascinamento con aggancio alla direzione, oppure due tocchi (prima e ultima lettera); parola in corso mostrata sopra la griglia | Naturale e precisa, il dito non nasconde nulla | Solo trascinamento, solo due tocchi |
+| Segno | Ovale a penna attorno alla parola | Come sulla carta; incroci e chiave restano leggibili | Riga sopra, evidenziatore |
+| Finale | La chiave la scrive il giocatore, anche prima di aver trovato tutte le parole | Un ultimo piccolo enigma | Rivelazione automatica |
+| Aiuti | Prima dove inizia la parola scelta, poi la parola intera | Coerenti con le parole crociate | Anche una lettera della chiave, nessuno |
+| Elenco | Più colonne in ordine alfabetico; le parole trovate restano al loro posto, barrate | L'aspetto della pagina di enigmistica | Trovate in fondo, trovate nascoste |
+
+### Dettagli che ne derivano
+
+- Temi esclusi: Parole comuni, Italiano e Inglese. Le loro parole si usano nel "Misto".
+- Si usano solo parole dell'archivio web, minimo 3 lettere. Il CSV qui non serve.
+- Le direzioni del Medio vanno sempre in avanti: verso destra, verso il basso e lungo le due diagonali che procedono verso destra.
+- Ogni parola compare una sola volta nella griglia, in qualunque direzione, e nessuna è contenuta in un'altra.
+- Le parole volgari formate per caso fanno scartare la griglia: serve un piccolo elenco di controllo.
+- Le caselle della chiave mostrano la divisione in parole. Per scriverla si usa la stessa tastiera interna delle parole crociate.
+- La partita è finita quando tutte le parole sono state trovate e la chiave è corretta.
+- L'elenco delle frasi per la chiave va scritto e fatto rivedere prima della tappa del crucipuzzle: solo modi di dire, proverbi e titoli, niente testi di canzoni.
