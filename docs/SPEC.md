@@ -216,7 +216,7 @@ tocco → ViewModel → motori: nuovo stato = applica(stato, mossa) → schermo
 - Dipendenze collegate a mano, senza librerie dedicate.
 - **Riserva di schemi**: solo se le misure sui dispositivi superano i tempi del punto 10, l'app prepara in anticipo uno schema per le combinazioni usate più di recente.
 
-**Librerie** (versioni stabili verificate il 30 dicembre 2026, da fissare nel catalogo Gradle): Kotlin 2.4.21, Android Gradle Plugin 9.5.3, Compose BOM 2026.12.00, Navigation 3 1.2.2, Room 2.8.5, DataStore 1.3.0, kotlinx.serialization 1.13.0, coroutines 1.11.0. Per i test: JUnit, Robolectric 4.18.1 e Roborazzi 1.85.0, che fotografano le schermate senza emulatore. La loro compatibilità con AGP 9.5 va provata nella tappa 1; il ripiego è lo strumento di screenshot di Google.
+**Librerie** (versioni stabili verificate il 30 dicembre 2026, da fissare nel catalogo Gradle): Kotlin 2.4.21, Android Gradle Plugin 9.5.3, Compose BOM 2026.12.00, Navigation 3 1.2.2, Room 2.8.5, DataStore 1.3.0, kotlinx.serialization 1.13.0, coroutines 1.11.0. Per i test: JUnit, Robolectric 4.18.1 e Roborazzi 1.85.0, che fotografano le schermate senza emulatore. Provati nella tappa 1: funzionano con AGP 9.5 e Android 17.
 
 **Compilazione**: `minSdk` 36, `targetSdk` 37, `compileSdk` 37.1 (lo richiede Compose), JDK 21. GitHub Actions compila, prova, firma e pubblica l'APK tra le Release della repo privata.
 

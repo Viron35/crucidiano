@@ -38,6 +38,6 @@ Fase 4, tappa 1 di 10 in corso: app con prima pagina, impostazioni e informazion
 ```
 
 - I test di `app` rifanno le fotografie in `app/build/fotografie`: guardale dopo ogni modifica alla UI. `FotografieTest` controlla da solo i testi tagliati; ogni schermata nuova va aggiunta lì.
-- L'SDK sta in `/opt/android-sdk`. L'emulatore qui non funziona (manca KVM): gira in GitHub Actions con `.github/prova-emulatore.sh`, e le sue foto sono tra i file dell'esecuzione.
+- L'SDK sta in `/opt/android-sdk`. L'emulatore qui non funziona (manca KVM): gira in GitHub Actions con `.github/prova-emulatore.sh`, e le sue foto stanno nel registro del job, in base64, sulle righe `FOTO <nome>`.
 - Per pubblicare un APK aumenta `versionCode` e `versionName` in `app/build.gradle.kts`: GitHub Actions firma e crea la Release.
 - Se Maven Central risponde 429 usa la copia di Google: `/root/.gradle/init.d/copia-maven-central.gradle`.

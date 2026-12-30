@@ -91,8 +91,7 @@ Dieci tappe, raggruppate nei cinque blocchi che hai indicato. Ogni tappa finisce
 | Creazione lenta sul telefono | tappe 2, 4, 6 | riserva di schemi preparata in anticipo |
 | Gesto Indietro durante il trascinamento | tappa 4 | margini più larghi; restano i due tocchi |
 | Zoom scomodo sul 13×13 | tappa 6 | vista che parte ingrandita, scelta che avevi scartato ma resta possibile |
-| Strumenti di test non ancora compatibili con le versioni nuove | tappa 1 | strumento di Google, oppure versioni precedenti di Gradle |
-| Minuti gratuiti di GitHub Actions esauriti (circa 2.000 al mese, dato da riconfermare) | tappa 1 | test pesanti solo a fine tappa |
+| Minuti gratuiti di GitHub Actions esauriti (circa 2.000 al mese, dato da riconfermare; ogni invio ne usa circa 10) | se gli invii passano i 200 al mese | meno invii, oppure emulatore solo a fine tappa |
 | Installazione più complicata dal 2027 | quando Google estende le nuove regole | installazione dal PC con ADB, che resta libera |
 
 ## Dopo la 1.0

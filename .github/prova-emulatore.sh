@@ -24,6 +24,7 @@ done
 [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]
 echo "Android $(adb shell getprop ro.build.version.release) avviato in $SECONDS secondi"
 adb shell settings put global window_animation_scale 0
+adb shell cmd uimode night yes > /dev/null # il tema scuro di sistema non deve cambiare niente
 
 # Chiave usa e getta: serve solo a installare qui, non ha niente a che fare con quella definitiva.
 keytool -genkeypair -keystore prova.p12 -storepass provaprova -alias prova -keyalg RSA -validity 2 -dname CN=Prova 2> /dev/null
@@ -32,9 +33,7 @@ keytool -genkeypair -keystore prova.p12 -storepass provaprova -alias prova -keya
 # Le foto vanno anche nel registro, rimpicciolite: si leggono senza scaricare i file dell'esecuzione.
 foto() {
   adb exec-out screencap -p > "$USCITA/$1.png"
-  if command -v convert > /dev/null; then
-    echo "::group::foto $1"; convert "$USCITA/$1.png" -resize 480x -quality 75 jpg:- | base64 -w 2000 | sed 's/^/FOTO /'; echo "::endgroup::"
-  fi
+  echo "::group::foto $1"; convert "$USCITA/$1.png" -resize 480x -quality 75 jpg:- | base64 -w 2000 | sed "s/^/FOTO $1 /"; echo "::endgroup::"
 }
 schermo() { adb shell uiautomator dump /sdcard/s.xml > /dev/null 2>&1 && adb pull /sdcard/s.xml "$USCITA/schermo.xml" > /dev/null; }
 aspetta() { for _ in $(seq 20); do schermo && grep -q "$1" "$USCITA/schermo.xml" && return; sleep 1; done; foto errore; echo "Non trovo: $1"; exit 1; }
