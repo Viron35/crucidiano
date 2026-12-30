@@ -56,6 +56,59 @@ Ogni decisione riporta: scelta, motivo, alternative scartate.
 
 ---
 
-## Round 2
+## Round 2 — Dettagli di gioco e interfaccia
+
+### D3. Statistiche
+**Scelta:** B — Moderate. Partite completate, tempo medio, miglior tempo per livello, percentuale completamento.
+**Scartate:** minime (A), dettagliate con grafici (C).
+
+### D8. Dimensioni griglie parole crociate
+**Scelta:** D — Variabili per livello. Piccole per principianti, grandi per esperti.
+**Motivo:** copre sia il telefono (griglie piccole senza zoom) sia il tablet (griglie grandi comode).
+**Scartate:** fisse piccole (A), fisse medie (B), fisse grandi (C).
+
+### D9. Origine contenuti parole crociate
+**Scelta:** B — Archivio web (41K curate) come base + CSV (447K) dopo pulizia e verifica qualità.
+**Motivo:** più varietà senza sacrificare la qualità.
+**Scartate:** solo archivio web (A), solo CSV (C).
+
+### D10. Tastiera
+**Scelta:** C — Ibrida. Tastiera custom con solo lettere A-Z per crociate/crucipuzzle, pad numerico 1-9 per sudoku.
+**Motivo:** compatta, niente distrazioni, nello stile inchiostro.
+**Scartate:** custom solo lettere per tutto (A), tastiera di sistema (B).
+
+### D12. Dimensioni griglie crucipuzzle
+**Scelta:** C — Adattive. Telefono: 8→12. Tablet: 8→15.
+**Motivo:** caselle toccabili su telefono (min ~25dp), sfida massima su tablet.
+**Scartate:** come il web 8→15 ovunque (A), ridotte 8→12 ovunque (B).
+
+### D16. Auto-note sudoku
+**Scelta:** A + C — Note manuali con auto-pulizia. Il giocatore le inserisce, ma quando conferma un numero le note obsolete nella stessa riga/colonna/riquadro si rimuovono.
+**Motivo:** l'auto-compilazione toglie ragionamento; l'auto-pulizia è solo comodità.
+**Scartate:** solo manuali senza pulizia (A solo), auto-compilazione (B).
+
+### D17. Aiuti sudoku con spiegazione
+**Scelta:** C — Rimandati alla v2. Nella v1 solo "rivela questa casella".
+**Motivo:** il solver che spiega passo per passo è un progetto nel progetto.
+**Scartate:** spiegazioni nella v1 (A), rivela semplificato nella v1 (B).
+
+### D18. Generazione puzzle
+**Scelta:** A — Tutto in tempo reale. Genera lo schema quando il giocatore preme "nuova partita".
+**Motivo:** schemi infiniti, zero peso nell'APK.
+**Scartate:** pre-generati (B), misto (C).
+
+### D20. Animazioni di scrittura
+**Scelta:** B — Fade-in rapido (~150ms). Dissolvenza sottile all'inserimento.
+**Motivo:** coerente con lo stile inchiostro, dà feedback senza essere appariscente.
+**Scartate:** nessuna (A), scale-in (C).
+
+### D22. Layout schermata iniziale
+**Scelta:** A — Prima pagina di giornale. Testata "Crucidiano" grande con la data, tre giochi come "articoli" con titolo, filetti sottili tra le sezioni.
+**Motivo:** coerente con lo stile inchiostro di temi-minimal, distintivo.
+**Scartate:** lista essenziale (B), dashboard (C).
+
+---
+
+## Round 3
 
 *(in corso)*
