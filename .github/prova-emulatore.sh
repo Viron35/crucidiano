@@ -1,25 +1,41 @@
 #!/usr/bin/env bash
 # Prova di fumo su emulatore: installa l'APK, cambia la penna, chiude a forza, aggiorna, ricontrolla.
-set -euo pipefail
+set -Eeuo pipefail
 APK=$1
 USCITA=emulatore
 APP=it.crucidiano.app
 SDK=$ANDROID_HOME
 IMMAGINE="system-images;android-37.0;default;x86_64"
 export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
-mkdir -p "$USCITA"
+# Senza, avdmanager ed emulator cercano il dispositivo virtuale in due cartelle diverse.
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$USCITA" "$ANDROID_AVD_HOME"
+trap 'echo "--- registro emulatore ---"; tail -40 "$USCITA/emulatore.log" 2> /dev/null' ERR
 
-(yes || true) | sdkmanager "$IMMAGINE" emulator platform-tools > /dev/null
+(yes 2> /dev/null || true) | sdkmanager "$IMMAGINE" emulator platform-tools > /dev/null
 echo no | avdmanager create avd -n prova -k "$IMMAGINE" -d pixel_6 --force > /dev/null
 emulator -avd prova -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$USCITA/emulatore.log" 2>&1 &
-timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+EMULATORE=$!
+for _ in $(seq 150); do
+  kill -0 "$EMULATORE" 2> /dev/null || { echo "L'emulatore si è chiuso"; false; }
+  [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break
+  sleep 2
+done
+[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]
+echo "Android $(adb shell getprop ro.build.version.release) avviato in $SECONDS secondi"
 adb shell settings put global window_animation_scale 0
 
 # Chiave usa e getta: serve solo a installare qui, non ha niente a che fare con quella definitiva.
 keytool -genkeypair -keystore prova.p12 -storepass provaprova -alias prova -keyalg RSA -validity 2 -dname CN=Prova 2> /dev/null
 "$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)/apksigner" sign --ks prova.p12 --ks-pass pass:provaprova --out prova.apk "$APK"
 
-foto() { adb exec-out screencap -p > "$USCITA/$1.png"; }
+# Le foto vanno anche nel registro, rimpicciolite: si leggono senza scaricare i file dell'esecuzione.
+foto() {
+  adb exec-out screencap -p > "$USCITA/$1.png"
+  if command -v convert > /dev/null; then
+    echo "::group::foto $1"; convert "$USCITA/$1.png" -resize 480x -quality 75 jpg:- | base64 -w 2000 | sed 's/^/FOTO /'; echo "::endgroup::"
+  fi
+}
 schermo() { adb shell uiautomator dump /sdcard/s.xml > /dev/null 2>&1 && adb pull /sdcard/s.xml "$USCITA/schermo.xml" > /dev/null; }
 aspetta() { for _ in $(seq 20); do schermo && grep -q "$1" "$USCITA/schermo.xml" && return; sleep 1; done; foto errore; echo "Non trovo: $1"; exit 1; }
 tocca() {

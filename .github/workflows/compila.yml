@@ -20,11 +20,11 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21, cache: gradle }
-      - uses: actions/cache@v4 # Android 17 simulato per i test, 250 MB
+      - uses: actions/cache@v5 # Android 17 simulato per i test, 250 MB
         with: { path: ~/.m2/repository/org/robolectric, key: "robolectric-${{ hashFiles('gradle/libs.versions.toml') }}" }
-      - name: Test, controlli e APK
-        run: ./gradlew :motori:test :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
-      - uses: actions/upload-artifact@v4
+      - name: Test
+        run: ./gradlew :motori:test :app:testDebugUnitTest
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: fotografie-e-rapporti
@@ -32,7 +32,17 @@ jobs:
             app/build/fotografie
             app/build/reports
           retention-days: 7
-      - uses: actions/upload-artifact@v4
+
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - name: APK e controlli di Android
+        run: ./gradlew :app:assembleRelease :app:lintRelease
+      - uses: actions/upload-artifact@v6
         with:
           name: apk-non-firmato
           path: app/build/outputs/apk/release/*.apk
@@ -40,12 +50,12 @@ jobs:
 
   # Prova l'APK definitivo, compreso l'alleggerimento del codice, su un Android 17 vero.
   emulatore:
-    needs: prova
+    needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with: { name: apk-non-firmato, path: apk }
       - name: Abilita KVM
         run: |
@@ -54,7 +64,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Avvia, usa e aggiorna l'app
         run: .github/prova-emulatore.sh apk/*.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with: { name: emulatore, path: emulatore, retention-days: 7 }
 
