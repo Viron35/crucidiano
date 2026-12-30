@@ -77,7 +77,7 @@ Versioni attuali [V]: [Android Gradle Plugin 9.5.3](https://developer.android.co
 ## 6. Ambiente di sviluppo attuale
 
 - Presenti: JDK 21, Gradle 8.14.9 (il progetto userà il proprio Gradle 9.6), Node, Python.
-- **Mancano** SDK Android, ADB ed emulatore. L'SDK si scarica da `dl.google.com`, oggi bloccato dalla rete di questo ambiente.
+- **Mancano** SDK Android, ADB ed emulatore. L'SDK si scarica da `dl.google.com`: accesso autorizzato il 30 dicembre 2026 e verificato (API 36 e 37 disponibili). Va installato prima della Fase 4.
 - **Manca l'accelerazione hardware (KVM)**: anche con l'SDK, l'emulatore qui sarebbe lentissimo o inutilizzabile. Per i controlli visivi si possono generare immagini delle schermate sulla JVM nei tre formati. [D]
 - Da qui non raggiungo i tuoi dispositivi: l'installazione la fai tu.
 - L'ambiente è temporaneo: la chiave di firma non può vivere qui.
