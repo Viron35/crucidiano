@@ -38,7 +38,8 @@ fun SchermataInformazioni(creazioni: List<TempoCreazione>, onIndietro: () -> Uni
     Spacer(Modifier.height(16.dp))
     Testo("Crucidiano, versione ${BuildConfig.VERSION_NAME}", Stili.Tasto)
     Testo(
-        "L’app non può collegarsi a internet: partite e impostazioni restano su questo dispositivo.",
+        "Partite e impostazioni restano su questo dispositivo. L’app si collega a internet solo quando tocchi “Cerca " +
+            "aggiornamenti”, e solo per leggere da GitHub.",
         Stili.Corpo, Modifier.padding(top = 6.dp),
     )
     if (creazioni.isNotEmpty()) {

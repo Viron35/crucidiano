@@ -1,27 +1,33 @@
 package it.crucidiano.app
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
+import it.crucidiano.app.aggiornamento.Aggiornamento
+import it.crucidiano.app.aggiornamento.SezioneAggiornamenti
 import it.crucidiano.app.aspetto.LocalPenna
 import it.crucidiano.app.aspetto.Penna
 import it.crucidiano.app.aspetto.carta
-import it.crucidiano.app.impostazioni.Impostazioni
-import it.crucidiano.app.impostazioni.Mano
 import it.crucidiano.app.dati.Esito
 import it.crucidiano.app.dati.PartitaAperta
+import it.crucidiano.app.impostazioni.Impostazioni
+import it.crucidiano.app.impostazioni.Mano
+import it.crucidiano.app.impostazioni.Pagina
 import it.crucidiano.app.impostazioni.SchermataImpostazioni
 import it.crucidiano.app.impostazioni.TempoCreazione
 import it.crucidiano.app.informazioni.SchermataInformazioni
@@ -47,6 +53,7 @@ import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
 import kotlin.random.Random
 
 /** I quattro formati della specifica, in dp e densità reali. */
@@ -162,7 +169,18 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
     ) { SchermataAperte(esempi.take(2), false, {}, {}, {}) }
 
     @Test fun impostazioni() = fotografa("impostazioni", Penna.ROSSA) {
-        SchermataImpostazioni(Impostazioni(Penna.ROSSA), {}, {}, {})
+        SchermataImpostazioni(Impostazioni(Penna.ROSSA), Aggiornamento.Fermo, {}, {}, {}, {})
+    }
+
+    /** Tutti gli stati di "Cerca aggiornamenti", uno sotto l'altro. */
+    @Test fun aggiornamenti() = fotografa("aggiornamenti") {
+        Pagina("Aggiornamenti", {}) {
+            listOf(
+                Aggiornamento.Fermo, Aggiornamento.Scarica("0.4.0", 45), Aggiornamento.Pronto("0.4.0", File("")),
+                Aggiornamento.Fallito("GitHub non accetta più la chiave dell’app: la prossima versione va installata a mano."),
+                Aggiornamento.GiaUltima, Aggiornamento.Assente,
+            ).forEach { Spacer(Modifier.height(16.dp)); SezioneAggiornamenti(it) {} }
+        }
     }
 
     @Test fun informazioni() = fotografa("informazioni") {

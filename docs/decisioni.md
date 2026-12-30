@@ -192,3 +192,22 @@ Contrasti calcolati; il minimo per il testo è 4,5.
 - Le animazioni si spengono se sono disattivate nel sistema.
 - Se il tablet non vibra, resta il segno visivo.
 - Le bozze coprono parole crociate e prima pagina: le schermate di sudoku e crucipuzzle seguono gli stessi elementi e si vedranno nelle rispettive tappe.
+
+## Durante lo sviluppo
+
+### Tappa 3 (30 dicembre 2026)
+
+| Tema | Scelta | Motivo | Alternative scartate |
+|---|---|---|---|
+| Aggiornamenti | Pulsante nelle impostazioni: cerca, scarica e apre l'installazione | Richiesta dell'utente: non passare più dalla repo | - |
+| Accesso alla repo privata | **Chiave di sola lettura dentro l'app**, messa una volta nei segreti di GitHub | Niente da configurare sui cinque dispositivi | Chiave incollata a mano su ogni dispositivo; app Obtainium |
+| Parole nuove | Arrivano con una nuova versione dell'app; le partite in corso non cambiano | Un tocco basta, e parole e codice restano sempre d'accordo | Archivio scaricato a parte: un secondo meccanismo da mantenere |
+
+**Rischio accettato**: chi ottiene il file APK può estrarre la chiave e leggere la repo, CSV compreso. Non può modificarla. L'APK quindi non va dato ad altri; in caso si revoca la chiave su GitHub ([guida](CHIAVE.md)).
+
+Dettagli proposti in questa tappa, da confermare provandola:
+
+- I tre gradini di un aiuto contano come uno. Verifica non conta.
+- Sul telefono la spiegazione copre comandi e tastierino, non la griglia.
+- Con una cifra tenuta attiva, toccare una casella la scrive; toccare un'altra cifra la sostituisce.
+- Cronometro, vibrazione, errori subito ed evidenziazioni sono caselle da spuntare nelle impostazioni.

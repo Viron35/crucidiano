@@ -23,7 +23,6 @@ import it.crucidiano.motori.sudoku.generaSudoku
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -48,11 +47,14 @@ class AppTest {
         performClick()
     }
 
-    /** Criterio C6: senza questo permesso Android impedisce qualsiasi connessione. */
-    @Test fun `il manifest non chiede internet e non consente copie nel cloud`() {
+    /** Criterio C6: i soli permessi sono quelli di "Cerca aggiornamenti", e nessuna libreria ne aggiunge. */
+    @Test fun `il manifest chiede solo i permessi per aggiornarsi e non consente copie nel cloud`() {
         val app = regola.activity
         val pacchetto = app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_PERMISSIONS)
-        assertFalse(Manifest.permission.INTERNET in pacchetto.requestedPermissions.orEmpty())
+        assertEquals(
+            setOf(Manifest.permission.INTERNET, Manifest.permission.REQUEST_INSTALL_PACKAGES),
+            pacchetto.requestedPermissions.orEmpty().filter { it.startsWith("android.") }.toSet(),
+        )
         assertEquals(0, app.applicationInfo.flags and ApplicationInfo.FLAG_ALLOW_BACKUP)
     }
 

@@ -158,7 +158,8 @@ fun SudokuAperto(
             },
             griglia = {
                 // Mentre si legge un aiuto la casella scelta prima distrae, a meno che l'aiuto non l'abbia appena scritta.
-                val estranea = copre && aiuto?.passo != null && (aiuto.gradino != Gradino.MOSSA || aiuto.passo?.scrivi == null)
+                val passo = aiuto?.passo?.takeIf { copre }
+                val estranea = passo != null && (aiuto.gradino != Gradino.MOSSA || passo.scrivi == null)
                 GrigliaSudoku(partita, impostazioni, soluzione = fine?.esito == Esito.CHIUSA, selezione = !estranea) {
                     if (copre) onMossa(Mossa.ChiudiAiuto)
                     onMossa(Mossa.Seleziona(it))

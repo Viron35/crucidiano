@@ -1,10 +1,10 @@
 # Crucidiano
 
-App Android personale con parole crociate, crucipuzzle e sudoku, in stile giornale. Offline, installata a mano su cinque Samsung. Rispondi in italiano.
+App Android personale con parole crociate, crucipuzzle e sudoku, in stile giornale. Si gioca offline; installata a mano su cinque Samsung. Rispondi in italiano.
 
 ## Stato
 
-Fase 4, tappa 1 di 10 approvata (versioni 0.1.0 e 0.1.1). Tappa 2, sudoku giocabile, completata e pubblicata (0.2.0), in attesa che l'utente la provi e approvi. Mancano al sudoku aiuti, verifica, evidenziazioni, cifra tenuta attiva, vibrazione, disposizioni tablet e mano invertita: tappa 3. Specifica approvata il 30 dicembre 2026. Aggiorna questa sezione a ogni tappa conclusa.
+Fase 4, tappe 1 e 2 di 10 approvate (fino alla 0.2.0). Tappa 3, sudoku completo e aggiornamento dall'app (0.3.0): completata, in attesa che l'utente la provi e approvi. Specifica approvata il 30 dicembre 2026. Aggiorna questa sezione a ogni tappa conclusa.
 
 ## Dove guardare
 
@@ -20,7 +20,7 @@ Fase 4, tappa 1 di 10 approvata (versioni 0.1.0 e 0.1.1). Tappa 2, sudoku giocab
 - Scegli la soluzione più semplice; una libreria nuova va motivata nel commit.
 - La repo contiene il CSV e resta privata.
 - La chiave di firma vive solo nei segreti di GitHub (`docs/CHIAVE.md`). `it.crucidiano.app` e la firma restano identici per sempre: cambiarli fa perdere le partite. `.github/controlla-chiave.sh` ferma la pubblicazione se l'impronta è diversa.
-- Il manifest resta senza permesso Internet.
+- La rete si usa solo in `Aggiornatore.kt`, dopo un tocco su "Cerca aggiornamenti". `CHIAVE_AGGIORNAMENTI`, di sola lettura, vive nei segreti di GitHub e finisce nell'APK: l'APK non si dà ad altri.
 - Ogni modifica al database o al JSON di schemi e stati porta migrazione e test con un salvataggio della versione precedente.
 
 ## Convenzioni

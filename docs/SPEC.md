@@ -1,6 +1,6 @@
 # Crucidiano: specifica della prima versione
 
-Versione del 30 dicembre 2026, **da approvare**. Le scelte vengono da [decisioni.md](decisioni.md); i dati da [research/](research/sintesi.md). L'ordine di lavoro è in [PIANO.md](PIANO.md).
+Versione del 30 dicembre 2026, approvata il 30 dicembre 2026. Le scelte vengono da [decisioni.md](decisioni.md); i dati da [research/](research/sintesi.md). L'ordine di lavoro è in [PIANO.md](PIANO.md).
 
 Il segno **◆** indica un dettaglio proposto in questa specifica e non ancora deciso da te. Sono raccolti nell'[ultima sezione](#11-proposte-da-confermare).
 
@@ -13,10 +13,11 @@ Il segno **◆** indica un dettaglio proposto in questa specifica e non ancora d
 - Statistiche, esportazione e importazione su file.
 - Disposizioni dedicate a telefono verticale, tablet verticale e tablet orizzontale.
 - Penna blu, nera o rossa. Inversione per mancini.
+- Aggiornamento dall'app, a richiesta.
 
 **Fuori dalla prima versione, possibili dopo**: scrittura a mano con S Pen, sudoku diagonale, parole crociate per materia, parole del CSV oltre le prime 10.000.
 
-**Esclusi**: rete, account, pubblicità, acquisti, raccolta dati, notifiche, suoni, tema scuro, contenuti legati alla data, livelli da sbloccare, altri dispositivi oltre ai cinque indicati, uso completo con lettore di schermo.
+**Esclusi**: rete per giocare, controlli automatici degli aggiornamenti, account, pubblicità, acquisti, raccolta dati, notifiche, suoni, tema scuro, contenuti legati alla data, livelli da sbloccare, altri dispositivi oltre ai cinque indicati, uso completo con lettore di schermo.
 
 **Dispositivi**: Galaxy S24, S25, S26 (360 × 780 dp stimati), S26 Ultra (384 × 832), Tab S9 (753 × 1205). Android 16 o successivo.
 
@@ -61,13 +62,16 @@ Riferimenti visivi: [telefono](design/telefono.jpg), [tablet](design/tablet.jpg)
 - **Penna o matita**, nel sudoku: due pulsanti affiancati sopra il tastierino, ognuno scritto con il suo strumento; quello attivo ha il bordo spesso. Nel tastierino il decimo tasto è "Canc".
 - **Fine partita**: la griglia resta ferma; timbro, tempo e pulsanti prendono il posto di comandi e tastierino.
 - **Se lo spazio non basta** (carattere di sistema ingrandito, definizione lunga) si riduce prima il vuoto, poi la griglia. Comandi e tasti restano alti 48 dp.
-- **Mano invertita**: sul tablet orizzontale i due lati si scambiano; sul telefono si specchiano l'ordine dei comandi e i tasti laterali Matita e Cancella.
+- **Mano invertita**: sul tablet orizzontale i due lati si scambiano; sul telefono e sul tablet verticale si specchiano l'ordine dei comandi, Penna e Matita, il tasto Canc.
+- **Aiuto aperto**: sul telefono e sul tablet verticale la spiegazione prende il posto di comandi e tastierino, così la griglia resta ferma e intera; si chiude con "Chiudi", con Indietro o toccando la griglia. Sul tablet orizzontale ha un posto suo sopra i comandi, che restano usabili.
 
 ### 2.3 Impostazioni
 
-Colore della penna; mano destra o sinistra; cronometro visibile (spento); vibrazione (accesa); errori segnalati subito nelle parole crociate e nel sudoku (spento); zona evidenziata e cifre uguali nel sudoku (accese, separate); esporta; importa; data dell'ultima esportazione; informazioni.
+Colore della penna; mano destra o sinistra; cronometro visibile (spento); vibrazione (accesa); errori segnalati subito nelle parole crociate e nel sudoku (spento); zona evidenziata e cifre uguali nel sudoku (accese, separate); cerca aggiornamenti; esporta; importa; data dell'ultima esportazione; informazioni.
 
 Le impostazioni valgono per il dispositivo e non si esportano.
+
+**Cerca aggiornamenti**: un tocco legge l'ultima versione pubblicata su GitHub e, se è più recente, la scarica, la controlla (dimensione e impronta) e apre l'installazione di Android, che chiede conferma. La prima volta Android chiede anche il permesso di installare app da Crucidiano. Se manca la rete, la chiave non vale più o il file è rovinato, un messaggio dice quale dei tre. Uscire dalla pagina interrompe tutto.
 
 ## 3. Regole comuni ai tre giochi
 
@@ -171,7 +175,8 @@ Se a una parola manca una definizione del livello scelto si usa la più vicina, 
 
 **Aiuti**, tre gradini: dove guardare (zona evidenziata), perché (nome della tecnica e spiegazione), mossa.
 - Se c'è un errore, l'aiuto lo dice prima di tutto e propone la verifica.
-- Si basa sui candidati calcolati dall'app, non sulle note del giocatore.
+- I tre gradini della stessa mossa contano come un aiuto solo. Verifica non conta come aiuto.
+- Si basa sui candidati calcolati dall'app, non sulle note del giocatore. Al secondo gradino li mostra nelle caselle del ragionamento, con quelli da escludere barrati; se la mossa è una cifra da scrivere, spiega senza indicare la casella.
 - Se la mossa elimina candidati invece di scrivere una cifra, l'app aggiorna le note delle caselle coinvolte e **ricorda l'eliminazione**: altrimenti riproporrebbe sempre lo stesso aiuto.
 
 **Fine**: griglia piena e corretta.
@@ -223,7 +228,7 @@ tocco → ViewModel → motori: nuovo stato = applica(stato, mossa) → schermo
 
 **Compilazione**: `minSdk` 36, `targetSdk` 37, `compileSdk` 37.1 (lo richiede Compose), JDK 21. GitHub Actions compila, prova, firma e pubblica l'APK tra le Release della repo privata.
 
-**Privacy verificabile**: il manifest non dichiara il permesso Internet, quindi l'app non può connettersi. `allowBackup` è falso.
+**Rete**: la usa un file solo, `Aggiornatore.kt`, e solo dopo un tocco su "Cerca aggiornamenti". Verso GitHub partono la richiesta e la chiave di sola lettura, niente sul dispositivo o sulle partite. I permessi sono due: `INTERNET` e `REQUEST_INSTALL_PACKAGES`. Un test controlla che nessun altro punto dell'app o libreria ne aggiunga. `allowBackup` è falso.
 
 **Identificativo**: `it.crucidiano.app` ◆. Non potrà più cambiare dopo la prima installazione.
 
@@ -242,7 +247,7 @@ tocco → ViewModel → motori: nuovo stato = applica(stato, mossa) → schermo
 
 ### 9.2 Formato degli schemi
 
-Ogni JSON porta il numero di versione `v`. Le versioni vecchie si leggono sempre.
+Ogni JSON porta il numero di versione `v`. Le versioni vecchie si leggono sempre. Lo stato del sudoku è alla 2 dalla 0.3.0 (aiuti, verifica, cifra attiva).
 
 ```json
 {"v":1,"gioco":"sudoku","livello":"MEDIO","date":"…81 caratteri, punto se vuota…","soluzione":"…81 cifre…"}
@@ -353,7 +358,8 @@ Come si verifica: **T** test automatico, **F** fotografia delle schermate, **D**
 | C3 | Ruotando il tablet durante una partita non cambia nulla dello stato | T, D |
 | C4 | Si aprono 5 partite per gioco; la sesta chiede quale chiudere; le altre restano intatte | T |
 | C5 | Annullare tutte le mosse riporta alla partita iniziale; ripeterle tutte riporta allo stato di prima | T |
-| C6 | Il manifest dell'APK non contiene il permesso Internet e in modalità aereo funziona tutto | T, D |
+| C6 | La rete si usa solo dopo un tocco su "Cerca aggiornamenti"; in modalità aereo funziona tutto il resto | T, D |
+| C11 | Una versione vecchia trova la nuova, la scarica e apre l'installazione; le partite restano | T, D |
 | C7 | Nessun testo tagliato o sovrapposto nei quattro formati, anche con il carattere di sistema al 130% | F |
 | C8 | Ogni colore di testo ha contrasto di almeno 4,5 sui fondi su cui compare, con le tre penne | T |
 | C9 | Un salvataggio di ogni versione precedente si apre con quella nuova | T |

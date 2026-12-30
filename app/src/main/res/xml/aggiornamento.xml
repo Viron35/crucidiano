@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La sola cartella che l'installatore di Android può leggere. -->
+<paths>
+    <cache-path name="aggiornamento" path="aggiornamento/" />
+</paths>

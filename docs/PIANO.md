@@ -31,7 +31,8 @@ Dieci tappe, raggruppate nei cinque blocchi che hai indicato. Ogni tappa finisce
 **Tappa 3. Sudoku completo**
 - Aiuti in tre gradini per tutte le tecniche, verifica, evidenziazioni, cifra tenuta attiva, vibrazione.
 - Disposizioni tablet e mano invertita.
-- **Provi tu**: un Esperto risolto solo con gli aiuti; sul tablet, nei due versi. (S3, S4)
+- "Cerca aggiornamenti" nelle impostazioni, richiesto il 30 dicembre 2026.
+- **Provi tu**: un Esperto risolto solo con gli aiuti; sul tablet, nei due versi. L'aggiornamento dall'app si prova davvero con la versione dopo, la 0.4.0. (S3, S4, C6, C11)
 
 ### Blocco 3: crucipuzzle
 
@@ -92,7 +93,7 @@ Dieci tappe, raggruppate nei cinque blocchi che hai indicato. Ogni tappa finisce
 | Gesto Indietro durante il trascinamento | tappa 4 | margini più larghi; restano i due tocchi |
 | Zoom scomodo sul 13×13 | tappa 6 | vista che parte ingrandita, scelta che avevi scartato ma resta possibile |
 | Minuti gratuiti di GitHub Actions esauriti (circa 2.000 al mese, dato da riconfermare; ogni invio ne usa circa 10) | se gli invii passano i 200 al mese | meno invii, oppure emulatore solo a fine tappa |
-| Installazione più complicata dal 2027 | quando Google estende le nuove regole | installazione dal PC con ADB, che resta libera |
+| Installazione più complicata dal 2027 | quando Google estende le nuove regole | vale anche per gli aggiornamenti dall'app; resta libera l'installazione dal PC con ADB |
 
 ## Dopo la 1.0
 

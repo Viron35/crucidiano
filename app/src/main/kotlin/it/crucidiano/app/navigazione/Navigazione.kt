@@ -21,6 +21,8 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import it.crucidiano.app.CrucidianoApp
+import it.crucidiano.app.aggiornamento.AggiornamentoViewModel
+import it.crucidiano.app.aggiornamento.ApriInstallatore
 import it.crucidiano.app.aspetto.LocalPenna
 import it.crucidiano.app.aspetto.carta
 import it.crucidiano.app.dati.ArchivioPartite
@@ -86,8 +88,11 @@ fun Crucidiano(app: CrucidianoApp, impostazioni: ImpostazioniViewModel, partite:
                         )
                     }
                     entry<Scelte> {
+                        val modello = viewModel { AggiornamentoViewModel(app.aggiornatore) }
+                        val aggiornamento by modello.stato.collectAsStateWithLifecycle()
+                        ApriInstallatore(modello)
                         SchermataImpostazioni(
-                            scelte, impostazioni::cambia,
+                            scelte, aggiornamento, impostazioni::cambia, modello::avanti,
                             onInformazioni = { percorso.vai(Informazioni) }, onIndietro = indietro,
                         )
                     }

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Prova di fumo su emulatore: cambia la penna, gioca una mossa, chiude a forza, aggiorna, ricontrolla tutto.
+# Prova di fumo su emulatore: cambia la penna, gioca una mossa, chiude a forza, aggiorna, ricontrolla tutto,
+# prova gli aiuti e alla fine l'aggiornamento dall'app, con una copia che si crede vecchia.
 set -Eeuo pipefail
-APK=$1
+APK=$1 VECCHIA=$2
 USCITA=emulatore
 APP=it.crucidiano.app
 SDK=$ANDROID_HOME
@@ -32,7 +33,8 @@ adb shell cmd uimode night yes > /dev/null # il tema scuro di sistema non deve c
 
 # Chiave usa e getta: serve solo a installare qui, non ha niente a che fare con quella definitiva.
 keytool -genkeypair -keystore prova.p12 -storepass provaprova -alias prova -keyalg RSA -validity 2 -dname CN=Prova 2> /dev/null
-"$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)/apksigner" sign --ks prova.p12 --ks-pass pass:provaprova --out prova.apk "$APK"
+firma() { "$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)/apksigner" sign --ks prova.p12 --ks-pass pass:provaprova --out "$2" "$1"; }
+firma "$APK" prova.apk; firma "$VECCHIA" vecchia.apk
 
 # Le foto vanno anche nel registro, rimpicciolite: si leggono senza scaricare i file dell'esecuzione.
 foto() {
@@ -100,10 +102,41 @@ adb shell am force-stop "$APP" # subito dopo la mossa: deve essere già salvata
 adb install -r prova.apk   # aggiornamento sopra la versione installata
 apri; foto 5-dopo-aggiornamento
 tocca Riprendi "$MOSSA"; foto 6-partita-ripresa
+tocca Verifica 'casell[ae] sbagliat\|Nessun errore'
+tocca Annulla "${MOSSA%: 5}: vuota" # l'aiuto deve partire da uno schema senza sbagli
+tocca Aiuto 'text="Dove guardare"'; tocca 'Perch[^"]*' 'text="Fai la mossa"'; foto 7-aiuto
+tocca 'Fai la mossa' 'text="Fatto"'; foto 8-aiuto-fatto
+adb shell input keyevent BACK; aspetta 'text="Annulla"' # Indietro chiude l'aiuto, non la partita
 adb shell input keyevent BACK
 tocca Impostazioni 'text="Rossa"'; rossa_scelta "La penna non è rimasta"
+
+# Aggiornamento dall'app. Senza rete deve dirlo; con la rete scarica l'ultima versione pubblicata e la passa ad Android.
+adb uninstall "$APP" > /dev/null; adb install vecchia.apk
+scorri() { for _ in $(seq 6); do schermo && grep -q "$1" "$USCITA/schermo.xml" && return; adb shell input swipe 500 1500 500 600 300; sleep 1; done; fallisce "Non trovo: $1"; }
+apri; tocca Impostazioni 'text="Rossa"'; scorri 'Informazioni e licenze'
+if grep -q "senza la chiave" "$USCITA/schermo.xml"; then
+  echo "::warning::App compilata senza CHIAVE_AGGIORNAMENTI: aggiornamento non provato."; foto 9-senza-chiave
+else
+  adb shell cmd connectivity airplane-mode enable; sleep 3
+  tocca 'Cerca aggiornamenti' 'controlla la connessione'; foto 9-senza-rete
+  adb shell cmd connectivity airplane-mode disable
+  for _ in $(seq 30); do adb shell ping -c1 -W2 api.github.com > /dev/null 2>&1 && break; sleep 2; done
+  sleep 5
+  read -r X Y < <(schermo; bordi 'text="Cerca aggiornamenti"' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
+  adb shell input tap "$X" "$Y"
+  # La prima volta Android ferma tutto e chiede il permesso: è la schermata che vedrà l'utente.
+  for _ in $(seq 60); do adb shell dumpsys window | grep mCurrentFocus | grep -q packageinstaller && break; sleep 1; done
+  adb shell dumpsys window | grep mCurrentFocus | grep packageinstaller || fallisce "L'installatore non si è aperto"
+  sleep 3; foto 10-permesso
+  adb shell input keyevent BACK; sleep 2
+  adb shell appops set "$APP" REQUEST_INSTALL_PACKAGES allow
+  scorri 'text="Installa la '; foto 11-scaricata
+  read -r X Y < <(bordi 'text="Installa la ' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
+  adb shell input tap "$X" "$Y"; sleep 6; foto 12-installatore
+  adb shell dumpsys window | grep mCurrentFocus | grep packageinstaller || fallisce "L'installatore non si è riaperto"
+fi
 adb logcat -d -b main,system,crash > "$USCITA/android.log"
 if grep -E "ANR in $APP|Process: $APP|>>> $APP <<<" "$USCITA/android.log"; then
   echo "Crucidiano si è bloccato o arrestato"; grep -A30 "Process: $APP" "$USCITA/android.log" || true; exit 1
 fi
-echo "Tutto bene: avvio, impostazioni, sudoku, chiusura forzata e aggiornamento."
+echo "Tutto bene: avvio, impostazioni, sudoku, aiuti, chiusura forzata e aggiornamenti."

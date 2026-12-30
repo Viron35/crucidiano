@@ -73,7 +73,9 @@ fun FilettoDoppio(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun Pulsante(testo: String, onClick: () -> Unit, modifier: Modifier = Modifier, principale: Boolean = false) {
+fun Pulsante(
+    testo: String, onClick: () -> Unit, modifier: Modifier = Modifier, principale: Boolean = false, attivo: Boolean = true,
+) {
     val tocco = remember { MutableInteractionSource() }
     val premuto by tocco.collectIsPressedAsState()
     val fondo = when {
@@ -84,12 +86,12 @@ fun Pulsante(testo: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
         modifier
             .heightIn(min = 48.dp)
             .background(fondo)
-            .border(1.dp, Colori.Inchiostro)
-            .clickable(tocco, indication = null, role = Role.Button, onClick = onClick)
+            .border(1.dp, if (attivo) Colori.Inchiostro else Colori.FiloTenue)
+            .clickable(tocco, indication = null, enabled = attivo, role = Role.Button, onClick = onClick)
             .padding(horizontal = 5.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Testo(testo, Stili.Tasto, colore = if (principale) Colori.Carta else Colori.Inchiostro)
+        Testo(testo, Stili.Tasto, colore = if (principale) Colori.Carta else if (attivo) Colori.Inchiostro else Colori.Secondario)
     }
 }
 

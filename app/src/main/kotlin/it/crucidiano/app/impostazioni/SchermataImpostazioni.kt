@@ -17,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import it.crucidiano.app.aggiornamento.Aggiornamento
+import it.crucidiano.app.aggiornamento.SezioneAggiornamenti
 import it.crucidiano.app.aspetto.AMano
 import it.crucidiano.app.aspetto.Colori
 import it.crucidiano.app.aspetto.Filetto
@@ -32,7 +34,9 @@ import it.crucidiano.app.aspetto.Voce
 @Composable
 fun SchermataImpostazioni(
     stato: Impostazioni,
+    aggiornamento: Aggiornamento,
     onCambia: ((Impostazioni) -> Impostazioni) -> Unit,
+    onAggiorna: () -> Unit,
     onInformazioni: () -> Unit,
     onIndietro: () -> Unit,
 ) = Pagina("Impostazioni", onIndietro) {
@@ -75,6 +79,11 @@ fun SchermataImpostazioni(
     Sezione("Sudoku")
     Spunta("Evidenzia riga, colonna e riquadro", stato.zona) { si -> onCambia { it.copy(zona = si) } }
     Spunta("Evidenzia le cifre uguali", stato.cifreUguali) { si -> onCambia { it.copy(cifreUguali = si) } }
+    Spacer(Modifier.height(20.dp))
+    Filetto()
+
+    Sezione("Aggiornamenti")
+    SezioneAggiornamenti(aggiornamento, onAggiorna)
     Spacer(Modifier.height(20.dp))
     Filetto()
     Voce("Informazioni e licenze", onInformazioni, Modifier.fillMaxWidth())

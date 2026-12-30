@@ -64,3 +64,17 @@ GitHub li conserva cifrati: dopo il salvataggio non si possono più rileggere, s
 Scrivimi "chiave pronta" e pubblico la prima versione installabile.
 
 Fatto il 30 dicembre 2026. L'impronta pubblica della chiave è in `.github/controlla-chiave.sh`: se i segreti venissero sostituiti con un'altra chiave, la pubblicazione si fermerebbe.
+
+# La chiave degli aggiornamenti
+
+È un'altra chiave e serve a un'altra cosa: permette all'app di leggere le versioni pubblicate in questa repo privata. Finisce dentro l'APK, quindi deve poter soltanto leggere, e soltanto questa repo.
+
+1. Apri la [pagina già compilata](https://github.com/settings/personal-access-tokens/new?name=Crucidiano+aggiornamenti&description=Sola+lettura+delle+versioni+di+Crucidiano&expires_in=none&contents=read).
+2. In "Repository access" scegli **Only select repositories** e poi solo `crucidiano`.
+3. In "Permissions" deve esserci **Contents: Read-only**. GitHub aggiunge da sé "Metadata". Nient'altro.
+4. Premi "Generate token" e copia il testo, che inizia con `github_pat_`. Si vede una volta sola.
+5. Incollalo in un [nuovo segreto](https://github.com/Viron35/crucidiano/settings/secrets/actions/new) di nome `CHIAVE_AGGIORNAMENTI`.
+
+A ogni pubblicazione `.github/controlla-chiave.sh` verifica che legga questa repo, non veda altre repo private e non possa scrivere. Se qualcosa non torna, o se manca, non pubblica.
+
+**Se va sostituita** (file APK finito in mani altrui, o chiave rimasta inutilizzata per un anno, che GitHub revoca): creane una nuova allo stesso modo, sostituisci il segreto e cancella la vecchia da [questa pagina](https://github.com/settings/personal-access-tokens). Le app già installate non potranno più aggiornarsi da sole: la versione successiva va installata a mano una volta.
