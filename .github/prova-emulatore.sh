@@ -137,13 +137,14 @@ for R in $(seq 12); do
   adb shell input swipe $((X1 + 4)) $Y $((X1 + 400)) $Y 200; adb shell input swipe $((X2 - 4)) $Y $((X2 - 400)) $Y 200
 done
 compare 'content-desc="Griglia\.' 5 || fallisce "Trascinando dai bordi della griglia si esce dalla partita"
-for _ in 1 2 3 4; do # le parole in fondo all'elenco si vedono scorrendolo
+for GIRO in 1 2 3 4; do # le parole in fondo all'elenco si vedono scorrendolo
   python3 .github/crucipuzzle.py "$USCITA/schermo.xml" > "$USCITA/parole.txt"
   while read -r A B C D; do adb shell input swipe "$A" "$B" "$C" "$D" 350 < /dev/null; done < "$USCITA/parole.txt"
-  compare 'Trovate tutte' 2 && break
+  compare 'Trovate tutte' 3 && break
+  echo "Dopo il giro $GIRO: $(grep -oE 'text="[^"]* parole su [^"]*"' "$USCITA/schermo.xml")"
   adb shell input swipe 500 $((Y2 + 700)) 500 $((Y2 + 350)) 400; sleep 1; schermo
 done
-aspetta 'Trovate tutte'; foto 6c-crucipuzzle-trovate
+aspetta 'Trovate tutte'; echo "Trovate tutte al giro $GIRO, $(wc -l < "$USCITA/parole.txt") trascinamenti a giro"; foto 6c-crucipuzzle-trovate
 adb shell am force-stop "$APP"; apri; foto 6d-prima-pagina
 tocca '@Crucipuzzle: riprendi' 'Trovate tutte'
 tocca @Menu 'text="Mostra soluzione"'; tocca 'Mostra soluzione' 'Mostrare la soluzione'

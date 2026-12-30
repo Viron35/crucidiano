@@ -269,9 +269,12 @@ class AppTest {
         assertEquals(prima - prima[1], aperte())
     }
 
-    private fun trascina(da: Int, a: Int, lato: Int) = griglia.performTouchInput {
+    /** Con un gesto [veloce] l'ultimo tratto arriva solo quando il dito si alza. */
+    private fun trascina(da: Int, a: Int, lato: Int, veloce: Boolean = false, interrotto: Boolean = false) = griglia.performTouchInput {
         fun centro(c: Int) = Offset((c % lato + 0.5f) * width / lato, (c / lato + 0.5f) * height / lato)
-        down(centro(da)); for (i in 1..6) moveTo(centro(da) + (centro(a) - centro(da)) * (i / 6f)); up()
+        down(centro(da))
+        for (i in 1..if (veloce) 3 else 6) moveTo(centro(da) + (centro(a) - centro(da)) * (i / 6f))
+        updatePointerTo(0, centro(a)); if (interrotto) cancel() else up()
     }
 
     @Test fun `un crucipuzzle si gioca trascinando o con due tocchi e si ritrova dov'era`() {
@@ -285,6 +288,7 @@ class AppTest {
         val (prima, seconda) = schema.parole.map { it.caselle(10) }
 
         trascina(prima.first(), prima[prima.size - 2], 10) // una lettera in meno
+        trascina(prima.first(), prima.last(), 10, interrotto = true)
         compare("Trascina dalla prima all’ultima lettera")
         trascina(prima.last(), prima.first(), 10); compare("Una parola su $totale")
         regola.onNodeWithText(schema.parole[0].testo).assert(hasStateDescription("trovata"))
@@ -298,7 +302,7 @@ class AppTest {
         compare("Due parole su $totale. Livello medio.")
         premi("Crucipuzzle: riprendi"); compare("Due parole su $totale")
 
-        for (n in schema.parole.drop(2)) n.caselle(10).let { trascina(it.first(), it.last(), 10) }
+        for (n in schema.parole.drop(2)) n.caselle(10).let { trascina(it.first(), it.last(), 10, veloce = true) }
         compare("Trovate tutte: ora leggi le lettere rimaste")
         regola.onNodeWithContentDescription("Menu").performClick(); tocca("Mostra soluzione")
         compare("Mostrare la soluzione?"); tocca("Mostra soluzione"); compare("SOLUZIONE")

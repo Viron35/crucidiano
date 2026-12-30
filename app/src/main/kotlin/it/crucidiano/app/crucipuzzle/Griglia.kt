@@ -5,7 +5,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.systemGestureExclusion
@@ -101,10 +100,15 @@ fun GrigliaCrucipuzzle(
                         var mosso = false
                         fun segna(caselle: List<Int>) { segnate = caselle; avvisa(caselle) }
                         segna(listOf(da))
-                        val finito = drag(giu.id) { dito ->
+                        // Non basta `drag`: ignora dove il dito si alza, e un gesto veloce resterebbe corto.
+                        var finito = false
+                        while (!finito) {
+                            val dito = awaitPointerEvent().changes.firstOrNull { it.id == giu.id } ?: break
+                            if (dito.isConsumed) break // il gesto è passato ad Android
                             dito.consume()
                             val nuova = aggancia(lato, da, dito.position.x / passo, dito.position.y / passo)
                             if (nuova != a) { a = nuova; mosso = true; segna(tratto(lato, da, a).orEmpty()) }
+                            finito = !dito.pressed
                         }
                         segna(emptyList())
                         when {
