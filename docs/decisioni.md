@@ -34,3 +34,39 @@ Raccolte nella Fase 2, una sessione alla volta. Motivi e dati di partenza in [re
 ### Rischio accettato
 
 Senza backup automatico, se un dispositivo si rompe, si perde o viene sostituito si recupera solo ciò che è stato esportato.
+
+## Sessione 2: parole crociate (30 dicembre 2026)
+
+| Tema | Scelta | Motivo | Alternative scartate |
+|---|---|---|---|
+| Uso del CSV | Parole **e definizioni**, dopo revisione e correzione | Era la richiesta iniziale: usare entrambi i dataset ripulendoli. La repo resta privata | Solo elenco parole (era il consigliato), non usarlo |
+| Origine degli schemi | Creati sul momento, sul dispositivo | Schemi infiniti | Pacchetto pronto (era il consigliato), pacchetto + generatore |
+| Quantità dal CSV | Le 10.000 parole più usate che mancano all'archivio web, con al massimo 4 definizioni ciascuna (circa 40.000), filtrate e poi rilette a lotti | Bastano: un 13×13 riesce in circa 0,2 s sul computer di prova, contro 2,5 s con il solo archivio web | 25.000 parole solo filtrate, 5.000 parole |
+| Ampliamenti futuri | L'archivio è separato dal codice: nuovi lotti arrivano con un aggiornamento, senza toccare le partite in corso | Richiesta esplicita | - |
+| Definizioni sbagliate | Comando "Segnala": la definizione non esce più e la segnalazione finisce nel file esportato | L'archivio migliora giocando | Correzione nell'app, nessun comando |
+| Formati | 9×9, 11×11, 13×13, uguali su telefono e tablet | Partita breve, media e lunga; fino a 11 senza zoom sul telefono | Anche 15×15, solo 11 e 13, griglie alte |
+| Parole di 2 lettere | Poche: obiettivo circa una su otto | Schemi più belli e meno ripetizioni; oggi sono circa una su cinque | Come vengono, nessuna |
+| Materie | Schemi sempre misti | Il CSV non ha materie | Materia prevalente, materie escludibili |
+| Difficoltà | Facile, Medio, Difficile, indipendente dal formato | È la divisione dell'archivio web; per il CSV il livello si assegna rileggendo | Cinque livelli, livello unico |
+| Tastiera | Interna, QWERTY, con cancella, cambio direzione, parola precedente e successiva | Non copre la griglia e non suggerisce | Alfabetica, di sistema |
+| Definizioni sul telefono | Barra con la definizione corrente tra griglia e tastiera; elenco completo scorrendo verso l'alto | Leggibile e vicino al pollice | Elenco sempre visibile |
+| Zoom sul 13×13 | Griglia intera, ingrandibile con due dita; la vista segue la parola corrente | Si vede tutto e si ingrandisce solo se serve | Sempre ingrandita, nessuno zoom |
+| Errori | Comando "Verifica" su casella, parola o tutto; segnalazione immediata solo come opzione | Come su carta | Immediato, solo a fine schema |
+| Aiuti | Altra definizione, poi una lettera, poi la parola | Ci si sblocca senza rovinarsi la soluzione | Solo lettera e parola, nessuno |
+| Penna e matita | Sì: le lettere incerte si scrivono a matita | Coerente con la carta | Solo penna |
+| Indicazione della lunghezza | Solo quando la risposta ha più parole: "(2 parole)" | La lunghezza si vede dalla griglia, lo spazio no | Sempre, mai |
+
+### Dettagli che ne derivano
+
+- Le caselle nere sono simmetriche; tutte le parole sono collegate e nessuna si ripete nello stesso schema.
+- Il generatore prepara più schemi e tiene il migliore: meno parole di 2 lettere, meno caselle nere, nessun incrocio tra due parole rare.
+- Una definizione uscita di recente viene evitata finché ce ne sono altre.
+- Primo tocco: seleziona la casella. Secondo tocco, tocco sulla barra o tasto dedicato: cambia direzione. Per tornare alla griglia intera si usa il pizzico o un pulsante, non il doppio tocco.
+- Le risposte di più parole che nel CSV sono scritte unite si usano solo se durante la revisione si indica il numero di parole.
+- Una partita salvata contiene griglia, parole e definizioni: gli aggiornamenti dell'archivio non la cambiano.
+- La scrittura con S Pen si decide nella sessione su stile e tablet.
+
+### Da verificare in sviluppo
+
+- Tempi di generazione sul telefono più lento (S24): se un 13×13 richiede troppo, lo schema successivo si prepara in anticipo.
+- Che l'obiettivo sulle parole di 2 lettere sia raggiungibile senza peggiorare il resto.

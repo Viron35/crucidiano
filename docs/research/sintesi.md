@@ -14,7 +14,7 @@
 
 ## ⚠️ Rischi da conoscere
 
-- **Il CSV** sembra il dataset accademico Cruciverb-IT: licenza di sola ricerca e definizioni con ogni probabilità prese anche da riviste. Usarne le definizioni contrasta con la tua regola di non copiarle. Consiglio di usarlo solo come elenco di parole.
+- **Il CSV** sembra il dataset accademico Cruciverb-IT: licenza di sola ricerca e definizioni con ogni probabilità prese anche da riviste. **Deciso nella Fase 2**: si usa, definizioni comprese, dopo revisione, tenendo la repo privata.
 - **Emulatore**: qui non è utilizzabile. Il controllo sui dispositivi reali dipende da te.
 - **S Pen**: riconoscere una lettera per casella è incerto. Va provato prima di prometterlo.
 

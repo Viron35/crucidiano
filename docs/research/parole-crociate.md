@@ -51,7 +51,7 @@ Il riempimento è un problema di soddisfacimento di vincoli: ogni parola è una 
 
 Struttura, dimensione e contenuto coincidono con **[Cruciverb-IT (EVALITA 2026)](https://huggingface.co/datasets/cruciverb-it/evalita2026)**, circa 410.000 coppie raccolte in gran parte dal web ([articolo](https://ceur-ws.org/Vol-4195/62.pdf)). È una mia deduzione: confermami tu da dove viene. La sua licenza, letta tramite ricerca, consente **solo ricerca non commerciale** e dice che i diritti sulle singole definizioni restano ai rispettivi titolari.
 
-Questo **contrasta con la tua regola** "non copiare definizioni di app e riviste esistenti": molte sono con ogni probabilità proprio definizioni di riviste. Per un'app che usi solo tu il rischio pratico è basso, ma il CSV non va messo in una repo pubblica (la tua oggi è privata).
+Molte sono con ogni probabilità definizioni di riviste. **Deciso nella Fase 2**: il CSV si usa, definizioni comprese, dopo revisione ([decisioni](../decisioni.md)). Per un'app che usi solo tu il rischio pratico è basso, ma il CSV non va messo in una repo pubblica (la tua oggi è privata).
 
 Circa 1.960 definizioni dell'archivio web (4,8%) sono identiche a righe del CSV. Quelle che ho visto sono frasi brevi e generiche ("La Gioconda", "Lapis"), dove la coincidenza è naturale.
 
