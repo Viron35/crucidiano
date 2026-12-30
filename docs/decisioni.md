@@ -142,6 +142,7 @@ Bozze approvate: [telefono](design/telefono.jpg), [tablet](design/tablet.jpg). M
 | Realismo | Misurato: grana appena percepibile, lettere scritte a penna | Si sente la carta, la lettura resta pulita | Essenziale, molto realistico, lettere irregolari |
 | Tema scuro | **Nessuno** | Scelta dell'utente: un giornale è chiaro | Due versioni scure (era consigliata quella con caselle nere) |
 | Colore della carta | Bianco sporco, **non giallo**: grigio giornale `#E8E7E3` | Richiesta dell'utente; fa risaltare le caselle e abbaglia meno | Crema `#F6F1E4` della ricerca, bianco caldo `#F5F3ED`, bianco neutro `#F2F2EF` |
+| Colore della penna | A scelta tra **blu** (iniziale), **nero** e **rosso** ([bozza](design/penne.jpg)) | Richiesta dell'utente | Solo blu |
 | Tablet | Disposizione propria nei due orientamenti: in orizzontale griglia e tastiera da un lato ed elenchi dall'altro, in verticale tutto impilato | Pensata per lo schermo grande | Solo orizzontale, tastiera sul lato degli elenchi |
 | S Pen | Puntatore preciso; la scrittura a mano si prova con un esperimento a giochi finiti | Il riconoscimento di una lettera singola è incerto | Scrittura subito, mai |
 | Animazioni | Poche e brevi, legate alla penna: lettera, ovale, riga che barra, timbro "Risolto" | Non fanno mai aspettare | Nessuna, scenografiche |
@@ -161,13 +162,15 @@ Contrasti calcolati; il minimo per il testo è 4,5.
 | Carta / casella / selezione | `#E8E7E3` / `#F6F5F2` / `#D2D3D2` | - | - | - |
 | Inchiostro | `#1A1A19` | 14,1 | 16,0 | 11,6 |
 | Testo secondario | `#5A5955` | 5,7 | 6,4 | 4,7 |
-| Penna | `#1B2F6B` | 10,2 | 11,6 | 8,4 |
+| Penna blu | `#1B2F6B` | 10,2 | 11,6 | 8,4 |
 | Matita | `#595957` | 5,7 | 6,4 | 4,7 |
-| Errore | `#A3231C` | 6,0 | 6,8 | 5,0 |
+| Penna nera | `#1A1A19` | 14,1 | 16,0 | 11,6 |
+| Penna rossa ed errore | `#A3231C` | 6,0 | 6,8 | 5,0 |
 
 ### Dettagli che ne derivano
 
 - Caratteri: Old Standard TT per i titoli, Source Serif 4 per testi e tasti, Kalam per penna e matita.
+- Con la penna rossa il segno d'errore diventa blu, per non confondersi; con le altre è rosso.
 - Gli errori si riconoscono anche da un segno, non solo dal colore. Lo stesso vale per la casella selezionata, che ha un bordo.
 - Il numero della casella non deve toccare la lettera, nemmeno con due cifre.
 - La sera si può contare solo sulla luminosità del telefono: la carta grigia aiuta, ma lo schermo resta chiaro.

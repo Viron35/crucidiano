@@ -1,0 +1,398 @@
+# Crucidiano: specifica della prima versione
+
+Versione del 30 dicembre 2026, **da approvare**. Le scelte vengono da [decisioni.md](decisioni.md); i dati da [research/](research/sintesi.md). L'ordine di lavoro è in [PIANO.md](PIANO.md).
+
+Il segno **◆** indica un dettaglio proposto in questa specifica e non ancora deciso da te. Sono raccolti nell'[ultima sezione](#11-proposte-da-confermare).
+
+## 1. Cosa fa e cosa non fa
+
+**Nella prima versione**
+- Tre giochi indipendenti: parole crociate, crucipuzzle, sudoku. Schemi creati sul momento, sul dispositivo.
+- Fino a 5 partite aperte per gioco, salvate a ogni mossa.
+- Aiuti graduali, verifica degli errori, annulla e ripeti senza limiti.
+- Statistiche, esportazione e importazione su file.
+- Disposizioni dedicate a telefono verticale, tablet verticale e tablet orizzontale.
+- Penna blu, nera o rossa. Inversione per mancini.
+
+**Fuori dalla prima versione, possibili dopo**: scrittura a mano con S Pen, sudoku diagonale, parole crociate per materia, parole del CSV oltre le prime 10.000.
+
+**Esclusi**: rete, account, pubblicità, acquisti, raccolta dati, notifiche, suoni, tema scuro, contenuti legati alla data, livelli da sbloccare, altri dispositivi oltre ai cinque indicati, uso completo con lettore di schermo.
+
+**Dispositivi**: Galaxy S24, S25, S26 (360 × 780 dp stimati), S26 Ultra (384 × 832), Tab S9 (753 × 1205). Android 16 o successivo.
+
+## 2. Schermate
+
+| Schermata | Contenuto |
+|---|---|
+| **Prima pagina** | Testata, articolo di apertura per le parole crociate, due colonne per crucipuzzle e sudoku, piede con Statistiche e Impostazioni |
+| **Nuova partita** | Le scelte del gioco (sotto), con l'ultima combinazione già selezionata, e il pulsante "Inizia" |
+| **Partite aperte** | Fino a 5 partite di un gioco: miniatura, formato, livello, percentuale. Riprendi o chiudi |
+| **Partita** | Griglia, comandi, tastiera o tastierino. Cambia con il gioco |
+| **Definizioni** | Solo telefono e solo parole crociate: elenco completo, sale dal basso |
+| **Statistiche** | Una sezione per gioco |
+| **Impostazioni** | Vedi 2.3 |
+| **Informazioni** | Versione, licenze dei caratteri, tempi delle ultime creazioni di schemi |
+
+Scelte di "Nuova partita": parole crociate = formato e livello; crucipuzzle = tema, misura e livello; sudoku = livello.
+
+### 2.1 Navigazione
+
+- Dalla prima pagina, **Riprendi** apre la partita di quel gioco usata per ultima; **Nuova** apre le scelte; "Altre due aperte" apre l'elenco.
+- Se non ci sono partite aperte, Riprendi non compare. Con 5 partite aperte, Nuova chiede prima quale chiudere.
+- Dalla partita, Indietro torna alla prima pagina senza chiedere nulla: è già tutto salvato.
+- A fine partita, sulla stessa schermata: timbro "Risolto", tempo, aiuti usati, "Nuova" (stesse scelte) e "Prima pagina".
+- Mentre lo schema si crea compare "Sto componendo lo schema", con "Annulla" se dura più di un secondo.
+
+### 2.2 Disposizione
+
+Riferimenti visivi: [telefono](design/telefono.jpg), [tablet](design/tablet.jpg).
+
+| | Telefono, verticale | Tablet, verticale | Tablet, orizzontale |
+|---|---|---|---|
+| Prima pagina | apertura sopra, due colonne sotto | come il telefono, più ampia | tre colonne, l'apertura più larga |
+| Parole crociate | griglia, barra, comandi, tastiera | griglia, barra, due elenchi, tastiera | griglia e tastiera da un lato, barra e due elenchi dall'altro |
+| Crucipuzzle | griglia, chiave, elenco | griglia, chiave, elenco a più colonne | griglia da un lato, chiave ed elenco dall'altro |
+| Sudoku | griglia, comandi, tastierino a due file | griglia, comandi, tastierino | griglia da un lato, comandi, tastierino 3×3 e spiegazione dell'aiuto dall'altro |
+
+- La disposizione dipende dallo spazio: sotto 600 dp di larghezza è "telefono"; sopra, conta se la finestra è più alta o più larga.
+- Il telefono resta in verticale ◆. Il tablet ruota liberamente e la partita resta identica: casella selezionata, zoom, pannelli.
+- **Comandi** (annulla, ripeti, verifica, aiuto): sul telefono stanno tra la griglia e la tastiera, vicini al pollice ([bozza](design/comandi.jpg)). Nella prima bozza quello spazio era vuoto e Aiuto stava in alto ◆.
+- **Se lo spazio non basta** (carattere di sistema ingrandito, definizione lunga) si riduce prima il vuoto, poi la griglia. Comandi e tasti restano alti 48 dp.
+- **Mano invertita**: sul tablet orizzontale i due lati si scambiano; sul telefono si specchiano l'ordine dei comandi e i tasti laterali Matita e Cancella.
+
+### 2.3 Impostazioni
+
+Colore della penna; mano destra o sinistra; cronometro visibile (spento); vibrazione (accesa); errori segnalati subito nelle parole crociate e nel sudoku (spento); zona evidenziata e cifre uguali nel sudoku (accese, separate); esporta; importa; data dell'ultima esportazione; informazioni.
+
+Le impostazioni valgono per il dispositivo e non si esportano.
+
+## 3. Regole comuni ai tre giochi
+
+- **Salvataggio** a ogni mossa. Si salvano anche note, annullamenti, tempo, casella selezionata e aiuti già ricevuti.
+- **La partita contiene tutto il suo schema**: aggiornare l'app o l'archivio non la cambia.
+- **Annulla e ripeti** senza limiti, anche dopo la riapertura. Un comando che cambia più caselle (per esempio "Riempi le note") si annulla in una volta. Gli aiuti non si annullano e restano contati.
+- **Penna e matita**: nelle parole crociate la matita scrive lettere incerte, grigie; nel sudoku scrive le note.
+- **Verifica**: segna con un tratto diagonale le caselle sbagliate, mai quelle vuote. Il segno sparisce quando la casella cambia. Le caselle giuste non si bloccano.
+- **Aiuti**: ciò che scrive l'app compare in carattere da stampa e non si modifica.
+- **Griglia piena ma sbagliata**: l'app avvisa che c'è almeno un errore, senza dire dove ◆.
+- **Mostra soluzione**, nel menu e con conferma: chiude la partita, che non entra nelle statistiche ◆.
+- **Tempo**: scorre solo con la partita in primo piano. Durante la partita lo schermo resta acceso; dopo 5 minuti senza tocchi può spegnersi e il tempo si ferma ◆.
+- **Vibrazione**: parola trovata, cifra in conflitto, partita finita.
+
+**Casi limite**
+- Chiusura forzata, batteria scarica o rotazione: si riparte dall'ultima mossa.
+- Creazione dello schema interrotta: nessuna partita vuota nell'elenco.
+- Memoria piena: avviso visibile, la partita prosegue e il salvataggio si ritenta alla mossa successiva.
+- Partita illeggibile per un errore: le altre si aprono comunque; quella viene conservata e segnalata, mai cancellata da sola.
+
+## 4. Parole crociate
+
+**Schema**
+- Formati 9×9, 11×11, 13×13. Caselle nere simmetriche rispetto al centro, nessun blocco nero 2×2, tutte le bianche collegate.
+- Ogni sequenza di almeno 2 caselle bianche è una parola dell'archivio. Ogni casella bianca appartiene ad almeno una parola.
+- Nessuna parola ripetuta, né due parole di almeno 4 lettere uguali tranne l'ultima (GATTO e GATTI).
+- Accenti, spazi e apostrofi si tolgono: CITTÀ diventa CITTA.
+- Qualità: in uno schema al massimo il 22% di nere e il 20% di parole di 2 lettere. Obiettivo sulla media: 12,5% di parole di 2 lettere, **da verificare**.
+- Due parole rare non si incrociano.
+
+**Livelli**
+
+| Livello | Parole | Definizioni |
+|---|---|---|
+| Facile | comuni e abbastanza note | facili |
+| Medio | comuni e abbastanza note, poche rare | medie |
+| Difficile | tutte | difficili |
+
+Se a una parola manca una definizione del livello scelto si usa la più vicina, per non più del 30% dello schema. Che l'archivio basti per il Facile 13×13 è **da verificare** nella tappa 6.
+
+**Definizioni**: una per parola; si evitano quelle uscite nelle ultime 20 partite finché ce ne sono altre; mai quelle segnalate. Se la risposta ha più parole si aggiunge "(2 parole)".
+
+**Gioco**
+- Tocco su una casella: la seleziona. Secondo tocco, o tocco sulla barra: cambia direzione, se la casella ha due parole.
+- Dopo una lettera il cursore va alla prossima casella vuota della parola; se non ce ne sono, resta dov'è.
+- Cancella svuota la casella; se è già vuota, torna indietro e svuota la precedente.
+- Le frecce della barra passano alla parola precedente o successiva, prima tutte le orizzontali e poi le verticali.
+- Negli elenchi le parole complete sono barrate; toccare una definizione porta alla parola.
+- 13×13 sul telefono: griglia intera, ingrandibile con due dita fino a caselle di 48 dp; la vista segue la parola corrente. Un pulsante riporta alla vista intera.
+
+**Verifica**: casella, parola, tutto.
+**Aiuti**: altra definizione (la barra mostra la nuova, l'elenco le mostra tutte; disattivata se non ce ne sono), lettera, parola.
+**Segnala**: dal menu della barra. La definizione non esce più in nessuna partita; in quella corrente viene sostituita, se possibile. Le segnalazioni si vedono e si annullano dalle impostazioni ◆.
+**Fine**: tutte le lettere giuste. Le lettere a matita diventano a penna.
+
+## 5. Crucipuzzle
+
+**Schema**
+- Misure 8×8, 10×10, 12×12: circa 12, 18 e 25 parole.
+- Temi: Arte, Cinema, Civica, Cucina, Cultura, Geografia, Letteratura, Matematica, Mitologia, Musica, Natura, Scienze, Sport, Storia, Tecnologia. In più "Misto" (tutte le materie) e "A sorpresa" (uno dei quindici, a caso).
+- Parole di almeno 3 lettere, dall'archivio web. Nessuna è contenuta in un'altra; ognuna compare una sola volta, contando tutte le 8 direzioni. Palindrome escluse.
+- Le lettere non coperte, lette da sinistra a destra e dall'alto in basso, formano la chiave.
+- Chiave: una parola di 4-10 lettere con la sua definizione nella 8×8; una frase di 12-25 lettere con un indizio ("Proverbio", "Titolo di romanzo") nelle altre.
+- Se in una direzione qualsiasi si legge una parola dell'elenco vietato, lo schema si scarta.
+
+| Livello | Direzioni |
+|---|---|
+| Facile | verso destra, verso il basso |
+| Medio | anche le due diagonali verso destra |
+| Difficile | tutte e 8 |
+
+**Gioco**
+- Trascinamento dalla prima all'ultima lettera o viceversa, agganciato alla direzione più vicina; oppure due tocchi. La parola in corso si legge sopra la griglia.
+- Parola giusta: ovale a penna, vibrazione, voce barrata. Selezione sbagliata: il tratto svanisce, senza penalità.
+- **Chiave**: caselle vuote raggruppate per parola. Toccandole compare la tastiera al posto dell'elenco. Si può scrivere in qualsiasi momento.
+- Trovata l'ultima parola, le lettere rimaste si evidenziano.
+
+**Aiuti**: scelta una parola dall'elenco, prima il cerchio sulla lettera iniziale, poi la parola intera.
+**Fine**: tutte le parole trovate **e** chiave corretta. Se la chiave è piena ma sbagliata, l'app lo dice.
+**Caso limite**: il gesto Indietro di Android parte dai bordi e può disturbare il trascinamento. La griglia esclude la zona per quanto il sistema consente; va provato sul telefono.
+
+## 6. Sudoku
+
+**Schema**
+- Classico 9×9, soluzione unica, caselle date simmetriche rispetto al centro.
+- Il livello è la tecnica più difficile necessaria, calcolata dal risolutore. Nessun livello richiede tentativi.
+
+| Livello | Tecniche ammesse | Richiede almeno | Caselle date (indicative) |
+|---|---|---|---|
+| Facile | ultima casella libera, singolo nascosto nel riquadro | - | 36-42 |
+| Medio | + singolo nascosto in riga o colonna, singolo nudo | una delle nuove | 30-35 |
+| Difficile | + candidati bloccati, coppie nude e nascoste | una delle nuove | 26-30 |
+| Esperto | + terne, quaterne, X-Wing, Swordfish, Skyscraper, XY-Wing | una delle nuove | 23-28 |
+
+**Gioco**
+- Casella e poi cifra. In alternativa, pressione lunga su una cifra: resta attiva e ogni casella toccata la riceve; si rilascia toccandola di nuovo.
+- Con la matita attiva, le cifre diventano note. Una cifra a penna cancella le note della casella e quelle uguali in riga, colonna e riquadro; Annulla le ripristina.
+- "Riempi le note", nel menu: scrive tutti i candidati possibili nelle caselle vuote.
+- Ogni tasto mostra quante cifre mancano. A zero si attenua ma resta usabile, perché una di quelle scritte potrebbe essere sbagliata.
+- **Conflitto** (stessa cifra in riga, colonna o riquadro): sottolineatura ondulata sotto entrambe, subito.
+
+**Aiuti**, tre gradini: dove guardare (zona evidenziata), perché (nome della tecnica e spiegazione), mossa.
+- Se c'è un errore, l'aiuto lo dice prima di tutto e propone la verifica.
+- Si basa sui candidati calcolati dall'app, non sulle note del giocatore.
+- Se la mossa elimina candidati invece di scrivere una cifra, l'app aggiorna le note delle caselle coinvolte e **ricorda l'eliminazione**: altrimenti riproporrebbe sempre lo stesso aiuto.
+
+**Fine**: griglia piena e corretta.
+
+## 7. Statistiche, esportazione, importazione
+
+**Statistiche**, per gioco e livello: partite finite, tempo medio, tempo migliore, aiuti usati. Per parole crociate e crucipuzzle anche per formato, perché un 9×9 e un 13×13 non hanno tempi confrontabili ◆. Le partite finite si registrano dalla prima tappa giocabile.
+
+**Esportazione**: un solo file, `crucidiano-2026-12-30.json`, da salvare o condividere (per esempio con Quick Share). Contiene partite aperte, partite concluse e segnalazioni.
+
+**Importazione**, regole di unione:
+
+| Caso | Risultato |
+|---|---|
+| Partita presente solo nel file | si aggiunge |
+| Presente in entrambi | resta la versione giocata più di recente |
+| Finita su un dispositivo, aperta sull'altro | è finita |
+| Chiusa su un dispositivo e continuata dopo sull'altro | resta aperta |
+| Stessa partita finita in entrambi | conta una volta sola |
+| Più di 5 aperte per un gioco | scegli quali tenere prima di confermare |
+| File danneggiato o estraneo | nessuna modifica, messaggio chiaro |
+| File di una versione più recente | nessuna modifica, invito ad aggiornare l'app |
+
+L'importazione avviene tutta insieme o per niente. Importare due volte lo stesso file non cambia nulla.
+
+## 8. Architettura
+
+Una sola app, senza server. Tre moduli:
+
+| Modulo | Contenuto | Dipende da |
+|---|---|---|
+| `motori` | Kotlin puro, senza Android: regole, generatori, risolutori, mosse e annulla, unione delle importazioni | - |
+| `app` | Compose, ViewModel, salvataggi, impostazioni | `motori` |
+| `strumenti` | Programma da riga di comando: controlla i contenuti e crea l'archivio per l'app | `motori` |
+
+```
+tocco → ViewModel → motori: nuovo stato = applica(stato, mossa) → schermo
+                          └→ salvataggio in coda, sempre l'ultimo stato
+```
+
+- Lo stato di una partita è immutabile; ogni mossa ne produce uno nuovo con una funzione pura.
+- I generatori ricevono il generatore di numeri casuali dall'esterno: stesso seme, stesso schema. Girano fuori dal thread principale e si possono interrompere.
+- Il salvataggio parte a ogni mossa e si completa comunque quando l'app va in secondo piano.
+- Ogni griglia è un solo disegno (Canvas), con la parte fissa memorizzata.
+- Dipendenze collegate a mano, senza librerie dedicate.
+- **Riserva di schemi**: solo se le misure sui dispositivi superano i tempi del punto 10, l'app prepara in anticipo uno schema per le combinazioni usate più di recente.
+
+**Librerie** (versioni stabili verificate il 30 dicembre 2026, da fissare nel catalogo Gradle): Kotlin 2.4.21, Android Gradle Plugin 9.5.3, Compose BOM 2026.12.00, Navigation 3 1.2.2, Room 2.8.5, DataStore 1.3.0, kotlinx.serialization 1.13.0, coroutines 1.11.0. Per i test: JUnit, Robolectric 4.18.1 e Roborazzi 1.85.0, che fotografano le schermate senza emulatore. La loro compatibilità con AGP 9.5 va provata nella tappa 1; il ripiego è lo strumento di screenshot di Google.
+
+**Compilazione**: `minSdk` 36, `targetSdk` 37, JDK 21. GitHub Actions compila, prova, firma e pubblica l'APK tra le Release della repo privata.
+
+**Privacy verificabile**: il manifest non dichiara il permesso Internet, quindi l'app non può connettersi. `allowBackup` è falso.
+
+**Identificativo**: `it.crucidiano.app` ◆. Non potrà più cambiare dopo la prima installazione.
+
+## 9. Dati
+
+### 9.1 Database sul dispositivo (Room)
+
+| Tabella | Campi |
+|---|---|
+| `partite` | id (UUID), gioco, livello, formato, tema, schema (JSON), stato (JSON), percentuale, tempo, aiuti, creata, aggiornata |
+| `conclusioni` | id della partita, gioco, livello, formato, esito (finita o chiusa), tempo, aiuti, quando |
+| `segnalazioni` | risposta, definizione, quando |
+| `uscite` | risposta, definizione, partita: serve a evitare le ripetizioni recenti |
+
+`schema` non cambia mai dopo la creazione; `stato` cambia a ogni mossa. Le impostazioni stanno in DataStore. Ogni modifica alla struttura ha una migrazione con il suo test.
+
+### 9.2 Formato degli schemi
+
+Ogni JSON porta il numero di versione `v`. Le versioni vecchie si leggono sempre.
+
+```json
+{"v":1,"gioco":"sudoku","livello":"MEDIO","date":"…81 caratteri, punto se vuota…","soluzione":"…81 cifre…"}
+```
+```json
+{"v":1,"gioco":"crucipuzzle","livello":"MEDIO","tema":"cucina","lato":10,"griglia":"…100 lettere…",
+ "parole":[{"testo":"Basilico","p":"BASILICO","r":0,"c":3,"dir":"SE"}],
+ "chiave":{"testo":"CHI VA PIANO VA SANO","indizio":"Proverbio"}}
+```
+```json
+{"v":1,"gioco":"crociate","livello":"MEDIO","lato":11,"griglia":"CIME#CACI#VUFO#…",
+ "parole":[{"n":1,"dir":"O","r":0,"c":0,"p":"CIME","quante":1,"def":"Quelle tempestose sono di Emily Brontë","altre":["Le sommità dei monti"]}]}
+```
+
+`altre` contiene le definizioni di riserva per l'aiuto, così la partita non dipende dall'archivio.
+
+### 9.3 Contenuti
+
+Sorgenti nella repo, in file di testo a colonne:
+
+| File | Colonne |
+|---|---|
+| `contenuti/parole/web.tsv` | risposta, testo con spazi e accenti, notorietà 1-3, materia, livello, definizione |
+| `contenuti/parole/csv-01.tsv` … | le stesse, materia vuota; un file per lotto rivisto |
+| `contenuti/chiavi.tsv` | frase, indizio |
+| `contenuti/vietate.tsv` | parola |
+| `contenuti/originali/` | CSV originale compresso (circa 5 MB) e archivio web ◆ |
+
+`strumenti` li controlla e produce un unico archivio compatto incluso nell'app. Un contenuto non valido blocca la compilazione.
+
+**Regole di una definizione** (dalle tue): breve, al massimo 70 caratteri; senza punto finale; concorda con la risposta in genere, numero e tempo; non contiene la risposta né una parola che la contiene; fatti esatti e che non cambiano nel tempo; neutrale su politica e religione; nessun testo di canzoni.
+
+**Revisione del CSV**: 10.000 parole, fino a 4 definizioni ciascuna, a lotti. Filtri automatici, poi rilettura una per una: tengo, correggo o scarto; assegno livello, notorietà e testo con spazi. Alla fine di ogni lotto ricevi i numeri e un campione da controllare.
+
+## 10. Aspetto
+
+### 10.1 Colori
+
+| Uso | Colore | Contrasto minimo |
+|---|---|---|
+| Carta | `#E8E7E3` | - |
+| Casella e tasti | `#F6F5F2` | - |
+| Parola selezionata | `#D2D3D2` | - |
+| Zona evidenziata | `#E3E3E0` | - |
+| Inchiostro | `#1A1A19` | 11,6 |
+| Testo secondario | `#5A5955` | 4,7 |
+| Matita | `#595957` | 4,7 |
+
+**Penna**, a scelta nelle impostazioni ([bozza](design/penne.jpg)); il cambio vale subito, anche per le partite già iniziate:
+
+| Penna | Colore | Contrasto minimo | Tratto dell'errore |
+|---|---|---|---|
+| Blu (iniziale) | `#1B2F6B` | 8,4 | rosso `#A3231C` |
+| Nera | `#1A1A19` | 11,6 | rosso `#A3231C` |
+| Rossa | `#A3231C` | 5,0 | blu `#1B2F6B` |
+
+L'errore è sempre riconoscibile dalla forma, un tratto diagonale, oltre che dal colore. Il bordo della casella corrente ha il colore della penna. Con la penna nera, nel sudoku le tue cifre si distinguono da quelle stampate solo per la scrittura a mano.
+
+### 10.2 Caratteri
+
+| Uso | Carattere | Corpo |
+|---|---|---|
+| Testata | Old Standard TT Bold | 43 sp (telefono), 78 sp (tablet) |
+| Titoli | Old Standard TT Bold | 21-39 sp (telefono), fino a 56 sp (tablet) |
+| Testi, tasti, cifre stampate | Source Serif 4 | 15 sp o più |
+| Definizioni | Source Serif 4 | barra 17,5 sp, elenchi 16 sp |
+| Etichette | Source Serif 4 Semibold, maiuscolo spaziato | 11,5 sp |
+| Penna e matita | Kalam | circa il 70% della casella |
+
+Tutti con licenza OFL, inclusi nell'app.
+
+### 10.3 Elementi
+
+- Filetti: 1 dp tra gli articoli, doppio (3 + 1 dp) sotto la testata. Angoli vivi, nessuna ombra, nessun colore pieno oltre all'inchiostro.
+- Pulsante principale: inchiostro pieno. Secondario: solo bordo. Altezza minima 48 dp; nelle bozze erano 44.
+- Tasti della tastiera alti 48 dp e larghi circa 32: con dieci tasti per riga su 360 dp non possono arrivare a 48.
+- Numero della casella in alto a sinistra, mai a contatto con la lettera.
+- Grana: piccola immagine ripetuta sulla carta, appena percepibile, mai nelle animazioni.
+- Animazioni: lettera 150 ms, ovale 250 ms, riga che barra 150 ms, timbro 300 ms. Non bloccano i tocchi. Disattivate se lo sono nel sistema.
+- Icona: due caselle di cruciverba, una nera e una con la C a penna.
+- Testi dell'interfaccia: brevi, tono da redazione, numeri in lettere negli articoli ("mancano ventitré parole").
+- Il tema scuro del telefono non modifica l'app.
+
+## 11. Proposte da confermare
+
+I punti ◆, in breve. Se approvi la specifica senza osservazioni, valgono come decisi.
+
+1. Telefono solo in verticale.
+2. Annulla, ripeti, verifica e aiuto in una fila tra griglia e tastiera.
+3. A griglia piena ma sbagliata, l'app avvisa senza dire dove.
+4. "Mostra soluzione" chiude la partita, fuori dalle statistiche.
+5. Schermo acceso durante la partita; dopo 5 minuti senza tocchi può spegnersi e il tempo si ferma.
+6. Segnalazioni consultabili e annullabili dalle impostazioni.
+7. Statistiche divise anche per formato.
+8. Identificativo `it.crucidiano.app`, **definitivo**.
+9. CSV originale compresso conservato nella repo, che deve restare privata.
+
+## 12. Criteri di accettazione
+
+Come si verifica: **T** test automatico, **F** fotografia delle schermate, **D** prova tua sul dispositivo.
+
+### Comuni
+
+| | Criterio | |
+|---|---|---|
+| C1 | L'APK si installa e si aggiorna sui dispositivi mantenendo le partite | D |
+| C2 | Chiudendo l'app a forza dopo una mossa, alla riapertura la mossa c'è, con note, annullamenti e casella selezionata | T, D |
+| C3 | Ruotando il tablet durante una partita non cambia nulla dello stato | T, D |
+| C4 | Si aprono 5 partite per gioco; la sesta chiede quale chiudere; le altre restano intatte | T |
+| C5 | Annullare tutte le mosse riporta alla partita iniziale; ripeterle tutte riporta allo stato di prima | T |
+| C6 | Il manifest dell'APK non contiene il permesso Internet e in modalità aereo funziona tutto | T, D |
+| C7 | Nessun testo tagliato o sovrapposto nei quattro formati, anche con il carattere di sistema al 130% | F |
+| C8 | Ogni colore di testo ha contrasto di almeno 4,5 sui fondi su cui compare, con le tre penne | T |
+| C9 | Un salvataggio di ogni versione precedente si apre con quella nuova | T |
+| C10 | Mentre si crea uno schema l'interfaccia risponde e "Annulla" funziona | T, D |
+
+### Sudoku
+
+| | Criterio | |
+|---|---|---|
+| S1 | 200 sudoku per livello: tutti con una sola soluzione e caselle date simmetriche | T |
+| S2 | Gli stessi: risolti con le sole tecniche ammesse, e non risolvibili con quelle del livello inferiore | T |
+| S3 | Per ogni tecnica, almeno un caso noto in cui il risolutore la riconosce e la spiega | T |
+| S4 | Seguendo solo gli aiuti si risolve qualsiasi sudoku generato, senza aiuti ripetuti | T |
+| S5 | Sull'S24 si crea entro 1 secondo, l'Esperto entro 5 | D |
+
+### Crucipuzzle
+
+| | Criterio | |
+|---|---|---|
+| P1 | Ogni combinazione di tema, misura e livello riesce in 20 prove su 20 | T |
+| P2 | In ogni schema tutte le parole sono al loro posto, una volta sola, nelle direzioni del livello | T |
+| P3 | Le lettere rimaste, in ordine, formano esattamente la chiave | T |
+| P4 | Nessuna parola vietata in nessuna direzione | T |
+| P5 | Trascinamento preciso sul 12×12 del telefono: 20 parole di fila senza selezioni sbagliate né ritorni indietro involontari | D |
+| P6 | Sull'S24 si crea entro 1 secondo | D |
+
+### Parole crociate
+
+| | Criterio | |
+|---|---|---|
+| W1 | 100 schemi per formato e livello: simmetrici, collegati, senza blocchi 2×2, ogni sequenza è una parola dell'archivio | T |
+| W2 | Gli stessi: nessun duplicato, una definizione per parola, limiti di qualità rispettati, almeno 70% di definizioni del livello | T |
+| W3 | Media delle parole di 2 lettere vicina al 12,5%. Se non si raggiunge, riferisco il valore reale e decidi tu | T |
+| W4 | Una definizione segnalata non compare in 200 schemi successivi | T |
+| W5 | Tutti i contenuti rispettano le regole controllabili: lunghezza, punto finale, risposta non contenuta, nessun doppione | T |
+| W6 | Sull'S24 un 13×13 si crea entro 5 secondi; oltre, si attiva la riserva | D |
+| W7 | Su 100 definizioni del CSV scelte a caso dopo la revisione, al massimo 3 sbagliate o incomprensibili a tuo giudizio | D |
+
+### Statistiche e file
+
+| | Criterio | |
+|---|---|---|
+| E1 | Ogni riga della tabella di unione del punto 7 ha un test | T |
+| E2 | Partita iniziata sul telefono, esportata, importata e finita sul tablet: statistiche corrette su entrambi | D |
+| E3 | Un file troncato o modificato non cambia nulla | T |
