@@ -32,6 +32,7 @@ jobs:
         run: .github/controlla-chiave.sh
 
   prova:
+    needs: chiave # con una chiave sbagliata ci si ferma subito
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -52,6 +53,7 @@ jobs:
           retention-days: 7
 
   apk:
+    needs: chiave # con una chiave sbagliata ci si ferma subito
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

@@ -45,9 +45,13 @@ ESITO=$(chiedi "user/repos?visibility=private&per_page=100")
 [ "$ESITO" = 200 ] || errore "Non riesco a controllare che cosa vede CHIAVE_AGGIORNAMENTI (risposta $ESITO)."
 ALTRE=$(jq --arg qui "$GITHUB_REPOSITORY" '[.[] | select(.full_name != $qui)] | length' "$CORPO")
 [ "$ALTRE" = 0 ] || errore "CHIAVE_AGGIORNAMENTI vede altre repo private ($ALTRE): deve vedere solo questa."
-# Una versione senza nome: con il permesso di scrivere GitHub risponde 422 e non crea niente, senza risponde 403.
-ESITO=$(chiedi "repos/$GITHUB_REPOSITORY/releases" -X POST -d '{}')
-[ "$ESITO" = 403 ] || errore "CHIAVE_AGGIORNAMENTI può scrivere nella repo (risposta $ESITO): deve solo leggere."
+# Un ramo che punta a un commit inesistente: la richiesta è completa ma non può creare niente. Senza il permesso
+# di scrivere GitHub la rifiuta con 403. Una richiesta incompleta non basta: risponde 422 e non si capisce perché.
+ESITO=$(chiedi "repos/$GITHUB_REPOSITORY/git/refs" -X POST \
+  -d '{"ref":"refs/heads/prova-di-scrittura","sha":"0123456789012345678901234567890123456789"}')
+MESSAGGIO=$(jq -r '.message // "nessun messaggio"' "$CORPO")
+echo "Prova di scrittura: $ESITO, $MESSAGGIO"
+[[ $ESITO == 403 && $MESSAGGIO == *"not accessible"* ]] || errore "CHIAVE_AGGIORNAMENTI può scrivere nella repo (risposta $ESITO): deve solo leggere."
 echo "Chiave degli aggiornamenti valida: legge le versioni di questa repo e non scrive."
 
 if gh release view "v$V" > /dev/null 2>&1; then
