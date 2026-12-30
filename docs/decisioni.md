@@ -109,6 +109,37 @@ Ogni decisione riporta: scelta, motivo, alternative scartate.
 
 ---
 
-## Round 3
+## Round 3 — Aiuti e completamento
 
-*(in corso)*
+### D11. Aiuti parole crociate
+**Scelta:** B — Progressivi. 1) controlla una lettera, 2) rivela una lettera, 3) rivela una parola intera. La partita viene segnata "con aiuto" nelle statistiche.
+**Motivo:** rete di sicurezza senza togliere la sfida, permette di distinguere i completamenti puliti.
+**Scartate:** solo controllo errori (A), liberi senza penalità (C), nessun aiuto (D).
+
+### D13. Aiuti crucipuzzle
+**Scelta:** Solo su richiesta da un pulsante. L'aiuto rivela la posizione di una parola dall'elenco.
+**Motivo:** il crucipuzzle è frustrante quando mancano 1-2 parole. Un pulsante esplicito mantiene il controllo del giocatore.
+
+### D23. Priorità v1 vs v2
+**Scelta:** A — Confermata la suddivisione.
+
+**v1 (prima release):**
+- Tre giochi funzionanti: crociate, crucipuzzle, sudoku
+- Stile inchiostro (light + dark), riferimento temi-minimal
+- Tastiera custom ibrida (lettere A-Z + pad 1-9)
+- Griglie variabili per livello (crociate), adattive per dispositivo (crucipuzzle)
+- S Pen come puntatore preciso
+- Aiuti progressivi (crociate) + rivela parola su richiesta (crucipuzzle) + rivela casella (sudoku)
+- Note manuali con auto-pulizia (sudoku)
+- Generazione in tempo reale
+- Statistiche moderate
+- Home "prima pagina di giornale"
+- Vibrazione aptica
+- Fade-in lettere (~150ms)
+- Contenuti: archivio web + CSV pulito
+
+**v2 (futura):**
+- Aiuti sudoku con spiegazione del ragionamento
+- Varianti sudoku (killer, diagonale, mini)
+- Scrittura a mano con S Pen (ML Kit)
+- Eventuale esportazione/sincronizzazione progressi
