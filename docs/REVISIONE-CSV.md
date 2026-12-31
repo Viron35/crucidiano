@@ -76,7 +76,7 @@ Scrivi la parola e che cosa non va, per esempio «LOST: è inglese». Se è un c
 |---|---|---|---|---|---|
 | 01 | 650 | 617 | 2.414 | 23 | 623 parole nella 0.7.0; 4 tolte dopo le prime correzioni sul [campione](campione-csv-01.md). Campione approvato il 31 dicembre 2026 |
 | 02 | 720 | 695 | 2.322 | 25 | Nella 0.7.2. [Campione](campione-csv-02.md) approvato il 31 dicembre 2026 |
-| 03 | 740 | 719 | 2.297 | 21 | Nella 0.7.3. Aspetta il tuo giudizio sul [campione](campione-csv-03.md) |
+| 03 | 740 | 719 | 2.297 | 21 | Nella 0.7.3. [Campione](campione-csv-03.md) approvato il 31 dicembre 2026 |
 
 Le parole corte dal CSV sono 2.031, con 7.033 definizioni: il traguardo delle 2.000 è raggiunto.
 
