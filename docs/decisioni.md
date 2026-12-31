@@ -339,7 +339,7 @@ Dettagli scelti durante lo sviluppo, confermati con la prova:
 
 ### Tappa 10: versione 1.0 (31 dicembre 2026)
 
-Dettagli scelti durante lo sviluppo, da confermare con la prova:
+Dettagli scelti durante lo sviluppo, confermati con la prova:
 
 | Tema | Scelta | Motivo | Scartate |
 |---|---|---|---|
