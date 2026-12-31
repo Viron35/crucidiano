@@ -4,11 +4,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -62,6 +65,7 @@ import it.crucidiano.motori.sudoku.PartitaSudoku
 import it.crucidiano.motori.sudoku.Tecnica
 import it.crucidiano.motori.sudoku.generaSudoku
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -131,6 +135,16 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
     @Test fun primaPagina() = fotografa("prima") { PrimaPagina(emptyList(), Uscite()) }
 
     @Test fun primaPaginaInCorso() = fotografa("prima-in-corso") { PrimaPagina(esempi.take(3) + crucipuzzleAperti + crociateAperte, Uscite()) }
+
+    /** Con cinque partite per gioco, i testi più lunghi e le barre di Android, la pagina sta tutta nello schermo. */
+    @Test fun primaPaginaPiena() {
+        fotografa("prima-piena") {
+            Box(Modifier.padding(top = 40.dp, bottom = 48.dp)) { PrimaPagina(cinquePerGioco, Uscite()) }
+        }
+        val scorre = regola.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+            .fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].maxValue()
+        if (carattere == 1f) assertEquals("La prima pagina scorre", 0f, scorre)
+    }
 
     @Test fun nuovoSudoku() = fotografa("nuovo") { SchermataNuovoSudoku(NuovaPartita(Livello.MEDIO), {}, {}, {}, {}) }
 
@@ -398,6 +412,12 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
         private val crociateAperte by lazy {
             listOf(crociate(13, Livello.MEDIO, 34), crociate(9, Livello.DIFFICILE, 0), crociate(11, Livello.FACILE, 15))
                 .mapIndexed { i, p -> PartitaAperta("w$i", Gioco.CROCIATE, p.livello, p.percentuale, p) }
+        }
+
+        /** Per ogni gioco la partita con il testo più lungo, e altre quattro. */
+        private val cinquePerGioco by lazy {
+            val prime = listOf(crociate(13, Livello.DIFFICILE, 12), crucipuzzle(Tema.TECNOLOGIA, 12, Livello.DIFFICILE, 17), nuova(Livello.ESPERTO, 4))
+            prime.zip(Gioco.entries).flatMap { (p, gioco) -> List(5) { PartitaAperta("$gioco$it", gioco, p.livello, p.percentuale, p) } }
         }
 
         @JvmStatic

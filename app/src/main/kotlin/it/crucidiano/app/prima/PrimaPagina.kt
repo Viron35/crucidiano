@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -151,6 +152,14 @@ fun PrimaPagina(aperte: List<PartitaAperta>, uscite: Uscite) {
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
         val disposizione = Disposizione.per(maxWidth, maxHeight)
         val margine = if (disposizione == Disposizione.TELEFONO) 16.dp else 34.dp
+        val carattere = LocalDensity.current.fontScale
+        // Quanto chiede la pagina con una partita aperta per gioco. Se non c'è, si stringono le figure, mai i testi.
+        val chiesta = when (disposizione) {
+            Disposizione.TELEFONO -> 780.dp
+            Disposizione.TABLET_VERTICALE -> 1160.dp
+            Disposizione.TABLET_ORIZZONTALE -> 640.dp
+        }
+        val stretta = maxHeight < chiesta * carattere
         Column(
             Modifier
                 .verticalScroll(rememberScrollState())
@@ -161,19 +170,23 @@ fun PrimaPagina(aperte: List<PartitaAperta>, uscite: Uscite) {
             when (disposizione) {
                 Disposizione.TELEFONO -> {
                     Testata(corpo = 43.dp, motto = 14.sp)
-                    Apertura(articoli.getValue(Gioco.CROCIATE), titolo = 39.sp, casella = 23.dp, corpo = 15.sp)
+                    val aria = if (stretta) 10.dp else 14.dp
+                    Apertura(articoli.getValue(Gioco.CROCIATE), titolo = 39.sp, casella = 23.dp, corpo = 15.sp, aria = aria)
                     Filetto()
-                    DueColonne(articoli, titolo = 25.sp, casella = 18.dp, corpo = 14.5.sp, spazio = 12.dp)
+                    DueColonne(
+                        articoli, titolo = 25.sp, casella = if (stretta) 14.dp else 17.dp, corpo = 14.5.sp, spazio = 12.dp, aria = aria,
+                        affiancati = stretta && carattere <= 1.1f, // più grande, "Riprendi" non ci starebbe
+                    )
                 }
                 Disposizione.TABLET_VERTICALE -> {
                     Testata(corpo = 78.dp, motto = 19.sp)
-                    Apertura(articoli.getValue(Gioco.CROCIATE), titolo = 64.sp, casella = 62.dp, corpo = 21.sp)
+                    Apertura(articoli.getValue(Gioco.CROCIATE), titolo = 64.sp, casella = if (stretta) 56.dp else 62.dp, corpo = 21.sp)
                     Filetto()
-                    DueColonne(articoli, titolo = 40.sp, casella = 52.dp, corpo = 19.sp, spazio = 24.dp)
+                    DueColonne(articoli, titolo = 40.sp, casella = if (stretta) 44.dp else 50.dp, corpo = 19.sp, spazio = 24.dp)
                 }
                 Disposizione.TABLET_ORIZZONTALE -> {
                     Testata(corpo = 78.dp, motto = 19.sp)
-                    TreColonne(articoli)
+                    TreColonne(articoli, casella = if (stretta) 28.dp else 34.dp)
                 }
             }
             Filetto()
@@ -201,9 +214,9 @@ private fun Testata(corpo: Dp, motto: TextUnit) {
 
 /** L'articolo principale: titolo centrato a tutta pagina, figura e testo affiancati. */
 @Composable
-private fun Apertura(articolo: Articolo, titolo: TextUnit, casella: Dp, corpo: TextUnit) {
+private fun Apertura(articolo: Articolo, titolo: TextUnit, casella: Dp, corpo: TextUnit, aria: Dp = 14.dp) {
     Column(
-        Modifier.fillMaxWidth().padding(vertical = 14.dp),
+        Modifier.fillMaxWidth().padding(vertical = aria),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Etichetta(articolo.occhiello)
@@ -216,8 +229,8 @@ private fun Apertura(articolo: Articolo, titolo: TextUnit, casella: Dp, corpo: T
             Miniatura(articolo.figura, casella)
             Column(Modifier.weight(1f)) {
                 Testo(articolo.testo, Stili.Corpo.copy(fontSize = corpo))
-                if (largo) articolo.azioni?.let { Azioni(it, affiancate = false, Modifier.weight(1f)) }
-                else articolo.azioni?.altre?.let { (testo, apri) -> Voce(testo, apri, stile = Stili.Collegamento) }
+                Altre(articolo)
+                if (largo) articolo.azioni?.let { Azioni(it, affiancati = false, Modifier.weight(1f)) }
             }
         }
         if (!largo) articolo.azioni?.let { Pulsanti(it, Modifier.padding(top = 12.dp)) }
@@ -226,67 +239,91 @@ private fun Apertura(articolo: Articolo, titolo: TextUnit, casella: Dp, corpo: T
 
 @Composable
 private fun ColumnScope.DueColonne(
-    articoli: Map<Gioco, Articolo>, titolo: TextUnit, casella: Dp, corpo: TextUnit, spazio: Dp,
+    articoli: Map<Gioco, Articolo>, titolo: TextUnit, casella: Dp, corpo: TextUnit, spazio: Dp, aria: Dp = 14.dp,
+    affiancati: Boolean = false,
 ) {
-    Row(Modifier.fillMaxWidth().weight(1f)) {
-        Colonna(articoli.getValue(Gioco.CRUCIPUZZLE), titolo, casella, corpo, Modifier.weight(1f).padding(end = spazio))
-        FilettoVerticale()
-        Colonna(articoli.getValue(Gioco.SUDOKU), titolo, casella, corpo, Modifier.weight(1f).padding(start = spazio))
-    }
-}
-
-@Composable
-private fun ColumnScope.TreColonne(articoli: Map<Gioco, Articolo>) {
     Row(Modifier.fillMaxWidth().weight(1f)) {
         Colonna(
-            articoli.getValue(Gioco.CROCIATE), 56.sp, 56.dp, 19.sp, Modifier.weight(1.9f).padding(end = 26.dp),
-            affiancata = true,
+            articoli.getValue(Gioco.CRUCIPUZZLE), titolo, casella, corpo,
+            Modifier.weight(1f).padding(end = spazio, top = aria, bottom = aria), affiancati,
         )
         FilettoVerticale()
-        Colonna(articoli.getValue(Gioco.CRUCIPUZZLE), 36.sp, 34.dp, 17.sp, Modifier.weight(1f).padding(horizontal = 24.dp))
-        FilettoVerticale()
-        Colonna(articoli.getValue(Gioco.SUDOKU), 36.sp, 34.dp, 17.sp, Modifier.weight(1f).padding(start = 24.dp))
+        Colonna(
+            articoli.getValue(Gioco.SUDOKU), titolo, casella, corpo,
+            Modifier.weight(1f).padding(start = spazio, top = aria, bottom = aria), affiancati,
+        )
     }
 }
 
 @Composable
+private fun ColumnScope.TreColonne(articoli: Map<Gioco, Articolo>, casella: Dp) {
+    Row(Modifier.fillMaxWidth().weight(1f)) {
+        Colonna(
+            articoli.getValue(Gioco.CROCIATE), 56.sp, 56.dp, 19.sp, Modifier.weight(1.9f).padding(end = 26.dp, top = 14.dp, bottom = 14.dp),
+            affiancati = true, larga = true,
+        )
+        FilettoVerticale()
+        Colonna(
+            articoli.getValue(Gioco.CRUCIPUZZLE), 36.sp, casella, 17.sp, Modifier.weight(1f).padding(horizontal = 24.dp, vertical = 14.dp),
+        )
+        FilettoVerticale()
+        Colonna(
+            articoli.getValue(Gioco.SUDOKU), 36.sp, casella, 17.sp, Modifier.weight(1f).padding(start = 24.dp, top = 14.dp, bottom = 14.dp),
+        )
+    }
+}
+
+/** In una colonna [larga] il testo sta accanto alla figura; [affiancati] sono i pulsanti. */
+@Composable
 private fun Colonna(
-    articolo: Articolo, titolo: TextUnit, casella: Dp, corpo: TextUnit, modifier: Modifier, affiancata: Boolean = false,
-) {
+    articolo: Articolo, titolo: TextUnit, casella: Dp, corpo: TextUnit, modifier: Modifier, affiancati: Boolean = false, larga: Boolean = false,
+) = Column(modifier) {
     // Le figure hanno tutte la stessa larghezza, quale che sia il numero di caselle.
     val figura = @Composable { Miniatura(articolo.figura, casella * 5 / articolo.figura.size) }
     val testo = @Composable { Testo(articolo.testo, Stili.Corpo.copy(fontSize = corpo)) }
-    Column(modifier.padding(vertical = 14.dp)) {
-        Etichetta(articolo.occhiello)
-        Testo(articolo.titolo, Stili.Titolo.copy(fontSize = titolo), Modifier.padding(top = 5.dp, bottom = 9.dp))
-        if (affiancata) {
-            Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) { figura(); testo() }
-        } else {
+    Etichetta(articolo.occhiello)
+    Testo(articolo.titolo, Stili.Titolo.copy(fontSize = titolo), Modifier.padding(top = 5.dp, bottom = 9.dp))
+    if (larga) {
+        Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
             figura()
-            Spacer(Modifier.height(10.dp))
-            testo()
+            Column { testo(); Altre(articolo) }
         }
-        articolo.azioni?.let { Azioni(it, affiancata, Modifier.weight(1f)) }
+    } else {
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            figura()
+            Altre(articolo, Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(10.dp))
+        testo()
     }
+    articolo.azioni?.let { Azioni(it, affiancati, Modifier.weight(1f), stretti = !larga) }
+}
+
+/** "Altre due aperte" sta accanto alla figura, dove il posto c'è sempre: così quando compare non allunga la pagina. */
+@Composable
+private fun Altre(articolo: Articolo, modifier: Modifier = Modifier) {
+    articolo.azioni?.altre?.let { (testo, apri) -> Voce(testo, apri, modifier, Stili.Collegamento) }
 }
 
 /** I pulsanti stanno in fondo alla colonna, alla stessa altezza in tutti gli articoli. */
 @Composable
-private fun Azioni(azioni: Azioni, affiancate: Boolean, modifier: Modifier) {
+private fun Azioni(azioni: Azioni, affiancati: Boolean, modifier: Modifier, stretti: Boolean = false) {
     Column(modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(8.dp, Alignment.Bottom)) {
-        azioni.altre?.let { (testo, apri) -> Voce(testo, apri, stile = Stili.Collegamento) }
-        if (affiancate) return@Column Pulsanti(azioni)
+        if (affiancati) return@Column Pulsanti(azioni, stretti = stretti)
         azioni.riprendi?.let { Pulsante("Riprendi", it, Modifier.fillMaxWidth().voce(azioni, "riprendi"), principale = true) }
         Pulsante("Nuova", azioni.nuova, Modifier.fillMaxWidth().voce(azioni, "nuova"), principale = azioni.riprendi == null)
     }
 }
 
-/** I pulsanti dell'apertura, affiancati. */
+/** I pulsanti affiancati. In una colonna stretta "Riprendi", più lungo, prende un po' di spazio a "Nuova". */
 @Composable
-private fun Pulsanti(azioni: Azioni, modifier: Modifier = Modifier) = Row(modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
-    azioni.riprendi?.let { Pulsante("Riprendi", it, Modifier.weight(1f).voce(azioni, "riprendi"), principale = true) }
-    Pulsante("Nuova", azioni.nuova, Modifier.weight(1f).voce(azioni, "nuova"), principale = azioni.riprendi == null)
-}
+private fun Pulsanti(azioni: Azioni, modifier: Modifier = Modifier, stretti: Boolean = false) =
+    Row(modifier.fillMaxWidth(), Arrangement.spacedBy(if (stretti) 8.dp else 10.dp)) {
+        azioni.riprendi?.let {
+            Pulsante("Riprendi", it, Modifier.weight(if (stretti) 1.3f else 1f).voce(azioni, "riprendi"), principale = true)
+        }
+        Pulsante("Nuova", azioni.nuova, Modifier.weight(1f).voce(azioni, "nuova"), principale = azioni.riprendi == null)
+    }
 
 /** Letti ad alta voce, i pulsanti dei tre giochi sarebbero uguali. */
 private fun Modifier.voce(azioni: Azioni, voce: String) = semantics { contentDescription = "${azioni.gioco}: $voce" }
