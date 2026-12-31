@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -26,7 +27,9 @@ import it.crucidiano.app.aspetto.AMano
 import it.crucidiano.app.aspetto.Colori
 import it.crucidiano.app.aspetto.Lettura
 import it.crucidiano.app.aspetto.LocalPenna
+import it.crucidiano.app.aspetto.scrittura
 import it.crucidiano.app.aspetto.scrivi
+import it.crucidiano.app.aspetto.svela
 import it.crucidiano.app.aspetto.trattoErrore
 import it.crucidiano.app.impostazioni.Impostazioni
 import it.crucidiano.motori.sudoku.PartitaSudoku
@@ -87,6 +90,9 @@ private fun Disegno(
     val evidenza by rememberUpdatedState(risalto)
     val segnate by rememberUpdatedState(sbagliate)
     val bordata by rememberUpdatedState(scelta)
+    val scrittura by rememberUpdatedState(
+        scrittura(remember(partita) { List(81) { c -> partita.cifra(c).takeIf { it != 0 && !partita.data(c) && !partita.fissa(c) } } }),
+    )
     Spacer(
         modifier.aspectRatio(1f).drawWithCache {
             val spesso = if (piccola) 1.5.dp.toPx() else 2.5.dp.toPx()
@@ -136,7 +142,9 @@ private fun Disegno(
                         mostra && cifra != schema.giusta(c) -> stampa(c, schema.giusta(c), FontWeight.Normal, Colori.Secondario)
                         corrente.fissa(c) -> stampa(c, cifra, if (risalta) FontWeight.Black else FontWeight.Normal, Colori.Secondario)
                         cifra != 0 -> {
-                            scrivi(misura, cifra.digitToChar(), AMano, 0.78f, penna.colore, origine(c), interno, risalta = risalta)
+                            svela(scrittura.quanto(c), origine(c), interno) {
+                                scrivi(misura, cifra.digitToChar(), AMano, 0.78f, penna.colore, origine(c), interno, risalta = risalta)
+                            }
                             if (c in segnate) trattoErrore(penna.errore, origine(c), interno)
                         }
                         piccola || mostra -> Unit

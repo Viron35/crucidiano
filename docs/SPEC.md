@@ -99,6 +99,7 @@ Le impostazioni valgono per il dispositivo e non si esportano.
 **Casi limite**
 - Chiusura forzata, batteria scarica o rotazione: si riparte dall'ultima mossa.
 - Creazione dello schema interrotta: nessuna partita vuota nell'elenco.
+- Schermo diviso e finestre piccole: sul tablet si gioca anche in mezza finestra. Su mezzo telefono la griglia diventa troppo piccola, ma la partita resta.
 - Memoria piena: avviso visibile, la partita prosegue e il salvataggio si ritenta alla mossa successiva.
 - Partita illeggibile per un errore: le altre si aprono comunque; quella viene conservata e segnalata, mai cancellata da sola.
 
@@ -362,7 +363,7 @@ Tutti con licenza OFL, inclusi nell'app.
 - Tasti della tastiera alti 48 dp e larghi circa 32: con dieci tasti per riga su 360 dp non possono arrivare a 48.
 - Numero della casella in alto a sinistra, mai a contatto con la lettera.
 - Grana: piccola immagine ripetuta sulla carta, appena percepibile, mai nelle animazioni.
-- Animazioni: lettera 150 ms, ovale 250 ms, riga che barra 150 ms, timbro 300 ms. Non bloccano i tocchi. Disattivate se lo sono nel sistema.
+- Animazioni: lettera a penna o a matita 150 ms, da sinistra a destra; ovale 250 ms; riga che barra 150 ms; timbro 300 ms, scende sulla carta una volta sola. Non bloccano i tocchi: chi scrive in fretta completa subito la lettera precedente. Le note e ciò che stampa l'app compaiono senza animazione. Disattivate se lo sono nel sistema.
 - Icona: due caselle di cruciverba, una nera e una con la C a penna.
 - Testi dell'interfaccia: brevi, tono da redazione, numeri in lettere negli articoli ("mancano ventitré parole").
 - Il tema scuro del telefono non modifica l'app.
@@ -382,6 +383,8 @@ I punti ◆, in breve. Se approvi la specifica senza osservazioni, valgono come 
 9. CSV originale compresso conservato nella repo, che deve restare privata.
 
 ## 12. Criteri di accettazione
+
+Esito per la 1.0, uno per uno: [criteri-1.0.md](criteri-1.0.md).
 
 Come si verifica: **T** test automatico, **F** fotografia delle schermate, **D** prova tua sul dispositivo.
 

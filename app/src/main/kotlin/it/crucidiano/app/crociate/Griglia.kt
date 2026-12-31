@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -32,7 +33,9 @@ import it.crucidiano.app.aspetto.AMano
 import it.crucidiano.app.aspetto.Colori
 import it.crucidiano.app.aspetto.Lettura
 import it.crucidiano.app.aspetto.LocalPenna
+import it.crucidiano.app.aspetto.scrittura
 import it.crucidiano.app.aspetto.scrivi
+import it.crucidiano.app.aspetto.svela
 import it.crucidiano.app.aspetto.trattoErrore
 import it.crucidiano.motori.crociate.PartitaCrociate
 
@@ -109,6 +112,9 @@ private fun Disegno(
     val segnate by rememberUpdatedState(sbagliate)
     val mostra by rememberUpdatedState(soluzione)
     val evidenzia by rememberUpdatedState(scelta)
+    val scrittura by rememberUpdatedState(
+        scrittura(remember(partita) { List(lato * lato) { c -> if (partita.fissa(c)) null else partita.lettera(c)?.to(partita.aMatita(c)) } }),
+    )
     Spacer(
         modifier.aspectRatio(1f).clipToBounds().drawWithCache {
             val filo = if (piccola) 0.75.dp.toPx() else 1.25.dp.toPx()
@@ -149,7 +155,9 @@ private fun Disegno(
                             mostra && lettera != schema.griglia[c] ->
                                 scrivi(misura, schema.griglia[c], Lettura, 0.6f, Colori.Secondario, dove, interno, FontWeight.Normal)
                             corrente.fissa(c) -> scrivi(misura, schema.griglia[c], Lettura, 0.6f, Colori.Secondario, dove, interno, FontWeight.Normal)
-                            lettera != null -> scrivi(misura, lettera, AMano, 0.78f, if (corrente.aMatita(c)) Colori.Matita else penna.colore, dove, interno)
+                            lettera != null -> svela(scrittura.quanto(c), dove, interno) {
+                                scrivi(misura, lettera, AMano, 0.78f, if (corrente.aMatita(c)) Colori.Matita else penna.colore, dove, interno)
+                            }
                         }
                         if (lettera != null && c in segnate) trattoErrore(penna.errore, origine(c), interno)
                     }

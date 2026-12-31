@@ -19,7 +19,9 @@ import androidx.compose.ui.unit.dp
 import it.crucidiano.app.aspetto.AMano
 import it.crucidiano.app.aspetto.Colori
 import it.crucidiano.app.aspetto.LocalPenna
+import it.crucidiano.app.aspetto.scrittura
 import it.crucidiano.app.aspetto.scrivi
+import it.crucidiano.app.aspetto.svela
 import it.crucidiano.motori.crucipuzzle.Mossa
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
 
@@ -74,6 +76,7 @@ fun CaselleChiave(partita: PartitaCrucipuzzle, grandi: Dp, onMossa: (Mossa) -> U
 private fun Casella(posto: Int, lettera: Char?, scelta: Boolean, onMossa: (Mossa) -> Unit) {
     val penna = LocalPenna.current.colore
     val misura = rememberTextMeasurer(cacheSize = 2)
+    val scrittura = scrittura(listOf(lettera))
     Spacer(
         Modifier
             .clickable(null, indication = null) { onMossa(Mossa.ScegliChiave(posto)) }
@@ -85,7 +88,7 @@ private fun Casella(posto: Int, lettera: Char?, scelta: Boolean, onMossa: (Mossa
                     if (scelta) penna else Colori.Inchiostro, Offset(bordo / 2, bordo / 2),
                     Size(size.width - bordo, size.height - bordo), style = Stroke(bordo),
                 )
-                if (lettera != null) scrivi(misura, lettera, AMano, 0.68f, penna, Offset.Zero, size)
+                if (lettera != null) svela(scrittura.quanto(0), Offset.Zero, size) { scrivi(misura, lettera, AMano, 0.68f, penna, Offset.Zero, size) }
             },
     )
 }

@@ -336,3 +336,12 @@ Dettagli scelti durante lo sviluppo, confermati con la prova:
 | Tema | Scelta | Motivo | Scartate |
 |---|---|---|---|
 | Lavoro su GitHub Actions | Solo emulatore, firma e pubblicazione, quando c'è una versione nuova. Test e lint si eseguono prima dell'invio, e fotografie e rapporti non si caricano più | I minuti gratuiti stavano finendo e i file temporanei erano a 4,2 GB sui 500 MB inclusi. Si perde il secondo controllo indipendente dei test | Continuare come prima; rendere pubblica la repo, che contiene il CSV; firmare fuori da GitHub |
+
+### Tappa 10: versione 1.0 (31 dicembre 2026)
+
+Dettagli scelti durante lo sviluppo, da confermare con la prova:
+
+| Tema | Scelta | Motivo | Scartate |
+|---|---|---|---|
+| Lettera a penna | Compare da sinistra a destra in 150 ms | Sembra scritta, e con un solo carattere da disegnare | Seguire il tratto della penna: servirebbe disegnare a mano ogni lettera |
+| Mezzo schermo del telefono | Nessun adattamento | Griglia e tastiera insieme non ci stanno; a schermo intero la partita è dov'era | Pagina che scorre, con la griglia che si sposta mentre si scrive |

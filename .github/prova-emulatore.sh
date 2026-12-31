@@ -76,6 +76,14 @@ apri() {
   done
   aspetta CRUCIDIANO
 }
+# fermo <dove>: senza toccare niente non si deve ridisegnare nulla. Ogni fotogramma in più è batteria.
+quadri() { adb shell dumpsys gfxinfo "$APP" | awk '/Total frames rendered/ && !n { n = $4 + 0 } END { print n + 0 }'; }
+fermo() {
+  sleep 5; local PRIMA DOPO; PRIMA=$(quadri); sleep 8; DOPO=$(quadri)
+  echo "A schermo fermo $1: $((DOPO - PRIMA)) fotogrammi in 8 secondi, $DOPO dall'avvio"
+  [ "$DOPO" -gt 0 ] || fallisce "Android non dice quanti fotogrammi ha disegnato"
+  [ $((DOPO - PRIMA)) -le 3 ] || fallisce "A schermo fermo $1 l'app continua a disegnare"
+}
 # Tra i tre elementi che seguono una voce scelta deve esserci "Rossa".
 rossa_scelta() {
   for _ in $(seq 10); do
@@ -121,7 +129,7 @@ tocca Impostazioni 'text="Rossa"'; adb shell input keyevent HOME; sleep 3
 adb install -r prova.apk
 apri; foto 5-dopo-aggiornamento
 tocca '@Crucipuzzle: riprendi' 'Una parola su'; foto 5b-crucipuzzle-ripreso; adb shell input keyevent BACK
-tocca '@Sudoku: riprendi' "$MOSSA"; foto 6-partita-ripresa
+tocca '@Sudoku: riprendi' "$MOSSA"; foto 6-partita-ripresa; fermo "nel sudoku"
 adb shell am force-stop "$APP"; apri; tocca '@Sudoku: riprendi' "$MOSSA"
 tocca Verifica 'casell[ae] sbagliat\|Nessun errore'
 tocca Annulla "${MOSSA%: 5}: vuota" # l'aiuto deve partire da uno schema senza sbagli
@@ -162,7 +170,7 @@ for GIRO in 1 2 3 4; do # le parole in fondo all'elenco si vedono scorrendolo
   adb shell input swipe 500 $((Y2 + 700)) 500 $((Y2 + 350)) 400; sleep 1; schermo
 done
 aspetta 'Trovate tutte'; echo "Trovate tutte al giro $GIRO, $(wc -l < "$USCITA/parole.txt") trascinamenti a giro"; foto 6c-crucipuzzle-trovate
-adb shell am force-stop "$APP"; apri; foto 6d-prima-pagina
+adb shell am force-stop "$APP"; apri; foto 6d-prima-pagina; fermo "in prima pagina"
 tocca '@Crucipuzzle: riprendi' 'Trovate tutte'
 tocca '@Chiave, casella 1:' 'content-desc="Lettera Q"'
 python3 .github/crucipuzzle.py "$USCITA/schermo.xml" "$USCITA/segnate.txt" > "$USCITA/chiave.txt"
@@ -213,8 +221,17 @@ riempi() {
   done
 }
 META=$(($(wc -l < "$USCITA/soluzione.txt") / 2))
-head -"$META" "$USCITA/soluzione.txt" | riempi; foto 7a-cruciverba-a-meta
+head -"$META" "$USCITA/soluzione.txt" | riempi; foto 7a-cruciverba-a-meta; fermo "nel cruciverba"
 adb shell am force-stop "$APP"; apri; foto 7b-prima-pagina
+# Lo stesso cruciverba su uno schermo grande come il Tab S9, girato in orizzontale: deve restare tutto com'era.
+adb shell am force-stop "$APP"; adb shell settings put system accelerometer_rotation 0
+adb shell wm size 1600x2560; adb shell wm density 340; sleep 8; apri
+tocca '@Parole crociate: riprendi' 'content-desc="Griglia, '; QUI=$(grep -oE 'content-desc="Griglia, [^"]*"' "$USCITA/schermo.xml"); foto 7b-tablet
+adb shell settings put system user_rotation 1; sleep 5; aspetta "$QUI"; foto 7b-tablet-girato
+read -r _ _ LARGO _ < <(bordi 'class="android.widget.FrameLayout"')
+[ "$LARGO" -gt 2000 ] || fallisce "Il tablet non si è girato: schermo largo $LARGO"
+adb shell settings put system user_rotation 0; adb shell am force-stop "$APP"
+adb shell wm size reset; adb shell wm density reset; sleep 8; apri
 tocca '@Parole crociate: riprendi' 'content-desc="Griglia, '; tocca Elenco 'text="Definizioni"'; foto 7c-elenco
 adb shell input keyevent BACK; aspetta 'text="Annulla"'
 # Fin qui è tutto giusto. Poi un aiuto, e una definizione segnalata, che dopo si ritrova nelle impostazioni.
@@ -273,7 +290,9 @@ else
   installatore 'text="Installa la '; sleep 3; foto 11-installatore
   adb shell input keyevent BACK; sleep 2
   adb shell am force-stop "$APP"; adb shell cmd connectivity airplane-mode enable; sleep 3
-  apri; tocca Impostazioni 'text="Rossa"'; scorri 'Informazioni e licenze'
+  apri; tocca '@Parole crociate: nuova' 'text="Inizia"'; tocca Inizia 'content-desc="Griglia, '; foto 11b-partita-senza-rete
+  adb shell input keyevent BACK; aspetta CRUCIDIANO
+  tocca Impostazioni 'text="Rossa"'; scorri 'Informazioni e licenze'
   tocca 'Cerca aggiornamenti' 'controlla la connessione'; foto 12-senza-rete
   # Tornata la rete, lo stesso pulsante nella stessa pagina deve funzionare.
   adb shell cmd connectivity airplane-mode disable
@@ -284,4 +303,4 @@ adb logcat -d -b main,system,crash > "$USCITA/android.log"
 if grep -E "ANR in $APP|Process: $APP|>>> $APP <<<" "$USCITA/android.log"; then
   echo "Crucidiano si è bloccato o arrestato"; grep -A30 "Process: $APP" "$USCITA/android.log" || true; exit 1
 fi
-echo "Tutto bene: aggiornamento dalla versione pubblicata, impostazioni, sudoku, aiuti, crucipuzzle, cruciverba, cronologia, statistiche, file delle partite, gesti e ricerca di aggiornamenti."
+echo "Tutto bene: aggiornamento dalla versione pubblicata, impostazioni, sudoku, aiuti, crucipuzzle, cruciverba, cronologia, statistiche, file delle partite, tablet girato, schermo fermo, gioco senza rete, gesti e ricerca di aggiornamenti."

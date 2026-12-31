@@ -58,7 +58,7 @@ fun PaginaDiGioco(
         val spazio = 40.dp.roundToPx()
         // Con qualcosa sotto la griglia, i due lati si dividono la pagina a metà.
         piede = parti[5].singleOrNull()?.measure(Constraints.fixedWidth((larghezza - spazio) / 2))
-        lato = minOf(libera - riga - (piede?.let { it.height + 14.dp.roundToPx() } ?: 0), (larghezza - spazio) * 3 / 5)
+        lato = minOf(libera - riga - (piede?.let { it.height + 14.dp.roundToPx() } ?: 0), (larghezza - spazio) * 3 / 5).coerceAtLeast(0)
         val colonna = maxOf(lato, piede?.width ?: 0)
         val fianco = minOf(larghezza - spazio - colonna, if (piede == null) 460.dp.roundToPx() else larghezza)
         val margine = (larghezza - colonna - spazio - fianco) / 2

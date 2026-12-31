@@ -1,5 +1,8 @@
 package it.crucidiano.app.partita
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,9 +11,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -22,6 +31,8 @@ import it.crucidiano.app.aspetto.Stili
 import it.crucidiano.app.aspetto.Testo
 import it.crucidiano.app.dati.Esito
 import it.crucidiano.motori.durata
+
+private const val TIMBRO = 300
 
 /** Com'è andata. [tempo] in millisecondi. */
 data class Fine(val esito: Esito, val tempo: Long, val aiuti: Int)
@@ -52,8 +63,25 @@ fun FinePartita(
 @Composable
 private fun Timbro(testo: String, modifier: Modifier) {
     val penna = LocalPenna.current.colore
+    // Scende sulla carta una volta sola: ruotando il tablet è già lì.
+    var battuto by rememberSaveable { mutableStateOf(false) }
+    val discesa = remember { Animatable(if (battuto) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        discesa.animateTo(1f, tween(TIMBRO, easing = FastOutLinearInEasing))
+        battuto = true
+    }
     // Il margine lascia posto agli angoli, che ruotando escono dal riquadro.
-    Box(modifier.padding(vertical = 10.dp).rotate(-5f).border(3.dp, penna).padding(5.dp).border(1.dp, penna).padding(horizontal = 20.dp, vertical = 7.dp)) {
+    Box(
+        modifier
+            .padding(vertical = 10.dp)
+            .graphicsLayer {
+                rotationZ = -5f
+                scaleX = 1.5f - discesa.value / 2
+                scaleY = scaleX
+                alpha = discesa.value
+            }
+            .border(3.dp, penna).padding(5.dp).border(1.dp, penna).padding(horizontal = 20.dp, vertical = 7.dp),
+    ) {
         Testo(testo.uppercase(), Stili.Titolo.copy(fontSize = 30.sp, letterSpacing = 0.12.em), colore = penna)
     }
 }
