@@ -27,7 +27,7 @@ Da 160.071 righe corte ne restano 145.894.
 |---|---|
 | Livello della definizione | Facile: dice la cosa. Medio: chiede una conoscenza o un passaggio. Difficile: gioca con le parole o chiede una conoscenza meno comune. Ogni parola ne ha almeno una per livello |
 | Notorietà della parola | 1 nota a tutti; 2 abbastanza nota; 3 rara: mai nel Facile, poche nel Medio |
-| Testo | Con spazi e accenti: OBLO diventa «oblò» |
+| Testo | Tutto maiuscolo, senza accenti e per esteso; con gli spazi se sono più parole: OBLO, BABY SITTER |
 
 **5. Controlli automatici.** Lunghezza, punto finale, apostrofi e virgolette, risposta non contenuta nella definizione, doppioni. Gli stessi controlli girano a ogni compilazione dell'app: un errore la ferma e dice file e riga.
 
@@ -43,6 +43,8 @@ Da 160.071 righe corte ne restano 145.894.
 | Altre lingue | Le parole entrate in italiano e quelle note: OLÉ, POIS | RAT e AIN, che valgono solo in francese |
 | Nomi di persona | Se c'è almeno una persona nota: SEAN (Connery), LIZ (Taylor) | Se le persone sono poco note: ANN, ROD, ALEC |
 | Luoghi | Anche poco noti, con notorietà 3: ARONA, ETON | Se non c'è nessuna definizione chiara |
+| Forme accorciate | Le sigle che si dicono così: ABS, LSD. Le forme tronche che si usano parlando: BEN, FAR, SAN | Le abbreviazioni scritte: TEN, DOTT, SIG, PAG. Al loro posto c'è la parola intera: TENENTE, DOTTORE |
+| Pezzi di parola | Se la parola ha anche un significato suo: ANTE (dell'armadio) | Prefissi, suffissi e parole che vivono solo dentro un nome: OTO, IPO, TOR |
 | Parole antiche o da cruciverba | ALEA, EPA, REFE, con notorietà 3 | Se hanno solo significati oscuri: ANI, ARI |
 
 Le regole di scrittura delle definizioni sono in [SPEC.md](SPEC.md), punto 9.3.
@@ -70,6 +72,14 @@ Scrivi la parola e che cosa non va, per esempio «LOST: è inglese». Se è un c
 
 | Lotto | Schede lette | Entrate dal CSV | Definizioni | Scartate | Stato |
 |---|---|---|---|---|---|
-| 01 | 650 | 623 | 2.433 | 19 | nella 0.7.0; [campione](campione-csv-01.md) da leggere |
+| 01 | 650 | 617 | 2.414 | 25 | 623 parole nella 0.7.0; 6 tolte dopo le prime correzioni sul [campione](campione-csv-01.md) |
 
-Le altre 8 schede del lotto 01 erano inglesismi, riscritti nel loro file.
+Le altre 8 schede del lotto 01 erano inglesismi, riscritti nel loro file. In `csv-01.tsv` ci sono anche 10 parole più lunghe, al posto delle abbreviazioni tolte: DOTTORE, ECCETERA, ESEMPIO, FIGURA, PAGINA, PROFESSORE, RAGIONIERE, SIGNORA, SIGNORE e TENENTE.
+
+## Correzioni ricevute
+
+| Data | Correzione | Cosa è cambiato |
+|---|---|---|
+| 31 dicembre 2026 | LOST e RAIN sono solo inglesi | Tolta la materia inglese dall'archivio web |
+| 31 dicembre 2026 | «oblò» non è in maiuscolo | Testo in maiuscolo e senza accenti nei file del CSV e degli inglesismi; il maiuscolo è controllato a ogni compilazione |
+| 31 dicembre 2026 | «ten.» non ha un significato preciso | Tolte 17 abbreviazioni e 7 pezzi di parola, anche dall'archivio web: sono in `contenuti/scartate.tsv` |

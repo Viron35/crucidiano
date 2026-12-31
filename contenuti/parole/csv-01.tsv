@@ -203,9 +203,6 @@ ARARE	ARARE	1		1	Lavorare la terra prima della semina
 ARARE	ARARE	1		2	Rivoltare le zolle
 ARARE	ARARE	1		2	Verbo del contadino
 ARARE	ARARE	1		3	Scendere in campo, e romperlo
-ARC	ARC	3		1	___ de Triomphe, monumento parigino
-ARC	ARC	3		2	Fiume della Savoia
-ARC	ARC	3		3	Bagna la valle Moriana
 ARCHI	ARCHI	1		1	Scoccano frecce
 ARCHI	ARCHI	1		2	Ce n’è a tutto sesto
 ARCHI	ARCHI	1		2	Violini, viole e violoncelli
@@ -677,10 +674,17 @@ DOTI	DOTI	1		1	Le buone qualità
 DOTI	DOTI	1		2	Vanno riconosciute a chi le ha
 DOTI	DOTI	1		2	Pregi, virtù
 DOTI	DOTI	1		3	Un tempo le portavano le spose
+DOTTORE	DOTTORE	1		1	Il medico, per i pazienti
+DOTTORE	DOTTORE	1		2	Titolo di chi si è laureato
+DOTTORE	DOTTORE	1		2	Balanzone, nella commedia dell’arte
+DOTTORE	DOTTORE	1		3	Fa visite... a richiesta
 EBREI	EBREI	1		1	Fuggirono con Mosè dall’Egitto
 EBREI	EBREI	1		2	Si riuniscono nelle sinagoghe
 EBREI	EBREI	1		2	Subirono la diaspora
 EBREI	EBREI	1		3	Festeggiano il Purim
+ECCETERA	ECCETERA	1		1	E così via
+ECCETERA	ECCETERA	1		2	Chiude un elenco incompleto
+ECCETERA	ECCETERA	1		3	Permette di tagliar corto
 ECCO	ECCO	1		1	«___ fatto!»
 ECCO	ECCO	1		2	Si dice puntando il dito
 ECCO	ECCO	1		2	Il nostro voilà
@@ -777,10 +781,14 @@ ESAMI	ESAMI	1		1	Li sostengono gli universitari
 ESAMI	ESAMI	1		1	Ci sono scritti e orali
 ESAMI	ESAMI	1		2	Si danno per passare
 ESAMI	ESAMI	1		3	Scogli sui quali... spesso cadono gli asini
-ESAU	Esaù	2		1	Un figlio di Isacco
-ESAU	Esaù	2		2	Barattò la primogenitura
-ESAU	Esaù	2		2	Biblico mangiatore di lenticchie
-ESAU	Esaù	2		3	Fondò Edom
+ESAU	ESAU	2		1	Un figlio di Isacco
+ESAU	ESAU	2		2	Barattò la primogenitura
+ESAU	ESAU	2		2	Biblico mangiatore di lenticchie
+ESAU	ESAU	2		3	Fondò Edom
+ESEMPIO	ESEMPIO	1		1	Aiuta a capire la regola
+ESEMPIO	ESEMPIO	1		2	Lo si cita per chiarire
+ESEMPIO	ESEMPIO	1		2	Un modello da imitare
+ESEMPIO	ESEMPIO	1		3	Si può seguirlo anche stando fermi
 ESILI	ESILI	1		1	Delicati e smilzi
 ESILI	ESILI	1		2	Magrolini, delicati
 ESILI	ESILI	1		2	Gracili, deboli
@@ -857,6 +865,10 @@ FIERA	FIERA	1		1	Festa popolare con le bancarelle
 FIERA	FIERA	1		2	Luogo con padiglioni
 FIERA	FIERA	1		2	Orgogliosa
 FIERA	FIERA	1		3	Bestia feroce
+FIGURA	FIGURA	1		1	Illustrazione
+FIGURA	FIGURA	1		2	Può essere geometrica
+FIGURA	FIGURA	1		2	Il fante o il re, nelle carte
+FIGURA	FIGURA	1		3	Si spera di farla bella
 FILI	FILI	1		1	Servono per cucire
 FILI	FILI	1		2	Si vendono in matassine
 FILI	FILI	1		2	Li tiene il burattinaio
@@ -1406,10 +1418,10 @@ NOTE	NOTE	1		1	Do, re, mi e le altre
 NOTE	NOTE	1		2	Possono essere a piè pagina
 NOTE	NOTE	1		2	Punizioni scolastiche
 NOTE	NOTE	1		3	Le sette suonate
-OBLO	oblò	1		1	Finestra di nave
-OBLO	oblò	1		2	Ce l’ha la nave e ce l’ha la lavatrice
-OBLO	oblò	1		2	Il finestrino delle cabine
-OBLO	oblò	1		3	Una rotonda sul mare
+OBLO	OBLO	1		1	Finestra di nave
+OBLO	OBLO	1		2	Ce l’ha la nave e ce l’ha la lavatrice
+OBLO	OBLO	1		2	Il finestrino delle cabine
+OBLO	OBLO	1		3	Una rotonda sul mare
 OCCHI	OCCHI	1		1	Ne abbiamo due
 OCCHI	OCCHI	1		2	Li gonfiano le lacrime
 OCCHI	OCCHI	1		2	Quelli della patata sono gemme
@@ -1438,10 +1450,10 @@ OIDIO	OIDIO	3		1	Muffa che danneggia le viti
 OIDIO	OIDIO	3		2	Provoca il mal bianco
 OIDIO	OIDIO	3		2	Muffa combattuta dai viticoltori
 OIDIO	OIDIO	3		3	È un flagello per le viti
-OLE	olé	1		1	Si grida al torero
-OLE	olé	1		2	Accompagna i gesti del torero
-OLE	olé	1		2	Vivace danza spagnola
-OLE	olé	1		3	Lo grida la danzatrice spagnola
+OLE	OLE	1		1	Si grida al torero
+OLE	OLE	1		2	Accompagna i gesti del torero
+OLE	OLE	1		2	Vivace danza spagnola
+OLE	OLE	1		3	Lo grida la danzatrice spagnola
 OLI	OLI	1		1	Ungono o condiscono
 OLI	OLI	1		1	Sostanze che ungono
 OLI	OLI	1		2	S’impiegano come lubrificanti
@@ -1534,10 +1546,10 @@ ORTI	ORTI	1		1	Terreni coltivati a frutta e verdura
 ORTI	ORTI	1		1	Danno verdure
 ORTI	ORTI	1		2	Richiedono buona irrigazione
 ORTI	ORTI	1		3	I... campi per i vegetariani
-OSE	osé	2		1	È piuttosto spinto
-OSE	osé	2		2	Ardito
-OSE	osé	2		2	Quasi... a luci rosse
-OSE	osé	2		3	Così è ciò che vuole scandalizzare
+OSE	OSE	2		1	È piuttosto spinto
+OSE	OSE	2		2	Ardito
+OSE	OSE	2		2	Quasi... a luci rosse
+OSE	OSE	2		3	Così è ciò che vuole scandalizzare
 OSSA	OSSA	1		1	Vanno a formare lo scheletro
 OSSA	OSSA	1		2	Contengono il midollo
 OSSA	OSSA	1		2	Si saldano con le ingessature
@@ -1554,9 +1566,6 @@ OTITE	OTITE	2		1	Infiammazione dell’orecchio medio
 OTITE	OTITE	2		2	Fa dolere l’orecchio
 OTITE	OTITE	2		2	Può portare alla sordità
 OTITE	OTITE	2		3	Male all’orecchio
-OTO	OTO	3		1	L’orecchio nei prefissi
-OTO	OTO	3		2	«___ Melara», fabbrica di cannoni
-OTO	OTO	3		3	Fratello di Efialte
 OTRE	OTRE	2		1	Un contenitore per liquidi
 OTRE	OTRE	2		2	Dà aria alla piva
 OTRE	OTRE	2		2	La... borraccia del cammelliere
@@ -1592,6 +1601,10 @@ PAESI	PAESI	1		1	Nazioni o piccoli borghi
 PAESI	PAESI	1		2	Li visita chi viaggia
 PAESI	PAESI	1		2	Quelli Bassi sono a nord
 PAESI	PAESI	1		3	Sono più piccoli delle città
+PAGINA	PAGINA	1		1	Si gira leggendo
+PAGINA	PAGINA	1		2	La indica il segnalibro
+PAGINA	PAGINA	1		2	Si segna con un’orecchia
+PAGINA	PAGINA	1		3	Chi la volta ricomincia daccapo
 PAIO	PAIO	1		1	Una coppia di calze
 PAIO	PAIO	1		2	Unità di misura dei guanti
 PAIO	PAIO	1		2	Due presi assieme
@@ -1743,6 +1756,9 @@ PRETE	PRETE	1		1	Dice Messa ogni giorno
 PRETE	PRETE	1		2	Assolve il peccatore
 PRETE	PRETE	1		2	Esce dal seminario
 PRETE	PRETE	1		3	Sposa molte donne
+PROFESSORE	PROFESSORE	1		1	Insegna alle superiori
+PROFESSORE	PROFESSORE	1		2	Siede in cattedra
+PROFESSORE	PROFESSORE	1		3	Capo dei rapinatori ne «La casa di carta»
 PRUA	PRUA	1		1	La parte anteriore di qualsiasi nave
 PRUA	PRUA	1		2	È opposta alla poppa
 PRUA	PRUA	1		2	La parte della nave ornata con la polena
@@ -1751,10 +1767,9 @@ RADA	RADA	2		1	Un tratto di mare riparato
 RADA	RADA	2		2	Baia per l’attracco
 RADA	RADA	2		2	Non fitta
 RADA	RADA	2		3	Insenatura... poco folta
-RAG	rag.	2		1	Diplomato in contabilità (abbr.)
-RAG	rag.	2		2	Un contabile in breve
-RAG	rag.	2		2	La qualifica di Fantozzi (abbr.)
-RAG	rag.	2		3	«___time», musica al piano prima del jazz
+RAGIONIERE	RAGIONIERE	1		1	Esperto di contabilità
+RAGIONIERE	RAGIONIERE	1		2	Il titolo di Fantozzi
+RAGIONIERE	RAGIONIERE	1		3	La sa lunga in fatto di conti
 RAGNI	RAGNI	1		1	Tessono tele
 RAGNI	RAGNI	1		2	I nemici delle mosche
 RAGNI	RAGNI	1		2	Tarantole e malmignatte
@@ -2038,6 +2053,13 @@ SIERO	SIERO	2		1	La parte acquosa del latte
 SIERO	SIERO	2		2	Con quello del latte si ottiene la ricotta
 SIERO	SIERO	2		2	Liquido immunizzante
 SIERO	SIERO	2		3	Quello della verità induce... a confessare
+SIGNORA	SIGNORA	1		1	Titolo per una donna sposata
+SIGNORA	SIGNORA	1		2	«La ___ in giallo», serie tv
+SIGNORA	SIGNORA	1		2	«Vecchia ___»: la Juventus
+SIGNORA	SIGNORA	1		3	«La ___ delle camelie», di Dumas
+SIGNORE	SIGNORE	1		1	Un perfetto gentiluomo
+SIGNORE	SIGNORE	1		2	«Il ___ degli Anelli», romanzo di Tolkien
+SIGNORE	SIGNORE	1		3	A Firenze lo fu Lorenzo il Magnifico
 SILOS	SILOS	1		1	Grandi magazzini per cereali
 SILOS	SILOS	1		2	Depositi per derrate
 SILOS	SILOS	1		2	Magazzini per il foraggio
@@ -2178,9 +2200,6 @@ SUPER	SUPER	1		1	Lo è il Mario dei videogiochi
 SUPER	SUPER	1		2	L’ha sostituita la verde
 SUPER	SUPER	1		2	Un prefisso che aumenta di molto
 SUPER	SUPER	1		3	Equivale a non plus ultra
-TAI	TAI	3		1	«___ chi», ginnastica cinese
-TAI	TAI	3		2	Frazione di Pieve di Cadore
-TAI	TAI	3		3	Popolarono il Siam
 TAIT	TAIT	3		1	L’abito dello sposo
 TAIT	TAIT	3		2	Abito da cerimonia, scritto all’italiana
 TAIT	TAIT	3		3	Un abito con le code
@@ -2244,9 +2263,10 @@ TEMI	TEMI	1		1	Componimenti scolastici
 TEMI	TEMI	1		1	Li svolgono gli alunni
 TEMI	TEMI	1		2	Gli argomenti delle discussioni
 TEMI	TEMI	1		3	Hai paura dei compiti d’italiano?
-TEN	ten.	2		1	Ufficiale dell’esercito, in breve
-TEN	ten.	2		2	Comanda il plotone (abbr.)
-TEN	ten.	2		3	Futuro cap
+TENENTE	TENENTE	1		1	Comanda il plotone
+TENENTE	TENENTE	1		2	Il grado di Colombo, in tv
+TENENTE	TENENTE	1		2	Ha due stellette
+TENENTE	TENENTE	1		3	Aspira a diventare capitano
 TER	TER	3		1	Segue bis
 TER	TER	3		2	Si esegue dopo il bis
 TER	TER	3		3	Bis di seconda mano
@@ -2313,9 +2333,6 @@ TONTO	TONTO	1		1	Pochissimo sveglio
 TONTO	TONTO	1		2	Duro di comprendonio
 TONTO	TONTO	1		2	C’è chi lo fa finto
 TONTO	TONTO	1		3	Ha la testa dura
-TOR	TOR	3		1	«___ Vergata», università di Roma
-TOR	TOR	3		2	«___ Vaianica», spiaggia vicino a Roma
-TOR	TOR	3		3	C’è quella di Valle
 TORI	TORI	1		1	I mariti delle mucche
 TORI	TORI	1		2	Caricano a testa bassa
 TORI	TORI	1		2	Muoiono nell’arena

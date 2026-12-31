@@ -9,10 +9,10 @@ BABY	BABY	1	generale	1	«___ sitter»
 BABY	BABY	1	generale	2	«___ gang» di giovanissimi
 BABY	BABY	1	generale	2	Taglia per i più piccoli
 BABY	BABY	1	generale	3	«___ pensionato»: ha smesso presto di lavorare
-BABYSITTER	baby sitter	1	generale	1	Bada ai bambini
-BABYSITTER	baby sitter	1	generale	2	La chiamano i genitori che escono
-BABYSITTER	baby sitter	1	generale	2	Lavoro di molte studentesse
-BABYSITTER	baby sitter	1	generale	3	Racconta favole a pagamento
+BABYSITTER	BABY SITTER	1	generale	1	Bada ai bambini
+BABYSITTER	BABY SITTER	1	generale	2	La chiamano i genitori che escono
+BABYSITTER	BABY SITTER	1	generale	2	Lavoro di molte studentesse
+BABYSITTER	BABY SITTER	1	generale	3	Racconta favole a pagamento
 BACKSTAGE	BACKSTAGE	2	generale	1	Dietro le quinte
 BACKSTAGE	BACKSTAGE	2	generale	2	Ci si entra con un pass
 BACKSTAGE	BACKSTAGE	2	generale	2	Lì aspettano gli artisti
@@ -44,10 +44,10 @@ CAMBRIDGE	CAMBRIDGE	2	generale	1	Università inglese
 CAMBRIDGE	CAMBRIDGE	2	generale	2	Rivale di Oxford
 CAMBRIDGE	CAMBRIDGE	2	generale	2	Ci studiò Isaac Newton
 CAMBRIDGE	CAMBRIDGE	2	generale	3	Porta il nome del fiume Cam
-CHECKIN	check-in	1	generale	1	Si fa prima di imbarcarsi
-CHECKIN	check-in	1	generale	2	Primo passo all’arrivo in albergo
-CHECKIN	check-in	1	generale	2	Assegna il posto sull’aereo
-CHECKIN	check-in	1	generale	3	Lo si può fare online prima del volo
+CHECKIN	CHECK-IN	1	generale	1	Si fa prima di imbarcarsi
+CHECKIN	CHECK-IN	1	generale	2	Primo passo all’arrivo in albergo
+CHECKIN	CHECK-IN	1	generale	2	Assegna il posto sull’aereo
+CHECKIN	CHECK-IN	1	generale	3	Lo si può fare online prima del volo
 CHIPS	CHIPS	1	generale	1	Patatine in busta
 CHIPS	CHIPS	1	generale	2	Gettoni del casinò
 CHIPS	CHIPS	1	generale	2	Con il «fish», nei locali inglesi
@@ -73,10 +73,10 @@ EDITOR	EDITOR	2	generale	1	Lavora sui testi in casa editrice
 EDITOR	EDITOR	2	generale	2	Migliora il romanzo prima della stampa
 EDITOR	EDITOR	2	generale	2	Programma per scrivere codice
 EDITOR	EDITOR	2	generale	3	Lettore che suggerisce tagli
-FASTFOOD	fast food	1	generale	1	Locale di hamburger e patatine
-FASTFOOD	fast food	1	generale	2	L’opposto dello slow food
-FASTFOOD	fast food	1	generale	2	Ci si serve al banco
-FASTFOOD	fast food	1	generale	3	Si mangia in fretta, spesso con le mani
+FASTFOOD	FAST FOOD	1	generale	1	Locale di hamburger e patatine
+FASTFOOD	FAST FOOD	1	generale	2	L’opposto dello slow food
+FASTFOOD	FAST FOOD	1	generale	2	Ci si serve al banco
+FASTFOOD	FAST FOOD	1	generale	3	Si mangia in fretta, spesso con le mani
 FEEDBACK	FEEDBACK	2	generale	1	Parere su un lavoro
 FEEDBACK	FEEDBACK	2	generale	2	Si chiede ai clienti dopo un acquisto
 FEEDBACK	FEEDBACK	2	generale	2	Riscontro
@@ -100,9 +100,9 @@ GOAL	GOAL	1	generale	1	Lo segna l’attaccante
 GOAL	GOAL	1	generale	2	Rete, sui giornali sportivi
 GOAL	GOAL	1	generale	2	Fa esultare la curva
 GOAL	GOAL	1	generale	3	Vale un punto e un boato
-HAPPYHOUR	happy hour	2	generale	1	Aperitivo a prezzo ridotto
-HAPPYHOUR	happy hour	2	generale	2	Offerta serale dei bar
-HAPPYHOUR	happy hour	2	generale	3	Dura spesso più di sessanta minuti
+HAPPYHOUR	HAPPY HOUR	2	generale	1	Aperitivo a prezzo ridotto
+HAPPYHOUR	HAPPY HOUR	2	generale	2	Offerta serale dei bar
+HAPPYHOUR	HAPPY HOUR	2	generale	3	Dura spesso più di sessanta minuti
 HI	HI	3	generale	1	«___-tech»: molto tecnologico
 HI	HI	3	generale	2	«___-fi»: alta fedeltà
 HI	HI	3	generale	3	Metà dell’alta fedeltà
@@ -132,9 +132,9 @@ LIVE	LIVE	1	generale	1	In diretta, in tv
 LIVE	LIVE	1	generale	2	Dal vivo
 LIVE	LIVE	1	generale	2	Disco registrato durante un concerto
 LIVE	LIVE	1	generale	3	Sullo schermo durante la telecronaca
-LOCHNESS	Loch Ness	2	generale	1	Lago scozzese del mostro
-LOCHNESS	Loch Ness	2	generale	2	Lago vicino a Inverness
-LOCHNESS	Loch Ness	2	generale	3	Dove si cerca Nessie
+LOCHNESS	LOCH NESS	2	generale	1	Lago scozzese del mostro
+LOCHNESS	LOCH NESS	2	generale	2	Lago vicino a Inverness
+LOCHNESS	LOCH NESS	2	generale	3	Dove si cerca Nessie
 LOGO	LOGO	1	generale	1	Simbolo di un’azienda
 LOGO	LOGO	1	generale	2	Quello della Apple è una mela morsicata
 LOGO	LOGO	1	generale	2	Lo disegna il grafico
@@ -219,10 +219,10 @@ RELAX	RELAX	1	generale	1	Riposo, distensione
 RELAX	RELAX	1	generale	2	Si cerca alle terme
 RELAX	RELAX	1	generale	2	Il contrario dello stress
 RELAX	RELAX	1	generale	3	È di casa sulla sdraio
-ROBINHOOD	Robin Hood	1	generale	1	Rubava ai ricchi per dare ai poveri
-ROBINHOOD	Robin Hood	1	generale	2	L’arciere di Sherwood
-ROBINHOOD	Robin Hood	1	generale	2	Nemico dello sceriffo di Nottingham
-ROBINHOOD	Robin Hood	1	generale	3	Volpe, per Walt Disney
+ROBINHOOD	ROBIN HOOD	1	generale	1	Rubava ai ricchi per dare ai poveri
+ROBINHOOD	ROBIN HOOD	1	generale	2	L’arciere di Sherwood
+ROBINHOOD	ROBIN HOOD	1	generale	2	Nemico dello sceriffo di Nottingham
+ROBINHOOD	ROBIN HOOD	1	generale	3	Volpe, per Walt Disney
 SCONE	SCONE	3	generale	1	Panino dolce del tè inglese
 SCONE	SCONE	3	generale	2	Si serve con panna e marmellata
 SCONE	SCONE	3	generale	3	Pietra scozzese delle incoronazioni

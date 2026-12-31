@@ -277,15 +277,17 @@ Sorgenti nella repo, in file di testo a colonne:
 
 | File | Colonne |
 |---|---|
-| `contenuti/parole/web.tsv` | risposta, testo con spazi e accenti, notorietà 1-3, materia, livello, definizione |
-| `contenuti/parole/inglesismi.tsv` | le stesse; materia «generale» |
-| `contenuti/parole/csv-01.tsv` … | le stesse, materia vuota: servono solo alle parole crociate; un file per lotto rivisto |
+| `contenuti/parole/web.tsv` | risposta, testo in maiuscolo con spazi e accenti, notorietà 1-3, materia, livello, definizione |
+| `contenuti/parole/inglesismi.tsv` | le stesse, testo senza accenti; materia «generale» |
+| `contenuti/parole/csv-01.tsv` … | le stesse, testo senza accenti; materia vuota: servono solo alle parole crociate; un file per lotto rivisto |
 | `contenuti/chiavi.tsv` | frase, indizio |
 | `contenuti/vietate.tsv` | parola |
-| `contenuti/scartate.tsv` | parola del CSV scartata, motivo |
+| `contenuti/scartate.tsv` | parola scartata, motivo |
 | `contenuti/originali/` | CSV originale compresso (circa 5 MB) e archivio web ◆ |
 
 `strumenti` li controlla e produce un unico archivio compatto incluso nell'app. Un contenuto non valido blocca la compilazione.
+
+**Quali parole**: intere, non abbreviate (TENENTE e non TEN) e con un significato loro; niente prefissi, suffissi o parole solo inglesi.
 
 **Regole di una definizione** (dalle tue): breve, al massimo 70 caratteri; senza punto finale; concorda con la risposta in genere, numero e tempo; non contiene la risposta né una parola che la contiene; fatti esatti e che non cambiano nel tempo; neutrale su politica e religione; nessun testo di canzoni.
 

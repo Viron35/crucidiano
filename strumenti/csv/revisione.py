@@ -6,7 +6,7 @@ revisione.py lotto <file> <numero>    dalle scelte scrive contenuti/parole/csv-<
 revisione.py campione <numero>        cento definizioni a caso di quel lotto, in Markdown
 
 Le scelte, una parola per riga; a, b, c sono i livelli Facile, Medio e Difficile, i numeri quelli della scheda:
-PAROLA[=testo con spazi e accenti]/<notorietà> 5a 7b 9c ;b Definizione riscritta
+PAROLA[=TESTO CON SPAZI]/<notorietà> 5a 7b 9c ;b Definizione riscritta
 PAROLA X motivo per cui è scartata
 """
 import collections, csv, glob, io, lzma, random, re, sys, unicodedata
@@ -85,7 +85,7 @@ def lotto(file, numero):
         if m := re.fullmatch(r"([A-Z]+) X (.+)", riga):
             scartate.append("\t".join(m.groups()))
             continue
-        m = re.fullmatch(r"([A-Z]+)(?:=([^/]+))?/([123])((?: \d+[abc])*)((?: ;[abc] [^;]+)*)", riga) or sys.exit(f"Non capisco: {riga}")
+        m = re.fullmatch(r"([A-Z]+)(?:=([A-Z’ -]+))?/([123])((?: \d+[abc])*)((?: ;[abc] [^;]+)*)", riga) or sys.exit(f"Non capisco: {riga}")
         a, testo, notorieta, scelte, riscritte = m.groups()
         della_scheda = scheda(a, tutte, volte)
         voci = [(LIVELLI[s[-1]], della_scheda[int(s[:-1]) - 1]) for s in scelte.split()]

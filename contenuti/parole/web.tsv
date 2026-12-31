@@ -3855,11 +3855,6 @@ ARPA	ARPA	3	civica	1	Misura la qualità dell’aria in Regione
 ARPA	ARPA	3	civica	2	Controlla acque, rumore e inquinamento locale
 ARPA	ARPA	3	civica	3	Ha lo stesso nome di uno strumento a corde
 ARPA	ARPA	3	civica	3	Una per Regione, controlla le centraline dello smog
-ART	ART	2	civica	1	Si abbrevia così una norma numerata
-ART	ART	2	civica	1	Precede il numero di una norma
-ART	ART	2	civica	2	Si scrive «___. 1» nella Costituzione
-ART	ART	2	civica	3	Tre lettere e un punto prima di un numero di legge
-ART	ART	2	civica	3	Sigla dei commi e delle norme
 ARTICOLO	ARTICOLO	1	civica	1	Ogni parte numerata della Costituzione
 ARTICOLO	ARTICOLO	1	civica	1	Il primo dice che l’Italia è fondata sul lavoro
 ARTICOLO	ARTICOLO	1	civica	1	Unità di un testo di legge
@@ -9935,9 +9930,6 @@ DVD	DVD	1	cultura	3	Digital versatile disc
 EBRAICO	EBRAICO	2	cultura	1	Lingua di Israele
 EBRAICO	EBRAICO	2	cultura	2	Si scrive da destra a sinistra
 EBRAICO	EBRAICO	2	cultura	3	Lingua della Torah
-ECC	ECC	1	cultura	1	Chiude un elenco incompleto
-ECC	ECC	1	cultura	2	E così via, abbreviato
-ECC	ECC	1	cultura	3	Puntini di sospensione in lettere
 EDISON	EDISON	1	cultura	1	Inventore della lampadina
 EDISON	EDISON	1	cultura	1	Thomas, inventore americano
 EDISON	EDISON	1	cultura	1	Ebbe oltre mille brevetti
@@ -12507,9 +12499,6 @@ DVD	DVD	1	generale	3	Digital versatile disc
 EBETE	EBETE	3	generale	1	Instupidito
 EBETE	EBETE	3	generale	2	Che ha l’aria assente
 EBETE	EBETE	3	generale	3	Sguardo vacuo
-ECC	ECC	1	generale	1	Chiude un elenco, abbreviato
-ECC	ECC	1	generale	2	E così via
-ECC	ECC	1	generale	3	Abbreviazione di fine elenco
 ECO	ECO	2	generale	1	Ripete le parole in montagna
 ECO	ECO	2	generale	1	Ripetizione del suono
 ECO	ECO	2	generale	1	Rimbombo
@@ -12633,9 +12622,6 @@ ETA	ETÀ	1	generale	2	Si chiede nei documenti
 ETA	ETÀ	1	generale	3	Quella della pietra era preistorica
 ETA	ETÀ	1	generale	3	Anni di vita
 ETA	ETÀ	1	generale	3	Quella dell’oro, nei miti
-ETC	ETC	2	generale	1	Eccetera, in latino
-ETC	ETC	2	generale	2	Et cetera
-ETC	ETC	2	generale	3	Abbreviazione latina di fine lista
 ETNA	ETNA	2	generale	1	Vulcano siciliano
 ETNA	ETNA	2	generale	2	Il vulcano attivo più alto d’Europa
 ETNA	ETNA	2	generale	3	Mongibello
@@ -17878,9 +17864,6 @@ APPOSIZIONE	APPOSIZIONE	3	italiano	3	Complemento che si affianca al nome
 ARCAISMO	ARCAISMO	3	italiano	1	Parola antiquata
 ARCAISMO	ARCAISMO	3	italiano	2	Termine caduto in disuso
 ARCAISMO	ARCAISMO	3	italiano	3	Lingua da museo
-ART	ART	2	italiano	1	Abbreviazione nei codici di legge
-ART	ART	2	italiano	2	Precede il numero di una norma costituzionale
-ART	ART	2	italiano	3	Primo ...: quello che apre la Costituzione
 ARTICOLO	ARTICOLO	2	italiano	1	Precede il nome: il, lo, la
 ARTICOLO	ARTICOLO	2	italiano	2	Determinativo o indeterminativo
 ARTICOLO	ARTICOLO	2	italiano	3	Pezzo di giornale o della Costituzione
@@ -17911,9 +17894,6 @@ AVERE	AVERE	1	italiano	2	Da ...: credito da riscuotere
 AVERE	AVERE	1	italiano	3	Il dare e l’...
 AVERE	AVERE	1	italiano	3	Dare e ...: i conti in sospeso
 AVERE	AVERE	1	italiano	3	Lo indica la colonna del credito
-AVV	AVV	2	italiano	1	Abbreviazione del legale
-AVV	AVV	2	italiano	2	Titolo di chi difende in tribunale
-AVV	AVV	2	italiano	3	Precede il nome di un principe del foro
 AVVERBIO	AVVERBIO	1	italiano	1	Parte invariabile come «subito»
 AVVERBIO	AVVERBIO	1	italiano	2	Modifica il significato del verbo
 AVVERBIO	AVVERBIO	1	italiano	3	Ama stare accanto all’azione
@@ -17997,7 +17977,6 @@ CANE	CANE	1	italiano	3	Solo come un ...
 CANE	CANE	1	italiano	3	Vita da ...: esistenza dura
 CAP	CAP	2	italiano	1	Codice postale
 CAP	CAP	2	italiano	2	Si scrive prima della città sull’indirizzo
-CAP	CAP	2	italiano	3	Sezione numerata di un libro, in breve
 CARDINALE	CARDINALE	2	italiano	1	Numerale come «cinque»
 CARDINALE	CARDINALE	2	italiano	2	Porporato della Chiesa
 CARDINALE	CARDINALE	2	italiano	3	Punto ... : nord, sud, est o ovest
@@ -18013,9 +17992,6 @@ CC	CC	3	italiano	3	Codice civile, in sigla
 CERTO	CERTO	1	italiano	1	Sicuro
 CERTO	CERTO	1	italiano	2	Senza dubbio
 CERTO	CERTO	1	italiano	3	Un ... signore: un tale
-CFR	CFR	3	italiano	1	Abbreviazione di «confronta»
-CFR	CFR	3	italiano	2	Rimando nelle note di un saggio
-CFR	CFR	3	italiano	3	Invita a consultare un’altra fonte
 CHE	CHE	1	italiano	1	Pronome relativo invariabile
 CHE	CHE	1	italiano	1	Pronome relativo più usato
 CHE	CHE	1	italiano	1	... cosa vuoi?
@@ -18229,18 +18205,12 @@ DITTONGO	DITTONGO	3	italiano	3	Coppia di vocali inseparabili
 DIZIONARIO	DIZIONARIO	1	italiano	1	Raccolta ordinata di parole
 DIZIONARIO	DIZIONARIO	1	italiano	2	Si consulta per i significati
 DIZIONARIO	DIZIONARIO	1	italiano	3	Va dalla A alla Z senza fretta
-DOTT	DOTT	2	italiano	1	Abbreviazione del laureato
-DOTT	DOTT	2	italiano	2	Titolo abbreviato del medico
-DOTT	DOTT	2	italiano	3	Quattro lettere e un punto dopo la laurea
 DUEPUNTI	DUE PUNTI	2	italiano	1	Segni che introducono una spiegazione
 DUEPUNTI	DUE PUNTI	2	italiano	2	Precedono un elenco o un discorso diretto
 DUEPUNTI	DUE PUNTI	2	italiano	3	Puntini uno sopra l’altro
 DUNQUE	DUNQUE	2	italiano	1	Pertanto
 DUNQUE	DUNQUE	2	italiano	2	Congiunzione conclusiva
 DUNQUE	DUNQUE	2	italiano	3	La usa chi tira le somme
-ECC	ECC	1	italiano	1	Abbreviazione che chiude gli elenchi
-ECC	ECC	1	italiano	2	Etcetera, in breve
-ECC	ECC	1	italiano	3	Sta al posto di tanto altro
 ED	ED	3	italiano	1	Congiunzione con la d eufonica
 ED	ED	3	italiano	2	E, davanti a vocale
 ED	ED	3	italiano	3	E che si allunga davanti a «egli»
@@ -18262,9 +18232,6 @@ ELLISSI	ELLISSI	3	italiano	3	Orbite dei pianeti
 EPPURE	EPPURE	3	italiano	1	Tuttavia
 EPPURE	EPPURE	3	italiano	2	Precede «si muove» attribuito a Galileo
 EPPURE	EPPURE	3	italiano	3	Nonostante tutto, in una parola
-ES	ES	2	italiano	1	Abbreviazione per introdurre un caso
-ES	ES	2	italiano	2	Precede un caso concreto in un elenco
-ES	ES	2	italiano	3	In Freud, la parte istintiva della psiche
 ESSA	ESSA	3	italiano	1	Pronome femminile di terza persona
 ESSA	ESSA	3	italiano	2	Lei, nella lingua scritta
 ESSA	ESSA	3	italiano	3	Ella, ma riferita anche a cose
@@ -18310,9 +18277,6 @@ FEMMINILE	FEMMINILE	1	italiano	3	Il genere della luna, in italiano
 FICHI	FICHI	3	italiano	1	Frutti estivi dolcissimi
 FICHI	FICHI	3	italiano	2	Nozze con quelli secchi
 FICHI	FICHI	3	italiano	3	Secchi, per un matrimonio al risparmio
-FIG	FIG	3	italiano	1	Rimando a un’illustrazione
-FIG	FIG	3	italiano	2	Abbreviazione nelle didascalie
-FIG	FIG	3	italiano	3	Vedi ... 3: guarda il disegno
 FILASTROCCA	FILASTROCCA	1	italiano	1	Breve componimento in rima per bambini
 FILASTROCCA	FILASTROCCA	1	italiano	2	Si recita giocando
 FILASTROCCA	FILASTROCCA	1	italiano	3	Cantilena infantile
@@ -18469,9 +18433,6 @@ INFINITO	INFINITO	1	italiano	2	Si scrive nei dizionari per i verbi
 INFINITO	INFINITO	1	italiano	3	Lo contemplò Leopardi oltre la siepe
 INFINITO	INFINITO	1	italiano	3	La siepe ne nascondeva la vista a Leopardi
 INFINITO	INFINITO	1	italiano	3	All’...: senza termine
-ING	ING	2	italiano	1	Titolo abbreviato di chi progetta ponti
-ING	ING	2	italiano	2	Precede il nome del laureato al Politecnico
-ING	ING	2	italiano	3	Tre lettere col punto per un progettista
 INTERIEZIONE	INTERIEZIONE	3	italiano	1	Ahi, oh, ehi
 INTERIEZIONE	INTERIEZIONE	3	italiano	2	Parte invariabile delle esclamazioni
 INTERIEZIONE	INTERIEZIONE	3	italiano	3	Un’emozione in una sillaba
@@ -18490,12 +18451,6 @@ IO	IO	1	italiano	2	Lo grida chi si propone per primo
 IO	IO	1	italiano	3	Il soggetto di chi parla di sé
 IO	IO	1	italiano	3	Freud lo pose tra l’Es e il Super...
 IO	IO	1	italiano	3	Satellite del più grande pianeta
-IPER	IPER	3	italiano	1	Prefisso che esagera
-IPER	IPER	3	italiano	2	Precede «mercato» in un grande negozio
-IPER	IPER	3	italiano	3	Contrario del prefisso ipo-
-IPO	IPO	3	italiano	1	Prefisso che indica sotto
-IPO	IPO	3	italiano	2	Precede «tesi» e «crisia»
-IPO	IPO	3	italiano	3	Contrario del prefisso iper-
 ISMO	ISMO	3	italiano	1	Suffisso delle dottrine
 ISMO	ISMO	3	italiano	2	Suffisso di «futur...» e «real...»
 ISMO	ISMO	3	italiano	3	Coda di molte correnti artistiche
@@ -18802,9 +18757,6 @@ OMBRELLO	OMBRELLO	1	italiano	3	Ha le stecche ma non gioca a biliardo
 OMONIMO	OMONIMO	3	italiano	1	Parola uguale con significato diverso
 OMONIMO	OMONIMO	3	italiano	2	Come «riso» del piatto e della risata
 OMONIMO	OMONIMO	3	italiano	3	Chi porta il tuo stesso nome
-ONE	ONE	2	italiano	1	Suffisso accrescitivo
-ONE	ONE	2	italiano	2	Coda che fa grande il libro
-ONE	ONE	2	italiano	3	Coda di «pall...» per una sfera gigante
 OPPURE	OPPURE	2	italiano	1	Congiunzione disgiuntiva
 OPPURE	OPPURE	2	italiano	2	Altrimenti
 OPPURE	OPPURE	2	italiano	3	Mette di fronte a un’alternativa
@@ -18838,9 +18790,6 @@ OVE	OVE	3	italiano	2	... necessario: se occorre
 OVE	OVE	3	italiano	3	Avverbio delle petrarchesche «chiare, fresche et dolci acque»
 OVE	OVE	3	italiano	3	Avverbio caro ai poeti antichi
 OVE	OVE	3	italiano	3	In quel luogo in cui, poeticamente
-PAG	PAG	1	italiano	1	Si legge nell’indice accanto al numero
-PAG	PAG	1	italiano	2	Abbreviazione per un foglio del libro
-PAG	PAG	1	italiano	3	Vedi ... 12, nei rimandi
 PALINDROMO	PALINDROMO	3	italiano	1	Si legge uguale nei due sensi
 PALINDROMO	PALINDROMO	3	italiano	2	Come «anna» o «otto»
 PALINDROMO	PALINDROMO	3	italiano	3	Parola reversibile
@@ -19168,15 +19117,9 @@ SERVILE	SERVILE	3	italiano	3	Ossequioso fino all’eccesso
 SI	SI	1	italiano	1	Contrario di no, con l’accento
 SI	SI	1	italiano	2	Settima nota della scala
 SI	SI	1	italiano	3	Particella di «... dice in giro»
-SIG	SIG	1	italiano	1	Titolo abbreviato davanti al cognome
-SIG	SIG	1	italiano	2	Precede «Rossi» nell’indirizzo di una lettera
-SIG	SIG	1	italiano	3	Tre lettere e un punto per un uomo di riguardo
 SIGLA	SIGLA	1	italiano	1	Abbreviazione fatta di lettere
 SIGLA	SIGLA	1	italiano	2	Quella di una trasmissione è musicale
 SIGLA	SIGLA	1	italiano	3	Firma con le iniziali
-SIGRA	SIGRA	2	italiano	1	Abbreviazione femminile di cortesia
-SIGRA	SIGRA	2	italiano	2	Si scrive davanti al cognome di una dama
-SIGRA	SIGRA	2	italiano	3	Titolo abbreviato della padrona di casa
 SILENZIO	SILENZIO	2	italiano	1	Assenza di rumore
 SILENZIO	SILENZIO	2	italiano	1	Assenza di suoni
 SILENZIO	SILENZIO	2	italiano	1	Lo si chiede in biblioteca
@@ -19225,9 +19168,6 @@ SPECCHIO	SPECCHIO	1	italiano	3	Dell’acqua, superficie liscia
 SPESSO	SPESSO	1	italiano	1	Di frequente
 SPESSO	SPESSO	1	italiano	2	Contrario di raramente
 SPESSO	SPESSO	1	italiano	3	Grosso, non sottile
-SPETT	SPETT	3	italiano	1	Abbreviazione davanti al nome di una ditta
-SPETT	SPETT	3	italiano	2	Precede «Ditta» nelle lettere commerciali
-SPETT	SPETT	3	italiano	3	Titolo abbreviato per un’azienda
 STELLE	STELLE	1	italiano	1	Brillano di notte
 STELLE	STELLE	1	italiano	2	Vederle per un dolore
 STELLE	STELLE	1	italiano	3	Portare alle ...: lodare
@@ -19282,9 +19222,6 @@ TARDI	TARDI	1	italiano	3	Dopo l’ora fissata
 TE	TE	1	italiano	1	Pronome tonico di seconda persona
 TE	TE	1	italiano	2	Bevanda in tazza, senza accento
 TE	TE	1	italiano	3	Lo dice chi indica l’amico: tocca a...
-TEL	TEL	1	italiano	1	Si scrive prima del numero da chiamare
-TEL	TEL	1	italiano	2	Abbreviazione sul biglietto da visita
-TEL	TEL	1	italiano	3	Precede le cifre del centralino
 TEMA	TEMA	1	italiano	1	Compito in classe di italiano
 TEMA	TEMA	1	italiano	2	Argomento
 TEMA	TEMA	1	italiano	3	Melodia principale in musica
@@ -19414,9 +19351,6 @@ VOI	VOI	1	italiano	2	Si rivolge a più ascoltatori
 VOI	VOI	1	italiano	3	Tu e i tuoi compagni
 VOI	VOI	1	italiano	3	Il pronome dell’appello «Ascoltate...»
 VOI	VOI	1	italiano	3	Diventa «vi» davanti al verbo
-VOL	VOL	2	italiano	1	Tomo, in breve
-VOL	VOL	2	italiano	2	Abbreviazione sul dorso di un’enciclopedia
-VOL	VOL	2	italiano	3	Primo, secondo o terzo di un’opera in più tomi
 ZERO	ZERO	2	italiano	1	Il numero del nulla
 ZERO	ZERO	2	italiano	1	Il numero prima di uno
 ZERO	ZERO	2	italiano	1	Nessuna quantità

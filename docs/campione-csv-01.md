@@ -1,6 +1,8 @@
 # Campione del lotto 01
 
-Cento definizioni prese a caso tra le 2.433 del [primo lotto del CSV](REVISIONE-CSV.md). Scrivimi i numeri di quelle sbagliate, incomprensibili o fuori tono, e se il livello ti pare sbagliato. Il lotto va bene se le sbagliate o incomprensibili sono al massimo 3.
+Cento definizioni prese a caso tra quelle del [primo lotto del CSV](REVISIONE-CSV.md). Scrivimi i numeri di quelle sbagliate, incomprensibili o fuori tono, e se il livello ti pare sbagliato. Il lotto va bene se le sbagliate o incomprensibili sono al massimo 3.
+
+Già corrette: 48, 90 e 91. I numeri degli altri non cambiano.
 
 | N. | Parola | Definizione | Livello |
 |---|---|---|---|
@@ -51,7 +53,7 @@ Cento definizioni prese a caso tra le 2.433 del [primo lotto del CSV](REVISIONE-
 | 45 | MESI | Hanno tutti un ventisette | Difficile |
 | 46 | MITRA | Fucile che spara a raffica | Facile |
 | 47 | NERE | Come le Bande di Giovanni de’ Medici | Difficile |
-| 48 | oblò | Ce l’ha la nave e ce l’ha la lavatrice | Medio |
+| 48 | OBLO | Ce l’ha la nave e ce l’ha la lavatrice | Medio |
 | 49 | OCHE | Palmipedi domestici | Facile |
 | 50 | OLIVA | Un frutto destinato al frantoio | Facile |
 | 51 | ORALI | Espressi a voce | Facile |
@@ -93,8 +95,8 @@ Cento definizioni prese a caso tra le 2.433 del [primo lotto del CSV](REVISIONE-
 | 87 | STUFA | Mangia legna e pellet | Medio |
 | 88 | TATA | Cura i bebè | Medio |
 | 89 | TEA | Una varietà di rosa | Facile |
-| 90 | ten. | Ufficiale dell’esercito, in breve | Facile |
-| 91 | ten. | Futuro cap | Difficile |
+| 90 | TENENTE | Comanda il plotone | Facile |
+| 91 | TENENTE | Aspira a diventare capitano | Difficile |
 | 92 | TIBET | L’altopiano con Lhasa | Medio |
 | 93 | TINA | Turner, regina del rock | Facile |
 | 94 | TORTA | Se è pasqualina è salata | Medio |

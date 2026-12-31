@@ -265,6 +265,13 @@ Decisioni dell'utente:
 | Quantità dal CSV | Si parte da 2.000 parole corte, invece di 10.000 | Danno circa due terzi del vantaggio ([misure](research/parole-crociate.md), punto 8) | 10.000 subito |
 | Parole inglesi | Inglesismi sì, parole solo inglesi no | Trovare LOST e RAIN in uno schema italiano coglie di sorpresa | Una su dieci per schema, com'era nella 0.6.0 |
 
+Dopo il campione del lotto 01 l'utente ha chiesto anche:
+
+| Tema | Scelta | Motivo |
+|---|---|---|
+| Testo delle parole del CSV | Tutto maiuscolo, senza accenti | OBLO, come si legge nella griglia |
+| Abbreviazioni | Via, meglio la parola per esteso | TEN da solo non ha un significato preciso. Vale anche per l'archivio web: DOTT, SIG, PAG |
+
 Dettagli proposti in questa tappa, da confermare con l'approvazione:
 
 | Tema | Scelta | Motivo |
