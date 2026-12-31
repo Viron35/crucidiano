@@ -55,6 +55,19 @@ Il generatore del tuo progetto web usa una terza variante, più flessibile: riem
 - Alla fine le lettere rimaste si evidenziano e si scrive la chiave.
 - **Aiuti** [D]: mostra la prima lettera di una parola, mostra una parola intera, mostra una lettera della chiave.
 
+## 5. Parole fuori elenco (31 dicembre 2026)
+
+[M] 540 griglie dell'app, 60 per formato e livello. Parole che si leggono in una delle 8 direzioni, non sono in elenco e non stanno per intero dentro una parola dell'elenco. Mediana per griglia:
+
+| Griglia | Da 3 lettere, archivio dell'app | Da 4, archivio | Da 4, dizionario ortografico | Da 4, dentro una parola dell'elenco |
+|---|---|---|---|---|
+| 8×8 | 36-41 | 6-7 | 10 | 8-9 |
+| 10×10 | 70-72 | 13-14 | 20-21 | 14-16 |
+| 12×12 | 102-107 | 20-22 | 31-33 | 22-23 |
+
+- L'archivio ha 9.428 parole. Di sei trovate dall'utente ne conosce cinque: RENNA, NEO, RING, PIENO, SACCO. Manca RUTTO.
+- Il [dizionario ortografico](https://www.npmjs.com/package/dictionary-it) (GPL 3) le conosce tutte e sei, ma accetta anche forme come GIOE, SOPE, PACAI e non ha i nomi propri che l'archivio ha: ROMA, ATENE, ORIONE.
+
 ## Conclusioni pratiche
 
 1. Riscrivere in Kotlin il metodo del progetto web: è provato e veloce.
