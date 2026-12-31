@@ -70,6 +70,27 @@ def scheda(a, tutte, volte, quante=9):
     return scelte
 
 
+def aggiusta(c):
+    """Corregge i refusi meccanici del CSV. Si usa solo sulle definizioni scelte: le schede restano come sono."""
+    c = re.sub(r"\b([lLdDnNsStTcC]|[Uu]n|all|[Tt]utt|[Dd]ell|[Nn]ell|dall|sull|[Qq]uest|[Qq]uell|[Bb]ell)’ (?=\w)", r"\1’", c)
+    c = re.sub(r"« +", "«", c).replace("’ «", "’«")
+    c = re.sub(r" +([»,!?)])", r"\1", c)
+    c = re.sub(r"(?<=[\w,])«", " «", c)
+    c = re.sub(r"»(?=\w)", "» ", c)
+    c = re.sub(r"_+", "___", c)
+    c = re.sub(r"(?<=.)\.\.\.(?=\w)", "... ", c)
+    c = re.sub(r",(?=[^\W\d])", ", ", c)
+    c = re.sub(r"\b([Dd])ànno\b", r"\1anno", c)
+    return re.sub(r"\b([Nn])è\b", r"\1é", " ".join(c.split()))
+
+
+def difetto(a, c):
+    if len(c) > 70: return "troppo lunga"
+    if c.endswith(".") and not re.search(r"(\.\.\.|\b[A-Z]\.)$", c): return "punto finale"
+    if re.search(r"['\"\ufffd]", c): return "carattere"
+    if len(a) > 2 and any(a in lettere(p) for p in re.split(r"[^\w]+", c)): return "contiene la risposta"
+
+
 def schede(quante):
     tutte, volte = buone()
     note = set().union(*(colonna(f) for f in glob.glob("contenuti/parole/*.tsv"))) | colonna("contenuti/scartate.tsv")
@@ -88,14 +109,19 @@ def lotto(file, numero):
         m = re.fullmatch(r"([A-Z]+)(?:=([A-Z’ -]+))?/([123])((?: \d+[abc])*)((?: ;[abc] [^;]+)*)", riga) or sys.exit(f"Non capisco: {riga}")
         a, testo, notorieta, scelte, riscritte = m.groups()
         della_scheda = scheda(a, tutte, volte)
-        voci = [(LIVELLI[s[-1]], della_scheda[int(s[:-1]) - 1]) for s in scelte.split()]
+        voci = [(LIVELLI[s[-1]], aggiusta(della_scheda[int(s[:-1]) - 1])) for s in scelte.split()]
         voci += [(LIVELLI[r[0]], r[2:].strip()) for r in riscritte.split(" ;")[1:]]
         if {l for l, _ in voci} != {"1", "2", "3"}: print(f"{a}: manca un livello")
+        if len(voci) > 4 or len({c for _, c in voci}) < len(voci): print(f"{a}: più di 4 definizioni o una doppia")
+        if testo and lettere(testo) != a: print(f"{a}: testo diverso, {testo}")
+        for _, c in voci:
+            if d := difetto(a, c): print(f"{a}: {d}: {c}")
         righe += ["\t".join((a, testo or a, notorieta, "", l, c)) for l, c in sorted(voci, key=lambda v: v[0])]
     righe.sort(key=lambda r: r.split("\t")[0])
     with open(f"contenuti/parole/csv-{numero}.tsv", "w", encoding="utf8") as f:
         f.write("\n".join(["risposta\ttesto\tnotorietà\tmateria\tlivello\tdefinizione"] + righe) + "\n")
-    with open("contenuti/scartate.tsv", "a", encoding="utf8") as f: f.writelines(s + "\n" for s in scartate)
+    gia = colonna("contenuti/scartate.tsv")
+    with open("contenuti/scartate.tsv", "a", encoding="utf8") as f: f.writelines(s + "\n" for s in scartate if s.split("\t")[0] not in gia)
     print(len({r.split("\t")[0] for r in righe}), "parole,", len(righe), "definizioni,", len(scartate), "scartate")
 
 

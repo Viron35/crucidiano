@@ -154,6 +154,24 @@ Archivio della 0.7.0: 8.011 parole, di cui 623 dal CSV. 60 schemi di fila per og
 
 Le parole di 2 lettere restano tra il 10,1 e l'11,3%. Le definizioni ripetute sono al massimo l'1%.
 
+## 10. Con il secondo lotto del CSV (31 dicembre 2026)
+
+Archivio della 0.7.2: 8.709 parole, di cui 1.322 dal CSV. 120 schemi per caso (due serie da 60), ognuno con i 20 precedenti come "recenti"; tempi su questo computer, con tre prove in parallelo.
+
+| Formato e livello | Parole già uscite nei 20 precedenti, con il lotto 01 e con i lotti 01 e 02 | Tempo mediano | Parole dal CSV |
+|---|---|---|---|
+| 9×9 Facile | 25% → 21% | 13 → 10 ms | 36% |
+| 9×9 Medio | 23% → 19% | 17 → 10 ms | 35% |
+| 9×9 Difficile | 16% → 13% | 16 → 13 ms | 35% |
+| 11×11 Facile | 35% → 30% | 18 → 15 ms | 31% |
+| 11×11 Medio | 30% → 25% | 19 → 18 ms | 30% |
+| 11×11 Difficile | 24% → 19% | 17 → 16 ms | 31% |
+| 13×13 Facile | 43% → 38% | 36 → 29 ms | 30% |
+| 13×13 Medio | 37% → 31% | 70 → 45 ms | 30% |
+| 13×13 Difficile | 32% → 27% | 31 → 29 ms | 29% |
+
+Il secondo lotto toglie da 3 a 6 punti, il primo ne toglieva circa 10. Le parole di 2 lettere restano tra il 9,7 e l'11,2%; le definizioni ripetute sono al massimo l'1,3%.
+
 ## Dubbi aperti
 
 1. Da dove viene il CSV e come vuoi usarlo: definizioni, solo parole, o niente?
