@@ -1,5 +1,8 @@
 package it.crucidiano.motori
 
+import it.crucidiano.motori.crociate.PartitaCrociate
+import it.crucidiano.motori.crociate.SchemaCrociate
+import it.crucidiano.motori.crociate.StatoCrociate
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
 import it.crucidiano.motori.crucipuzzle.SchemaCrucipuzzle
 import it.crucidiano.motori.crucipuzzle.StatoCrucipuzzle
@@ -19,12 +22,26 @@ object Formato {
     fun scrivi(stato: StatoSudoku) = json.encodeToString(stato)
     fun scrivi(schema: SchemaCrucipuzzle) = json.encodeToString(schema)
     fun scrivi(stato: StatoCrucipuzzle) = json.encodeToString(stato)
+    fun scrivi(schema: SchemaCrociate) = json.encodeToString(schema)
+    fun scrivi(stato: StatoCrociate) = json.encodeToString(stato)
 
     /** Lancia [PartitaIlleggibile] se uno dei due testi è rovinato. */
     fun leggi(gioco: Gioco, schema: String, stato: String): Partita = when (gioco) {
         Gioco.SUDOKU -> PartitaSudoku(leggiSchemaSudoku(schema), leggiStatoSudoku(stato))
         Gioco.CRUCIPUZZLE -> leggi { crucipuzzle(schema, stato) }
-        Gioco.CROCIATE -> throw PartitaIlleggibile(IllegalArgumentException("Gioco in preparazione"))
+        Gioco.CROCIATE -> leggi { crociate(schema, stato) }
+    }
+
+    private fun crociate(testoSchema: String, testoStato: String): PartitaCrociate {
+        val schema = json.decodeFromString<SchemaCrociate>(testoSchema)
+        val stato = json.decodeFromString<StatoCrociate>(testoStato)
+        require(schema.v == 1 && schema.gioco == "crociate" && stato.v == 1)
+        fun ammesso(segno: Char) = segno in 'A'..'Z' || segno in 'a'..'z' || segno == StatoCrociate.VUOTA
+        require(stato.scritte.length == schema.griglia.length)
+        require(schema.griglia.indices.all { if (it in schema.bianche) ammesso(stato.scritte[it]) else stato.scritte[it] == SchemaCrociate.NERA })
+        require((stato.annulla + stato.ripeti).all { it.c in schema.bianche && ammesso(it.da) && ammesso(it.a) })
+        require(schema.parola(stato.casella, stato.verso) != null)
+        return PartitaCrociate(schema, stato)
     }
 
     private fun crucipuzzle(testoSchema: String, testoStato: String): PartitaCrucipuzzle {
