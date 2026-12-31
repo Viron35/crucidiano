@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prova di fumo su emulatore: gioca con l'ultima versione pubblicata, ci installa sopra quella nuova e ricontrolla tutto,
-# prova gli aiuti del sudoku, un crucipuzzle dall'inizio alla fine con i gesti di Android e l'aggiornamento dall'app, con
-# una copia che si crede vecchia.
+# prova gli aiuti del sudoku, un crucipuzzle e un cruciverba dall'inizio alla fine, i gesti di Android e l'aggiornamento
+# dall'app, con una copia che si crede vecchia.
 set -Eeuo pipefail
 APK=$1 VECCHIA=$2 PUBBLICATA=$3
 USCITA=emulatore
@@ -171,7 +171,51 @@ while read -r L; do batti "$L"; done < "$USCITA/quasi.txt"
 aspetta "Chiave, casella $(wc -l < "$USCITA/quasi.txt"): [A-Z]"; foto 6e-crucipuzzle-chiave
 batti "$ULTIMA"; aspetta 'text="RISOLTO"'; aspetta 'Aiuti usati: 1'; foto 6f-crucipuzzle-risolto
 tocca 'Prima pagina' CRUCIDIANO
-navigazione threebutton
+
+# Cruciverba 13×13 ingrandito, con lo schermo largo 360 dp come sull'S24: trascinando dal bordo si sposta la griglia.
+# Android lascia proteggere dal gesto Indietro solo 200 dp di altezza, i più bassi: lì si prova.
+adb shell wm density 480; sleep 5; apri
+tocca '@Parole crociate: nuova' 'text="Inizia"'; tocca '13[^"]*13' 'text="Inizia"'; foto 6g-crociate-nuove
+tocca Inizia 'content-desc="Griglia, '; foto 6h-crociate-13; tocca Zoom 'text="Intera"'; foto 6i-crociate-ingrandite
+read -r X1 Y1 X2 Y2 < <(bordi 'content-desc="Griglia, ')
+for Y in $((Y2 - 100)) $((Y2 - 300)) $((Y2 - 500)); do
+  adb shell input swipe $((X2 - 4)) $Y $((X2 - 500)) $Y 200; adb shell input swipe $((X1 + 4)) $Y $((X1 + 500)) $Y 200
+done
+compare 'text="Intera"' 5 || fallisce "Trascinando la griglia ingrandita si esce dalla partita"
+adb shell input keyevent BACK; aspetta CRUCIDIANO
+adb shell wm density reset; sleep 5; navigazione threebutton; apri
+
+# Cruciverba 9×9 dall'inizio alla fine. Le frecce fanno il giro delle parole; le risposte si cercano in contenuti/.
+tocca '@Parole crociate: nuova' 'text="Inizia"'; tocca '9[^"]*9' 'text="Inizia"'; tocca Inizia 'content-desc="Griglia, '
+: > "$USCITA/definizioni.txt"
+read -r AX AY < <(bordi 'content-desc="Parola successiva"' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
+for _ in $(seq 80); do
+  schermo; UNA=$(python3 .github/crociate.py leggi "$USCITA/schermo.xml")
+  [ "$(wc -l < "$USCITA/definizioni.txt")" -gt 1 ] && [ "$UNA" = "$(head -1 "$USCITA/definizioni.txt")" ] && break
+  if [ "$UNA" = "$(tail -1 "$USCITA/definizioni.txt")" ]; then # tocco lento o perso
+    sleep 1; schermo; [ "$UNA" = "$(python3 .github/crociate.py leggi "$USCITA/schermo.xml")" ] || continue
+  else echo "$UNA" >> "$USCITA/definizioni.txt"; fi
+  adb shell input tap "$AX" "$AY"
+done
+python3 .github/crociate.py risolvi "$USCITA/definizioni.txt" 9 > "$USCITA/soluzione.txt" || { cat "$USCITA/definizioni.txt"; fallisce "Cruciverba non risolto"; }
+echo "Cruciverba: $(wc -l < "$USCITA/definizioni.txt") parole, $(wc -l < "$USCITA/soluzione.txt") caselle"
+read -r X1 Y1 X2 Y2 < <(bordi 'content-desc="Griglia, ')
+declare -A TASTO
+for L in {A..Z}; do TASTO[$L]=$(bordi "content-desc=\"Lettera $L\"" | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'); done
+riempi() {
+  while read -r R C L; do
+    adb shell "input tap $((X1 + (2 * C - 1) * (X2 - X1) / 18)) $((Y1 + (2 * R - 1) * (Y2 - Y1) / 18)); input tap ${TASTO[$L]}" < /dev/null
+  done
+}
+META=$(($(wc -l < "$USCITA/soluzione.txt") / 2))
+head -"$META" "$USCITA/soluzione.txt" | riempi; foto 7a-cruciverba-a-meta
+adb shell am force-stop "$APP"; apri; foto 7b-prima-pagina
+tocca '@Parole crociate: riprendi' 'content-desc="Griglia, '; tocca Elenco 'text="Definizioni"'; foto 7c-elenco
+adb shell input keyevent BACK; aspetta 'text="Annulla"'
+tail -n +$((META + 1)) "$USCITA/soluzione.txt" | riempi
+compare 'text="RISOLTO"' 5 || { echo "::warning::Qualche tocco perso: riscrivo il cruciverba."; foto 7d-incompleto; riempi < "$USCITA/soluzione.txt"; }
+aspetta 'text="RISOLTO"'; foto 7e-cruciverba-risolto
+tocca 'Prima pagina' CRUCIDIANO
 
 # Aggiornamento dall'app: scarica davvero l'ultima versione pubblicata e la passa ad Android; senza rete deve dirlo.
 adb uninstall "$APP" > /dev/null; adb install vecchia.apk
@@ -214,4 +258,4 @@ adb logcat -d -b main,system,crash > "$USCITA/android.log"
 if grep -E "ANR in $APP|Process: $APP|>>> $APP <<<" "$USCITA/android.log"; then
   echo "Crucidiano si è bloccato o arrestato"; grep -A30 "Process: $APP" "$USCITA/android.log" || true; exit 1
 fi
-echo "Tutto bene: aggiornamento dalla versione pubblicata, impostazioni, sudoku, aiuti, crucipuzzle, gesti e ricerca di aggiornamenti."
+echo "Tutto bene: aggiornamento dalla versione pubblicata, impostazioni, sudoku, aiuti, crucipuzzle, cruciverba, gesti e ricerca di aggiornamenti."

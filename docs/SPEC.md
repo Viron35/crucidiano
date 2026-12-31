@@ -61,7 +61,7 @@ Riferimenti visivi: [telefono](design/telefono.jpg), [tablet](design/tablet.jpg)
 - **Comandi** (annulla, ripeti, verifica, aiuto): sul telefono stanno tra la griglia e la tastiera, vicini al pollice ([bozza](design/comandi.jpg)). Nella prima bozza quello spazio era vuoto e Aiuto stava in alto ◆.
 - **Penna o matita**, nel sudoku: due pulsanti affiancati sopra il tastierino, ognuno scritto con il suo strumento; quello attivo ha il bordo spesso. Nel tastierino il decimo tasto è "Canc".
 - **Fine partita**: la griglia resta ferma; timbro, tempo e pulsanti prendono il posto di comandi e tastierino.
-- **Se lo spazio non basta** (carattere di sistema ingrandito, definizione lunga) si riduce prima il vuoto, poi la griglia. Comandi e tasti restano alti 48 dp.
+- **Se lo spazio non basta** (carattere di sistema ingrandito, definizione lunga) si riduce prima il vuoto, poi la griglia. Comandi e tasti restano alti 48 dp. Se nell'intestazione il livello non ci sta accanto al cronometro, non si vede.
 - **Mano invertita**: sul tablet orizzontale i due lati si scambiano; sul telefono e sul tablet verticale si specchiano l'ordine dei comandi, Penna e Matita, il tasto Canc.
 - **Aiuto aperto**: sul telefono e sul tablet verticale la spiegazione prende il posto di comandi e tastierino, così la griglia resta ferma e intera; si chiude con "Chiudi", con Indietro o toccando la griglia. Sul tablet orizzontale ha un posto suo sopra i comandi, che restano usabili.
 
@@ -99,8 +99,9 @@ Le impostazioni valgono per il dispositivo e non si esportano.
 - Ogni sequenza di almeno 2 caselle bianche è una parola dell'archivio. Ogni casella bianca appartiene ad almeno una parola.
 - Nessuna parola ripetuta, né due parole di almeno 4 lettere uguali tranne l'ultima (GATTO e GATTI).
 - Accenti, spazi e apostrofi si tolgono: CITTÀ diventa CITTA.
-- Qualità: in uno schema al massimo il 22% di nere e il 20% di parole di 2 lettere. Obiettivo sulla media: 12,5% di parole di 2 lettere, **da verificare**.
+- Qualità: in uno schema al massimo il 22% di nere e il 20% di parole di 2 lettere. In media le parole di 2 lettere sono tra il 10 e il 12% ([misure](research/parole-crociate.md), punto 8).
 - Due parole rare non si incrociano.
+- Le parole che hanno solo definizioni di inglese sono in media una o due per schema.
 
 **Livelli**
 
@@ -110,17 +111,18 @@ Le impostazioni valgono per il dispositivo e non si esportano.
 | Medio | comuni e abbastanza note, poche rare | medie |
 | Difficile | tutte | difficili |
 
-Se a una parola manca una definizione del livello scelto si usa la più vicina, per non più del 30% dello schema. Che l'archivio basti per il Facile 13×13 è **da verificare** nella tappa 6.
+Se a una parola manca una definizione del livello scelto si usa la più vicina, per non più del 30% dello schema. Si fa lo stesso quando quelle del livello sono già uscite di recente.
 
 **Definizioni**: una per parola; si evitano quelle uscite nelle ultime 20 partite finché ce ne sono altre; mai quelle segnalate. Se la risposta ha più parole si aggiunge "(2 parole)".
 
 **Gioco**
 - Tocco su una casella: la seleziona. Secondo tocco, o tocco sulla barra: cambia direzione, se la casella ha due parole.
-- Dopo una lettera il cursore va alla prossima casella vuota della parola; se non ce ne sono, resta dov'è.
+- Dopo una lettera il cursore va alla prossima casella vuota della parola; arrivato in fondo ricomincia dall'inizio e, se non ce ne sono, resta dov'è.
 - Cancella svuota la casella; se è già vuota, torna indietro e svuota la precedente.
 - Le frecce della barra passano alla parola precedente o successiva, prima tutte le orizzontali e poi le verticali.
-- Negli elenchi le parole complete sono barrate; toccare una definizione porta alla parola.
-- 13×13 sul telefono: griglia intera, ingrandibile con due dita fino a caselle di 48 dp; la vista segue la parola corrente. Un pulsante riporta alla vista intera.
+- Negli elenchi le parole complete sono barrate; toccare una definizione porta alla parola, alla sua prima casella vuota.
+- Sul telefono l'elenco si apre con "Elenco" o trascinando la barra verso l'alto.
+- 13×13 sul telefono: griglia intera, ingrandibile con due dita fino a caselle di 48 dp; con un dito si sposta e la vista segue la parola corrente. Il comando "Zoom" ingrandisce e "Intera" riporta alla vista intera. Compaiono solo se le caselle sono sotto i 30 dp.
 
 **Verifica**: casella, parola, tutto.
 **Aiuti**: altra definizione (la barra mostra la nuova, l'elenco le mostra tutte; disattivata se non ce ne sono), lettera, parola.
@@ -246,9 +248,9 @@ tocco → ViewModel → motori: nuovo stato = applica(stato, mossa) → schermo
 | `partite` | id (UUID), gioco, livello, formato, tema, schema (JSON), stato (JSON), percentuale, tempo, aiuti, creata, aggiornata |
 | `conclusioni` | id della partita, gioco, livello, formato, esito (finita o chiusa), tempo, aiuti, quando |
 | `segnalazioni` | risposta, definizione, quando |
-| `uscite` | risposta, definizione, partita: serve a evitare le ripetizioni recenti |
+| `uscite` | risposta, definizione, partita: le definizioni degli ultimi 20 cruciverba, per non ripeterle |
 
-`schema` non cambia mai dopo la creazione; `stato` cambia a ogni mossa. Le impostazioni stanno in DataStore. Ogni modifica alla struttura ha una migrazione con il suo test.
+`schema` non cambia mai dopo la creazione; `stato` cambia a ogni mossa. Le impostazioni stanno in DataStore. Ogni modifica alla struttura ha una migrazione con il suo test. La struttura è alla versione 2 dalla 0.6.0, con `uscite`; `segnalazioni` arriva con la tappa 8.
 
 ### 9.2 Formato degli schemi
 
@@ -398,7 +400,7 @@ Come si verifica: **T** test automatico, **F** fotografia delle schermate, **D**
 |---|---|---|
 | W1 | 100 schemi per formato e livello: simmetrici, collegati, senza blocchi 2×2, ogni sequenza è una parola dell'archivio | T |
 | W2 | Gli stessi: nessun duplicato, una definizione per parola, limiti di qualità rispettati, almeno 70% di definizioni del livello | T |
-| W3 | Media delle parole di 2 lettere vicina al 12,5%. Se non si raggiunge, riferisco il valore reale e decidi tu | T |
+| W3 | Media delle parole di 2 lettere non sopra il 12,5% | T |
 | W4 | Una definizione segnalata non compare in 200 schemi successivi | T |
 | W5 | Tutti i contenuti rispettano le regole controllabili: lunghezza, punto finale, risposta non contenuta, nessun doppione | T |
 | W6 | Sull'S24 un 13×13 si crea entro 5 secondi; oltre, si attiva la riserva | D |

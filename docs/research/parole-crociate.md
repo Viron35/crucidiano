@@ -108,6 +108,34 @@ Le due strade possono convivere: il pacchetto nella prima versione, il generator
 - [ML Kit](https://developers.google.com/ml-kit/vision/digital-ink-recognition/android) riconosce la scrittura sul dispositivo, [italiano incluso](https://developers.google.com/ml-kit/vision/digital-ink-recognition/base-models). Il modello pesa circa 20 MB e **va scaricato una volta da internet**: poi funziona offline. [V, tramite ricerca]
 - Non ho trovato dati sulla precisione con lettere singole: serve una prova sul tuo tablet.
 
+## 8. Il generatore dell'app, misurato (tappa 6, 31 dicembre 2026)
+
+Il punto 4 usava il risolutore del progetto web. Quello dell'app sceglie prima dove mettere le caselle nere, con una ricerca che tiene d'occhio le parole di 2 lettere, e poi riempie. Solo archivio web, 7.976 risposte, su questo computer; 100 schemi per ogni formato e livello.
+
+| Formato | Nere | Parole | Di 2 lettere | Tempo mediano | Nel 95% dei casi |
+|---|---|---|---|---|---|
+| 9×9 | 17% | 33-34 | 10,4-11,2% | 15 ms | meno di 50 ms |
+| 11×11 | 17% | 47-48 | 11,5-11,9% | 20-65 ms | meno di 200 ms |
+| 13×13 | 17,5% | 63-66 | 10,9-11,2% | 50-160 ms | 200-510 ms |
+
+L'obiettivo del 12,5% si raggiunge **già senza il CSV**: nel punto 4 erano il 26-28%, in 2,5 secondi. Anche il Facile 13×13 riesce sempre, con l'87% di definizioni del suo livello.
+
+**Il limite sono le ripetizioni.** Quante parole di un 13×13 sono già uscite nei 20 precedenti, e come cambia aggiungendo le parole più usate del CSV:
+
+| Parole aggiunte | Facile | Medio | Difficile |
+|---|---|---|---|
+| 0 | 54% | 42% | 37% |
+| 500 | 43% | 34% | 32% |
+| 1.000 | 36% | 30% | 28% |
+| 2.000 | 33% | 24% | 24% |
+| 2.000, solo di 3-5 lettere | 29% | 22% | 21% |
+| 5.000 | 22% | 17% | 17% |
+| 10.000 | 18% | 13% | 12% |
+
+Le prime 2.000 parole, se corte, danno circa il 65-70% del vantaggio di 10.000. Senza aggiunte, nel Facile si ripete il 73% delle parole di 2 lettere, l'82% di quelle di 3, il 49% di quelle di 4 e il 18% delle più lunghe. Le **definizioni** invece si ripetono poco, il 1-2%, perché ogni parola ne ha più di una.
+
+**Parole inglesi.** Con definizioni tutte della materia inglese (WHO, TEN) erano una su sei, perché molte sono corte. Ne partecipa a ogni schema una su dieci, estratta a caso: in media diventano una o due per 13×13.
+
 ## Dubbi aperti
 
 1. Da dove viene il CSV e come vuoi usarlo: definizioni, solo parole, o niente?

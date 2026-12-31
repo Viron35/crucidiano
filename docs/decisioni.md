@@ -35,7 +35,7 @@ Raccolte nella Fase 2, una sessione alla volta. Motivi e dati di partenza in [re
 
 - Nelle impostazioni "Sinistra" sta a sinistra e "Destra" a destra, come le mani.
 
-### Tappa 2: dettagli scelti durante lo sviluppo, da confermare con la prova
+### Tappa 2: dettagli scelti durante lo sviluppo, confermati con la prova
 
 | Tema | Scelta | Motivo |
 |---|---|---|
@@ -231,7 +231,7 @@ Nell'archivio web sono stati corretti gli accenti di circa 130 parole, 8 definiz
 
 ### Tappa 5 (30 dicembre 2026)
 
-L'utente ha chiesto l'ovale regolare, senza imperfezioni. Gli altri dettagli sono proposti, da confermare con l'approvazione:
+L'utente ha chiesto l'ovale regolare, senza imperfezioni. Gli altri dettagli, proposti in questa tappa, sono confermati con l'approvazione:
 
 | Tema | Scelta | Motivo |
 |---|---|---|
@@ -241,3 +241,19 @@ L'utente ha chiesto l'ovale regolare, senza imperfezioni. Gli altri dettagli son
 | Tastiera | Prende il posto dell'elenco su telefono e tablet verticale; sul tablet orizzontale stanno insieme | In orizzontale lo spazio c'è |
 | Tema e suggerimento | Sotto l'elenco invece che sopra | Con la chiave da scrivere lo spazio sul telefono è meno: nel 12×12 le parole restano tutte in vista 53 volte su 64, invece di 22 |
 | Tutte le parole trovate | La tastiera non si apre da sola | L'elenco non sparisce mentre si sta guardando |
+
+### Tappa 6 (31 dicembre 2026)
+
+Dettagli proposti in questa tappa, da confermare con l'approvazione:
+
+| Tema | Scelta | Motivo |
+|---|---|---|
+| Parole solo inglesi | Una su dieci partecipa a ogni schema, estratta a caso | Senza, in un 13×13 erano una su sei. Così sono una o due |
+| Definizioni ripetute | Prima di ripetere una definizione se ne usa una del livello vicino, entro il 30% dello schema | Le ripetizioni nelle ultime 20 partite scendono dal 17% all'1-2%; l'85-90% resta del livello scelto |
+| Zoom | Oltre alle due dita c'è un comando "Zoom", che diventa "Intera"; solo per il 13×13 sul telefono | Si usa con una mano sola |
+| Dopo l'ultima lettera | Il cursore torna alla prima casella vuota della stessa parola | Se si comincia una parola da metà non serve tornare indietro a mano |
+| Matita | Un tasto della tastiera, accanto alle lettere, con il bordo spesso quando è attiva | Si cambia spesso: sotto il pollice è più comoda che tra i comandi |
+| Elenchi sul tablet | Già i due elenchi affiancati, in verticale e in orizzontale | Lo spazio c'era. La disposizione definitiva del tablet orizzontale resta alla tappa 8 |
+| Gesto Indietro sulla griglia ingrandita | Protetti i 200 dp più bassi della griglia, senza nascondere la barra di navigazione | La vista segue da sola la parola: si trascina di rado, e uscire per sbaglio non perde nulla |
+
+**Da decidere prima della tappa 7**: quante parole aggiungere dal CSV. La sessione 2 ne prevede circa 10.000, ma le misure ([punto 8](research/parole-crociate.md)) dicono che gli schemi riescono già bene e che manca solo varietà: 2.000 parole corte danno circa due terzi del vantaggio. Consiglio di cominciare da quelle, a lotti, e fermarsi quando la varietà basta.

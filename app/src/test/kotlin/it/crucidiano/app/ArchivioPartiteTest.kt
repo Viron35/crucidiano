@@ -118,7 +118,7 @@ class ArchivioPartiteTest {
         PartitaCrociate(generaCrociate(runBlocking { app.parole.await() }.voci, 9, Livello.MEDIO, Random(1))!!)
     }
 
-    /** Criterio C5: le partite cominciate con la 0.5.0 si ritrovano, e la nuova tabella funziona. */
+    /** Criterio C9: le partite cominciate con la 0.5.0 si ritrovano, e la nuova tabella funziona. */
     @Test fun `la base dati della versione precedente si aggiorna senza perdere partite`() {
         base.close(); contesto.deleteDatabase("prova.db")
         fun salvataggio(nome: String) = File("../motori/src/test/resources/$nome").readText()

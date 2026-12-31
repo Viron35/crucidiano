@@ -4,7 +4,7 @@ App Android personale con parole crociate, crucipuzzle e sudoku, in stile giorna
 
 ## Stato
 
-Fase 4, tappe da 1 a 4 di 10 approvate (fino alla 0.4.0): sudoku completo, aggiornamento dall'app, crucipuzzle giocabile. Tappa 5, crucipuzzle completo, pubblicata con la 0.5.0 e da far approvare all'utente. Poi la tappa 6: parole crociate giocabili. Specifica approvata il 30 dicembre 2026. Aggiorna questa sezione a ogni tappa conclusa.
+Fase 4, tappe da 1 a 5 di 10 approvate (fino alla 0.5.0): sudoku completo, aggiornamento dall'app, crucipuzzle completo. Tappa 6, parole crociate giocabili, pubblicata con la 0.6.0 e da far approvare all'utente. Poi la tappa 7: contenuti dal CSV, dopo che l'utente ha deciso quante parole. Specifica approvata il 30 dicembre 2026. Aggiorna questa sezione a ogni tappa conclusa.
 
 ## Dove guardare
 

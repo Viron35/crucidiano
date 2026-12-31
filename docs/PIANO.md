@@ -87,8 +87,6 @@ Dieci tappe, raggruppate nei cinque blocchi che hai indicato. Ogni tappa finisce
 | Rischio | Quando si scopre | Cosa facciamo |
 |---|---|---|
 | Fino alla tappa 9 non c'è esportazione | da subito | gli aggiornamenti conservano le partite; non disinstallare l'app. Se preferisci, anticipo l'esportazione alla tappa 3 |
-| Parole insufficienti per il Facile 13×13 | tappa 6 | più parole facili nella revisione, oppure limite del 70% più basso: decidi tu |
-| Parole di 2 lettere sopra l'obiettivo | tappa 8 | ti porto il valore reale e le alternative |
 | Creazione lenta sul telefono | tappe 2, 4, 6 | riserva di schemi preparata in anticipo |
 | Gesto Indietro durante il trascinamento | tappa 4 | margini più larghi; restano i due tocchi |
 | Zoom scomodo sul 13×13 | tappa 6 | vista che parte ingrandita, scelta che avevi scartato ma resta possibile |
