@@ -40,12 +40,13 @@ Da 160.071 righe corte ne restano 145.894.
 | | Entra | Resta fuori |
 |---|---|---|
 | Inglese | Le parole che si usano in italiano: WEEKEND, LEADER, SHOPPING, TOAST. La definizione parla dell'uso italiano | Quelle che si capiscono solo sapendo l'inglese: LOST, RAIN, WHO, CAR |
-| Altre lingue | Le parole entrate in italiano e quelle note: OLÉ, POIS | RAT, AIN e OUI, solo francesi; NEIN, solo tedesco; SALAM, solo arabo |
+| Altre lingue | Le parole entrate in italiano e quelle note: OLÉ, POIS | RAT, AIN e OUI, solo francesi; NEIN, solo tedesco; SALAM, solo arabo; IAM, solo latino |
 | Nomi di persona | Se c'è almeno una persona nota: SEAN (Connery), LIZ (Taylor) | Se le persone sono poco note: ANN, ROD, ALEC |
 | Luoghi | Anche poco noti, con notorietà 3: ARONA, ETON | Se non c'è nessuna definizione chiara |
 | Forme accorciate | Le sigle che si dicono così: ABS, LSD. Le forme tronche che si usano parlando: BEN, FAR, SAN. Le abbreviazioni italiane: TEN, DOTT, PAG; la definizione avvisa sempre, con «(abbr.)» o «in breve» | Le abbreviazioni straniere che in italiano non si usano |
 | Pezzi di parola | Se la parola ha anche un significato suo: ANTE (dell'armadio) | Prefissi, suffissi e parole che vivono solo dentro un nome: OTO, IPO, TOR |
 | Parole antiche o da cruciverba | ALEA, EPA, REFE, con notorietà 3 | Se hanno solo significati oscuri: ANI, ARI |
+| Parole offensive | | Quelle che oggi offendono: NEGRI, anche se è un cognome |
 
 Le regole di scrittura delle definizioni sono in [SPEC.md](SPEC.md), punto 9.3.
 
@@ -74,9 +75,10 @@ Scrivi la parola e che cosa non va, per esempio «LOST: è inglese». Se è un c
 | Lotto | Schede lette | Entrate dal CSV | Definizioni | Scartate | Stato |
 |---|---|---|---|---|---|
 | 01 | 650 | 617 | 2.414 | 23 | 623 parole nella 0.7.0; 4 tolte dopo le prime correzioni sul [campione](campione-csv-01.md). Campione approvato il 31 dicembre 2026 |
-| 02 | 720 | 695 | 2.322 | 25 | Nella 0.7.2. Aspetta il tuo giudizio sul [campione](campione-csv-02.md) |
+| 02 | 720 | 695 | 2.322 | 25 | Nella 0.7.2. [Campione](campione-csv-02.md) approvato il 31 dicembre 2026 |
+| 03 | 740 | 719 | 2.297 | 21 | Nella 0.7.3. Aspetta il tuo giudizio sul [campione](campione-csv-03.md) |
 
-Finora le parole corte dal CSV sono 1.312 su 2.000.
+Le parole corte dal CSV sono 2.031, con 7.033 definizioni: il traguardo delle 2.000 è raggiunto.
 
 Le altre 10 schede del lotto 01 erano 8 inglesismi e 2 abbreviazioni (TEN e RAG), riscritti nei loro file. In `csv-01.tsv` ci sono anche 10 parole più lunghe, le forme intere delle abbreviazioni: DOTTORE, ECCETERA, ESEMPIO, FIGURA, PAGINA, PROFESSORE, RAGIONIERE, SIGNORA, SIGNORE e TENENTE.
 

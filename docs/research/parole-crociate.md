@@ -172,6 +172,24 @@ Archivio della 0.7.2: 8.709 parole, di cui 1.322 dal CSV. 120 schemi per caso (d
 
 Il secondo lotto toglie da 3 a 6 punti, il primo ne toglieva circa 10. Le parole di 2 lettere restano tra il 9,7 e l'11,2%; le definizioni ripetute sono al massimo l'1,3%.
 
+## 11. Con il terzo lotto del CSV (31 dicembre 2026)
+
+Archivio della 0.7.3: 9.428 parole, di cui 2.041 dal CSV. Stessa prova del punto 10.
+
+| Formato e livello | Parole già uscite nei 20 precedenti, con i lotti 01 e 02 e con tutti e tre | Tempo mediano | Parole dal CSV |
+|---|---|---|---|
+| 9×9 Facile | 21% → 19% | 12 → 13 ms | 40% |
+| 9×9 Medio | 19% → 17% | 11 → 15 ms | 39% |
+| 9×9 Difficile | 13% → 12% | 10 → 10 ms | 40% |
+| 11×11 Facile | 30% → 27% | 18 → 21 ms | 34% |
+| 11×11 Medio | 25% → 21% | 21 → 20 ms | 34% |
+| 11×11 Difficile | 19% → 18% | 17 → 17 ms | 36% |
+| 13×13 Facile | 38% → 36% | 35 → 33 ms | 33% |
+| 13×13 Medio | 31% → 30% | 50 → 84 ms | 33% |
+| 13×13 Difficile | 27% → 24% | 30 → 35 ms | 34% |
+
+Il terzo lotto toglie da 1 a 4 punti: ogni lotto rende meno del precedente (circa 10, poi da 3 a 6). Dall'inizio della tappa 7 il 13×13 Facile è passato dal 54 al 36% e il 9×9 Difficile dal 25 al 12%. Il 13×13 Medio è più lento, 84 ms invece di 50: resta impercettibile. Le parole di 2 lettere sono tra il 9,3 e il 10,7%, le definizioni ripetute al massimo l'1,5%.
+
 ## Dubbi aperti
 
 1. Da dove viene il CSV e come vuoi usarlo: definizioni, solo parole, o niente?
