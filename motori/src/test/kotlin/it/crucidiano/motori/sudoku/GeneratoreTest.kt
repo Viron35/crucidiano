@@ -65,7 +65,7 @@ class GeneratoreTest(private val livello: Livello) {
     companion object {
         @JvmStatic
         @Parameterized.Parameters(name = "{0}")
-        fun livelli() = Livello.entries
+        fun livelli() = Livello.entries - Livello.ESTREMO // solo nel crucipuzzle
 
         /** Conta fino a 2 per tentativi: non usa il risolutore, così ne controlla il lavoro. */
         private fun contaSoluzioni(griglia: IntArray): Int {

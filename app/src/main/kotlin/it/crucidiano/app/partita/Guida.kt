@@ -57,26 +57,58 @@ private class Parte(val titolo: String, val testo: String, val figura: (@Composa
 
 private class Testi(val inizio: String, val livelli: Map<Livello, String>, val parti: List<Parte>)
 
+private val segnare = Parte(
+    "Segnare una parola",
+    "Trascina il dito dalla prima all’ultima lettera, o al contrario. Vanno bene anche due tocchi, uno per estremità. " +
+        "Se sbagli non succede nulla.",
+)
+private val nascoste = Parte(
+    "Dove si nascondono",
+    "Qui SOLE va verso destra, LUNA in diagonale, MARE al contrario e RIO dal basso in alto. Spazi e accenti non ci sono.",
+    { Esempio() },
+)
+private val livelliCrucipuzzle = Parte(
+    "I livelli", "Cambiano le direzioni in cui sono scritte le parole. All’Estremo manca anche l’elenco.", livelli = true,
+)
+
+/** Al livello Estremo le regole cambiano abbastanza da meritare una guida a parte. */
+private val estremo = Testi(
+    "Nella griglia ci sono parole nascoste, ma non sai quali: scoprine più che puoi.", spiegazioni,
+    listOf(
+        Parte(
+            "Che cosa cercare",
+            "Parole del tema, conosciute e di almeno quattro lettere. Sopra la griglia leggi quante ne hai trovate e quante sono in tutto. " +
+                "Quelle che trovi si scrivono sotto.",
+        ),
+        segnare, nascoste,
+        Parte(
+            "Parole in più",
+            "Una parola vera di almeno quattro lettere che non è tra quelle da trovare si cerchia in verde. È un di più, e si conta a parte.",
+        ),
+        Parte(
+            "Se ti blocchi",
+            "“Aiuto” cerchia la prima lettera di una parola che manca, senza dirti quale. Ogni cerchio conta come un aiuto.",
+        ),
+        Parte("Consegnare", "Puoi finire quando vuoi con “Consegna”: vedi quante ne hai trovate e quali mancavano."),
+        Parte(
+            "La chiave",
+            "Le lettere che nessuna parola usa formano una frase, o una parola nella griglia piccola. Si svela da sola, ma solo se le trovi tutte.",
+        ),
+        livelliCrucipuzzle,
+    ),
+)
+
 private val guide = mapOf(
     Gioco.CRUCIPUZZLE to Testi(
         "Trova nella griglia tutte le parole dell’elenco. Le lettere che restano formano la chiave.", spiegazioni,
         listOf(
-            Parte(
-                "Segnare una parola",
-                "Trascina il dito dalla prima all’ultima lettera, o al contrario. Vanno bene anche due tocchi, uno per estremità. " +
-                    "Se sbagli non succede nulla.",
-            ),
-            Parte(
-                "Dove si nascondono",
-                "Qui SOLE va verso destra, LUNA in diagonale, MARE al contrario e RIO dal basso in alto. Spazi e accenti non ci sono.",
-                { Esempio() },
-            ),
+            segnare, nascoste,
             Parte(
                 "La chiave",
                 "Leggi le lettere rimaste riga per riga: nell’esempio dicono BUONANOTTE. L’indizio sotto la griglia ti aiuta. " +
                     "Puoi scriverla anche prima di aver trovato tutte le parole.",
             ),
-            Parte("I livelli", "Cambiano le direzioni in cui sono scritte le parole.", livelli = true),
+            livelliCrucipuzzle,
             Parte("Se ti blocchi", "Tocca una parola dell’elenco: prima si cerchia la sua lettera iniziale, poi, se vuoi, si segna tutta."),
             Parte(
                 "Fuori elenco",
@@ -146,7 +178,7 @@ private val guide = mapOf(
 @Composable
 fun Guida(gioco: Gioco, livello: Livello, telefono: Boolean, onChiudi: () -> Unit) =
     FoglioDalBasso("Come si gioca", onChiudi, intero = telefono) { m ->
-        val testi = guide.getValue(gioco)
+        val testi = if (livello == Livello.ESTREMO) estremo else guide.getValue(gioco)
         val nomi = mapOf(Gioco.CROCIATE to "Parole crociate", Gioco.CRUCIPUZZLE to "Crucipuzzle", Gioco.SUDOKU to "Sudoku")
         val corpo = if (telefono) 15.sp else 18.sp
         val parte = @Composable { p: Parte ->

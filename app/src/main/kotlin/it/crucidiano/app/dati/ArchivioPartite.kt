@@ -145,8 +145,12 @@ class ArchivioPartite(
 
     /** Di una partita finita restano anche lo schema e lo stato, per rivederla. */
     fun concludi(salvata: PartitaSalvata, partita: Partita, tempo: Long, esito: Esito) {
-        val conclusione = salvata.conclusione(esito)
-            .copy(tempo = tempo, aiuti = partita.aiuti, fuori = (partita as? PartitaCrucipuzzle)?.stato?.fuori.orEmpty().size)
+        val crucipuzzle = partita as? PartitaCrucipuzzle
+        val estremo = crucipuzzle?.takeIf { it.senzaElenco }
+        val conclusione = salvata.conclusione(esito).copy(
+            tempo = tempo, aiuti = partita.aiuti, fuori = crucipuzzle?.stato?.fuori.orEmpty().size,
+            trovate = estremo?.stato?.trovate?.size, parole = estremo?.schema?.parole?.size,
+        )
         metti(salvata.id, Attesa(progresso(salvata.id, partita, tempo)) {
             if (esito == Esito.FINITA) conclusione.copy(schema = salvata.schema, stato = partita.statoInTesto()) else conclusione
         })

@@ -13,9 +13,11 @@ import it.crucidiano.motori.crucipuzzle.conosciute
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.random.Random
 
 class CrucipuzzleViewModel(
-    id: String, archivio: ArchivioPartite, parole: suspend () -> Archivio, adesso: () -> Long = SystemClock::elapsedRealtime,
+    id: String, archivio: ArchivioPartite, parole: suspend () -> Archivio, private val caso: Random = Random.Default,
+    adesso: () -> Long = SystemClock::elapsedRealtime,
 ) : PartitaViewModel<PartitaCrucipuzzle>(id, archivio, adesso) {
     private var conosciute = emptySet<String>()
 
@@ -31,6 +33,16 @@ class CrucipuzzleViewModel(
         }
         if (dopo.stato.trovate != prima.stato.trovate || dopo.stato.fuori != prima.stato.fuori) vibrazioni.trySend(Vibrazione.TROVATA)
         cambia(dopo)
+    }
+
+    /** Al livello Estremo: cerchia l'iniziale di una parola a caso tra quelle che mancano. */
+    fun suggerisci() { inCorso?.suggeribili?.randomOrNull(caso)?.let { gioca(Mossa.Suggerisci(it)) } }
+
+    /** Al livello Estremo si finisce quando si vuole: conta quante parole si sono trovate. */
+    fun consegna() {
+        val partita = inCorso ?: return
+        vibrazioni.trySend(Vibrazione.FINE)
+        concludi(partita.ferma(), Esito.FINITA)
     }
 
     fun mostraSoluzione() { inCorso?.let { concludi(it.ferma(), Esito.CHIUSA) } }

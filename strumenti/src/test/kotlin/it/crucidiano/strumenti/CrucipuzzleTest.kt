@@ -17,7 +17,8 @@ import kotlin.random.Random
 val contenuti by lazy { leggiContenuti(File("../contenuti")) }
 
 private val versi = listOf(0 to 1, 1 to 0, 1 to 1, -1 to 1, 0 to -1, -1 to 0, -1 to -1, 1 to -1)
-private val livelli = Livello.entries.minus(Livello.ESPERTO)
+private val direzioni = mapOf(Livello.FACILE to 2, Livello.MEDIO to 4, Livello.DIFFICILE to 8, Livello.ESTREMO to 8)
+private val livelli = direzioni.keys
 
 /** Le caselle di ogni punto in cui si legge [p], cercato senza usare il codice del generatore. */
 private fun SchemaCrucipuzzle.letture(p: String): List<List<Int>> = griglia.indices.flatMap { da ->
@@ -48,7 +49,7 @@ class CrucipuzzleTest {
             for (n in s.parole) {
                 val lettura = s.letture(n.p).singleOrNull() ?: throw AssertionError("$dove: ${n.p} non compare una volta sola")
                 assertEquals("$dove: ${n.p}", lettura, n.caselle(lato))
-                assertTrue("$dove: ${n.p} va ${n.dir}", versi.indexOf(n.dir.dr to n.dir.dc) < listOf(2, 4, 8)[livello.ordinal])
+                assertTrue("$dove: ${n.p} va ${n.dir}", versi.indexOf(n.dir.dr to n.dir.dc) < direzioni.getValue(livello))
                 assertTrue("$dove: ${n.p}", n.p.length >= 3 && n.p == lettere(n.testo))
                 assertTrue("$dove: ${n.p} è di un altro tema", note.getValue(n.p).any { if (tema == Tema.MISTO) it.materia != "" else it.materia == tema.name.lowercase() })
                 coperte += lettura
@@ -64,7 +65,26 @@ class CrucipuzzleTest {
                 assertTrue("$dove: $v", s.parole.any { it.caselle(lato).containsAll(lettura) })
             }
         }
-        assertEquals("ogni livello usa tutte le sue direzioni", listOf(2, 4, 8), livelli.map { usate.getValue(it).size })
+        assertEquals("ogni livello usa tutte le sue direzioni", direzioni, usate.mapValues { it.value.size })
+    }
+
+    /** Senza l'elenco davanti si trovano solo parole che si conoscono: una sola, di almeno quattro lettere e non rara. */
+    @Test
+    fun alLivelloEstremoLeParoleSiPossonoScoprire() {
+        val note = contenuti.voci.groupBy { it.risposta }
+        val quante = listOf(8, 10, 12).map { lato ->
+            Tema.entries.flatMap { tema ->
+                (0 until 10).map { seme ->
+                    val s = genera(tema, lato, Livello.ESTREMO, seme)
+                    for (n in s.parole) assertTrue(
+                        "$tema $lato, seme $seme: ${n.testo}",
+                        n.p.length >= 4 && n.testo.length == n.p.length && note.getValue(n.p).any { tema.comprende(it.materia) && it.notorieta <= 2 },
+                    )
+                    s.parole.size
+                }
+            }.sorted().let { it[it.size / 2] }
+        }
+        listOf(12, 16, 24).zip(quante) { atteso, vero -> assertTrue("$quante", vero in atteso - 1..atteso + 1) }
     }
 
     @Test

@@ -190,7 +190,8 @@ private fun Disegno(
                     drawCircle(Colori.Selezione, passo * 0.42f, inizio)
                     drawCircle(Colori.Secondario, passo * 0.42f, inizio, style = tratto)
                 }
-                val finita = mostra || corrente.trovateTutte
+                // Al livello Estremo la chiave si svela solo a chi le ha trovate tutte.
+                val finita = corrente.trovateTutte || mostra && !corrente.senzaElenco
                 if (!finita || piccola) {
                     lasciate().let { (caselle, presenza) -> fascia(caselle, presenza) }
                     fascia(segnate(), 1f)

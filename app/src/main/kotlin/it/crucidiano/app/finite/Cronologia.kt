@@ -61,9 +61,11 @@ fun descrizione(gioco: Gioco, livello: Livello, formato: String?, tema: String?)
     return if (prima.isEmpty()) livello.nome else "$prima, ${livello.nome.lowercase()}"
 }
 
-/** Cosa c'è da notare: "1 aiuto · 3 fuori elenco". */
+/** Cosa c'è da notare: "1 aiuto · 3 fuori elenco"; al livello Estremo "19 su 24 · 3 in più". */
 internal fun Finita.note(): List<String> = listOfNotNull(
-    if (aiuti == 1) "1\u00A0aiuto" else "$aiuti\u00A0aiuti".takeIf { aiuti > 0 }, "$fuori\u00A0fuori\u00A0elenco".takeIf { fuori > 0 },
+    trovate?.let { "$it\u00A0su\u00A0$parole" },
+    if (aiuti == 1) "1\u00A0aiuto" else "$aiuti\u00A0aiuti".takeIf { aiuti > 0 },
+    (if (trovate == null) "$fuori\u00A0fuori\u00A0elenco" else "$fuori\u00A0in\u00A0più").takeIf { fuori > 0 },
 )
 
 internal fun quando(millisecondi: Long): LocalDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(millisecondi), ZoneId.systemDefault())

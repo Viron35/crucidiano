@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -216,6 +217,38 @@ class AppTest {
         tocca("Statistiche")
         regola.waitUntil(5_000) { regola.onAllNodesWithContentDescription("Facile: finite 1", substring = true).fetchSemanticsNodes().size == 1 }
         assertEquals(2, regola.onAllNodesWithText("Ancora nessuna partita finita.").fetchSemanticsNodes().size)
+    }
+
+    @Test fun `al livello Estremo si scoprono le parole e si consegna`() {
+        premi("Crucipuzzle: nuova"); compare("Inizia"); tocca("Cucina"); tocca("8×8"); tocca("Estremo")
+        compare("Senza elenco: le parole le scopri tu, in tutte le direzioni. Più ne trovi, meglio è.")
+        tocca("Inizia"); compare("Trascina dalla prima all’ultima lettera"); compare("Le parole che trovi si scrivono qui.")
+        val schema = (aperte().single().partita as PartitaCrucipuzzle).schema
+        val totale = inLettere(schema.parole.size)
+        fun trova(i: Int) = schema.parole[i].caselle(8).let { trascina(it.first(), it.last(), 8) }
+        for (n in schema.parole) regola.onNodeWithText(n.testo).assertDoesNotExist()
+        regola.onNodeWithContentDescription("Menu").assertDoesNotExist() // la soluzione svelerebbe la chiave
+        regola.onNodeWithText("Consegna").assertIsNotEnabled()
+
+        trova(0); compare("Una parola su $totale"); compare(schema.parole[0].testo)
+        tocca("Aiuto"); compare("Una parola comincia dalla lettera cerchiata")
+        trova(1); compare("Due parole su $totale")
+        regola.activityRule.scenario.recreate(); compare("Due parole su $totale"); compare(schema.parole[1].testo)
+        tocca("Consegna"); compare("Consegnare?"); tocca("Annulla"); compare("Due parole su $totale")
+        tocca("Consegna"); compare("Consegnare?"); regola.onAllNodesWithText("Consegna").let { it[it.fetchSemanticsNodes().lastIndex] }.performClick()
+        compare("CONSEGNATO"); compare("Due parole su $totale"); regola.onNodeWithText("con un aiuto", substring = true).assertExists()
+        regola.onNodeWithText("LA CHIAVE").assertDoesNotExist()
+        regola.onNodeWithText("Mancavano", substring = true).assert(hasText(schema.parole[2].testo, substring = true))
+        regola.waitUntil(5_000) { aperte().isEmpty() }
+        tocca("Prima pagina")
+
+        tocca("Cronologia"); compare("OGGI")
+        regola.onNodeWithText("2\u00A0su\u00A0${schema.parole.size}", substring = true).performClick()
+        compare("Due parole su $totale"); regola.onNodeWithText("Mancavano", substring = true).assertExists(); indietro(); compare("OGGI"); indietro()
+        tocca("Statistiche")
+        regola.waitUntil(5_000) {
+            regola.onAllNodesWithContentDescription("8×8 estremo: finite 1, con tutte le parole 0", substring = true).fetchSemanticsNodes().size == 1
+        }
     }
 
     /** Un cruciverba finito si rilegge toccando caselle e definizioni, ma non si scrive. */

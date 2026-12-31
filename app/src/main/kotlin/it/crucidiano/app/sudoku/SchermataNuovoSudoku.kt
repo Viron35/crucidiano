@@ -49,11 +49,11 @@ fun SchermataNuovoSudoku(
     stato: NuovaPartita<Livello>, onScegli: (Livello) -> Unit, onInizia: () -> Unit, onAnnulla: () -> Unit, onIndietro: () -> Unit,
 ) = Pagina("Nuovo sudoku", onIndietro) {
     Column(Modifier.padding(top = 18.dp).selectableGroup(), Arrangement.spacedBy(10.dp)) {
-        Livello.entries.forEach { livello ->
+        spiegazioni.forEach { (livello, spiega) ->
             Scelta(livello == stato.scelta, { onScegli(livello) }, Modifier.fillMaxWidth(), Alignment.Start) {
                 Testo(livello.nome, Stili.Titolo.copy(fontSize = 21.sp), Modifier.padding(horizontal = 8.dp))
                 Testo(
-                    spiegazioni.getValue(livello), Stili.Corpo, Modifier.padding(start = 8.dp, end = 8.dp, top = 4.dp),
+                    spiega, Stili.Corpo, Modifier.padding(start = 8.dp, end = 8.dp, top = 4.dp),
                     Colori.Secondario,
                 )
             }

@@ -97,14 +97,14 @@ fun <P : Partita> SchermataPartita(
 /** L'intestazione di una partita: livello, cronometro se richiesto e, finché si gioca, il menu. */
 @Composable
 fun IntestazionePartita(
-    titolo: String, partita: Partita, inCorso: Boolean, tempo: (() -> Long)?, onIndietro: () -> Unit, onGuida: () -> Unit, onMenu: () -> Unit,
+    titolo: String, partita: Partita, inCorso: Boolean, tempo: (() -> Long)?, onIndietro: () -> Unit, onGuida: () -> Unit, onMenu: (() -> Unit)?,
 ) = Column {
     Intestazione(titolo, onIndietro, corpo = 22.sp) { // più grande, accanto a "Parole crociate" non ci starebbe il livello
         Etichetta(partita.livello.nome, Modifier.weight(1f).offset(y = 3.dp).seCiSta(primaDi = 12.dp))
         if (inCorso) {
             tempo?.let { Cronometro(it) }
             Interrogativo(onGuida)
-            TrePunti(onMenu)
+            onMenu?.let { TrePunti(it) }
         }
     }
 }

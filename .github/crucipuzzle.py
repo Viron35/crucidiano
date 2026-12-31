@@ -1,8 +1,9 @@
 """Legge un crucipuzzle dallo schermo.
 crucipuzzle.py <schermo.xml>             dove trascinare: "x1 y1 x2 y2 PAROLA", una riga per ogni parola in vista
+crucipuzzle.py <schermo.xml> estremo     lo stesso senza elenco: le quattro parole più lunghe tra quelle note di contenuti/
 crucipuzzle.py <schermo.xml> <segnate>   le lettere che restano tolte quelle righe, cioè la chiave: una per riga
 """
-import re, sys, unicodedata, xml.etree.ElementTree as xml
+import glob, re, sys, unicodedata, xml.etree.ElementTree as xml
 
 nodi = list(xml.parse(sys.argv[1]).iter("node"))
 griglia = next(n for n in nodi if n.get("content-desc").startswith("Griglia. "))
@@ -21,6 +22,16 @@ def cerca(parola):
                 if all(0 <= a < lato and 0 <= b < lato and righe[a][b] == l for (a, b), l in zip(posti, parola)):
                     return f"{centro(*posti[0])} {centro(*posti[-1])}"
 
+
+if sys.argv[2:] == ["estremo"]:
+    note = set()
+    for file in glob.glob("contenuti/parole/*.tsv"):
+        voci = [r.rstrip("\n").split("\t") for r in open(file, encoding="utf8")]
+        cosa, quanto = voci[0].index("risposta"), voci[0].index("notorietà")
+        note |= {v[cosa] for v in voci[1:] if 4 <= len(v[cosa]) <= lato and v[quanto] in "12"}
+    trovate = [(dove, n) for n in sorted(note, key=lambda n: (-len(n), n)) if (dove := cerca(n))]
+    print("\n".join(f"{dove} {n}" for dove, n in trovate[:4]))
+    sys.exit()
 
 if len(sys.argv) > 2:
     posto = lambda x, y: ((int(y) - y1) * lato // (y2 - y1), (int(x) - x1) * lato // (x2 - x1))

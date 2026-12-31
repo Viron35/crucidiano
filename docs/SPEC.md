@@ -31,7 +31,7 @@ Il segno **◆** indica un dettaglio proposto in questa specifica e non ancora d
 | **Partita** | Griglia, comandi, tastiera o tastierino. Cambia con il gioco |
 | **Definizioni** | Solo telefono e solo parole crociate: elenco completo, sale dal basso |
 | **Come si gioca** | La guida del gioco in corso, dal pulsante (?) accanto al menu: regole, comandi e i tre o quattro livelli, con evidenziato quello della partita |
-| **Cronologia** | Le partite finite, dall'ultima, raggruppate per giorno, con il filtro Tutte, Crociate, Crucipuzzle, Sudoku. Ogni riga: gioco, tema, formato, livello, aiuti, parole fuori elenco e tempo |
+| **Cronologia** | Le partite finite, dall'ultima, raggruppate per giorno, con il filtro Tutte, Crociate, Crucipuzzle, Sudoku. Ogni riga: gioco, tema, formato, livello, aiuti, parole fuori elenco e tempo; all'Estremo anche quante parole trovate ("19 su 24") |
 | **Partita finita** | Dalla cronologia: griglia, giorno e ora, tempo e aiuti; con le definizioni nelle parole crociate, chiave e parole nel crucipuzzle. Non si gioca |
 | **Statistiche** | Una sezione per gioco |
 | **Quali tenere?** | Solo importando, se per un gioco le aperte diventano più di cinque |
@@ -46,7 +46,7 @@ Scelte di "Nuova partita": parole crociate = formato e livello; crucipuzzle = te
 - Dalla prima pagina, **Riprendi** apre la partita di quel gioco giocata per ultima (aprirla e basta non conta); **Nuova** apre le scelte; "Altre due aperte" apre l'elenco.
 - Se non ci sono partite aperte, Riprendi non compare. Con 5 partite aperte, Nuova chiede prima quale chiudere.
 - Dalla partita, Indietro torna alla prima pagina senza chiedere nulla: è già tutto salvato.
-- A fine partita, sulla stessa schermata: timbro "Risolto", tempo, aiuti usati, "Nuova" (stesse scelte) e "Prima pagina".
+- A fine partita, sulla stessa schermata: timbro "Risolto" ("Consegnato" all'Estremo, se manca qualche parola), tempo, aiuti usati, "Nuova" (stesse scelte) e "Prima pagina".
 - "Partite aperte" mostra la griglia in piccolo con ciò che è già scritto. Se serve a fare posto a una partita nuova, dopo la chiusura si passa alle scelte.
 - Dalla cronologia una riga con la freccia riapre la partita finita ([esempio approvato](design/bozza-cronologia.jpg)). Nel cruciverba si toccano caselle e definizioni, per rileggerle. Le partite finite prima della 0.8.2 compaiono senza freccia, perché allora lo schema non si conservava.
 - Mentre lo schema si crea compare "Sto componendo lo schema", con "Annulla" se dura più di un secondo.
@@ -93,7 +93,7 @@ Le impostazioni valgono per il dispositivo e non si esportano.
 - **Verifica**: segna con un tratto diagonale le caselle sbagliate, mai quelle vuote. Il segno sparisce quando la casella cambia. Le caselle giuste non si bloccano.
 - **Aiuti**: ciò che scrive l'app compare in carattere da stampa e non si modifica.
 - **Griglia piena ma sbagliata**: l'app avvisa che c'è almeno un errore, senza dire dove ◆.
-- **Mostra soluzione**, nel menu e con conferma: chiude la partita, che non entra nelle statistiche ◆.
+- **Mostra soluzione**, nel menu e con conferma: chiude la partita, che non entra nelle statistiche ◆. All'Estremo non c'è.
 - **Tempo**: scorre solo con la partita in primo piano. Durante la partita lo schermo resta acceso; dopo 5 minuti senza tocchi può spegnersi e il tempo si ferma ◆.
 - **Vibrazione**: parola trovata, cifra in conflitto, partita finita.
 
@@ -160,6 +160,7 @@ Se a una parola manca una definizione del livello scelto si usa la più vicina, 
 | Facile | verso destra, verso il basso |
 | Medio | anche le due diagonali verso destra |
 | Difficile | tutte e 8 |
+| Estremo | tutte e 8, senza elenco: regole in fondo a questo punto |
 
 **Gioco**
 - Trascinamento dalla prima all'ultima lettera o viceversa, agganciato alla direzione più vicina; oppure due tocchi. La parola in corso si legge sopra la griglia; da fermo, lì c'è a che punto si è.
@@ -176,6 +177,14 @@ Se a una parola manca una definizione del livello scelto si usa la più vicina, 
 **Aiuti**: scelta una parola dall'elenco, prima il cerchio sulla lettera iniziale, poi la parola intera. Aprire l'aiuto non costa; i due gradini sulla stessa parola contano come uno. Le parole segnate dall'app hanno l'ovale grigio.
 **Fine**: tutte le parole trovate **e** chiave corretta, in qualsiasi ordine. Se la chiave è piena ma sbagliata, l'app lo dice.
 **Gesto Indietro**: con la navigazione a gesti, trascinare dal bordo vuol dire Indietro. Android lascia escludere solo 200 dp di altezza, meno della griglia, a meno di nascondere la barra di navigazione: durante la partita quindi la barra è nascosta e torna con una passata dal bordo. Per uscire servono due passate, oppure la freccia in alto. La prima volta Android mostra un suo avviso sullo schermo intero, da confermare con un tocco. Con i tre pulsanti non cambia nulla.
+
+**Livello Estremo** (dalla 1.2.0, [esempi approvati](design/bozza-estremo.jpg)): le parole non si sanno, più se ne trovano e meglio è.
+- Le parole da trovare sono singole, di almeno 4 lettere e conosciute (notorietà 1 o 2), perché si possano indovinare. In media sono 12, 16 e 24. Le chiavi sono quelle del Difficile.
+- Sopra la griglia si legge quante sono: "Undici parole su ventiquattro". Sotto, al posto dell'elenco, si scrivono a penna quelle trovate, nell'ordine in cui si trovano; dopo "In più" le parole vere non previste, in verde. Una parola vera contenuta in una da trovare non dà risposta, come negli altri livelli.
+- Al posto delle caselle della chiave c'è "Si svela solo se le trovi tutte". Trovata l'ultima parola la partita finisce da sola, la chiave si illumina e il timbro è "Risolto".
+- **Consegna**, con conferma e solo con almeno una parola trovata: la partita finisce, le parole mancanti si cerchiano in grigio e si leggono per nome, il timbro è "Consegnato". L'app non svela la chiave; le lettere mai coperte però restano lì, e chi vuole la ricava.
+- **Aiuto**: cerchia la prima lettera di una parola mancante a caso, senza dire quale. Ogni cerchio conta come un aiuto.
+- "Mostra soluzione" non c'è, perché svelerebbe la chiave: per vedere le parole si consegna.
 
 ## 6. Sudoku
 
@@ -207,7 +216,7 @@ Se a una parola manca una definizione del livello scelto si usa la più vicina, 
 
 ## 7. Statistiche, esportazione, importazione
 
-**Statistiche**, per gioco e livello: partite finite, tempo medio, tempo migliore, aiuti usati. Per parole crociate e crucipuzzle anche per formato, perché un 9×9 e un 13×13 non hanno tempi confrontabili ◆. Le partite finite si registrano dalla prima tappa giocabile. Compaiono solo le righe con almeno una partita. I pulsanti stanno nel piede della prima pagina, quelli dei file nelle impostazioni.
+**Statistiche**, per gioco e livello: partite finite, tempo medio, tempo migliore, aiuti usati. Per parole crociate e crucipuzzle anche per formato, perché un 9×9 e un 13×13 non hanno tempi confrontabili ◆. Le partite finite si registrano dalla prima tappa giocabile. Compaiono solo le righe con almeno una partita. Il livello Estremo ha una tabella sua, con partite finite, quante volte si sono trovate tutte le parole, record di parole ("19 su 24") e aiuti; i suoi tempi non contano, perché si può consegnare subito. I pulsanti stanno nel piede della prima pagina, quelli dei file nelle impostazioni.
 
 **Esportazione**: un solo file, `crucidiano-2026-12-30.json`, da salvare o condividere (per esempio con Quick Share). Contiene partite aperte, partite concluse e segnalazioni.
 
@@ -270,11 +279,11 @@ tocco → ViewModel → motori: nuovo stato = applica(stato, mossa) → schermo
 | Tabella | Campi |
 |---|---|
 | `partite` | id (UUID), gioco, livello, formato, tema, schema (JSON), stato (JSON), percentuale, tempo, aiuti, creata, aggiornata |
-| `conclusioni` | id della partita, gioco, livello, formato, tema, esito (finita o chiusa), tempo, aiuti, parole fuori elenco, quando; di quelle finite anche schema e stato, per rivederle |
+| `conclusioni` | id della partita, gioco, livello, formato, tema, esito (finita o chiusa), tempo, aiuti, parole fuori elenco, quando; all'Estremo parole trovate e parole da trovare; di quelle finite anche schema e stato, per rivederle |
 | `segnalazioni` | risposta, definizione, quando |
 | `uscite` | risposta, definizione, partita: le definizioni degli ultimi 20 cruciverba, per non ripeterle |
 
-`schema` non cambia mai dopo la creazione; `stato` cambia a ogni mossa. Le impostazioni stanno in DataStore. Ogni modifica alla struttura ha una migrazione con il suo test. La struttura è alla versione 4: la 2, dalla 0.6.0, ha aggiunto `uscite`; la 3, dalla 0.8.0, `segnalazioni`; la 4, dalla 0.8.2, tema, parole fuori elenco, schema e stato delle partite finite.
+`schema` non cambia mai dopo la creazione; `stato` cambia a ogni mossa. Le impostazioni stanno in DataStore. Ogni modifica alla struttura ha una migrazione con il suo test. La struttura è alla versione 5: la 2, dalla 0.6.0, ha aggiunto `uscite`; la 3, dalla 0.8.0, `segnalazioni`; la 4, dalla 0.8.2, tema, parole fuori elenco, schema e stato delle partite finite; la 5, dalla 1.2.0, parole trovate e da trovare.
 
 ### 9.2 Formato degli schemi
 
@@ -426,6 +435,7 @@ Come si verifica: **T** test automatico, **F** fotografia delle schermate, **D**
 | P5 | Trascinamento preciso sul 12×12 del telefono: 20 parole di fila senza selezioni sbagliate né ritorni indietro involontari | D |
 | P6 | Sull'S24 si crea entro 1 secondo | D |
 | P7 | La partita finisce solo con tutte le parole e la chiave giusta, anche se cominciata con la 0.4.0 | T |
+| P8 | All'Estremo le parole da trovare sono singole, note e di almeno 4 lettere, e la partita finisce trovandole tutte o consegnando | T |
 
 ### Parole crociate
 

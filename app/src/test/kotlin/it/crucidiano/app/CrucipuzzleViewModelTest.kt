@@ -6,10 +6,14 @@ import it.crucidiano.app.crucipuzzle.SceltaCrucipuzzle
 import it.crucidiano.app.crucipuzzle.nuovoCrucipuzzle
 import it.crucidiano.app.dati.Creazione
 import it.crucidiano.app.dati.Esito
+import it.crucidiano.app.dati.Finita
 import it.crucidiano.app.dati.partita
+import it.crucidiano.app.finite.Estreme
+import it.crucidiano.app.finite.estreme
 import it.crucidiano.app.partita.Fine
 import it.crucidiano.app.partita.StatoPartita
 import it.crucidiano.app.partita.Vibrazione
+import it.crucidiano.motori.Gioco
 import it.crucidiano.motori.Livello
 import it.crucidiano.motori.crucipuzzle.Mossa
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
@@ -78,6 +82,43 @@ class CrucipuzzleViewModelTest : ConArchivio() {
         assertEquals(Fine(Esito.CHIUSA, 0, 2), modello.aperta().fine)
         assertNull(modello.aperta().partita.stato.aiuto)
         aspetta("registro") { runBlocking { base.partite().conclusioni() }.singleOrNull()?.aiuti == 2 }
+    }
+
+    @Test fun `al livello Estremo si consegna quando si vuole`() {
+        val scelta = SceltaCrucipuzzle(Tema.CUCINA, 8, Livello.ESTREMO)
+        val id = crea(scelta)
+        assertEquals("proposto anche la volta dopo", scelta, runBlocking { impostazioni.ultimoCrucipuzzle.first() })
+        val modello = apri(id)
+        val schema = modello.aperta().partita.schema
+        modello.suggerisci()
+        val suggerita = modello.aperta().partita.stato.aiutate.single()
+        schema.parole[suggerita].caselle(8).let { modello.gioca(Mossa.Traccia(it.first(), it.last())) }
+        assertEquals(Vibrazione.TROVATA, modello.vibrazioni.tryReceive().getOrNull())
+        assertNull(modello.aperta().fine)
+        modello.consegna()
+        assertEquals(Vibrazione.FINE, modello.vibrazioni.tryReceive().getOrNull())
+        assertEquals(Fine(Esito.FINITA, 0, 1), modello.aperta().fine)
+        modello.suggerisci(); modello.consegna(); assertEquals("a partita finita non succede più niente", 1, modello.aperta().partita.aiuti)
+        aspetta("registro") { runBlocking { archivio.finite.first() }.singleOrNull()?.run { listOf(trovate, parole) } == listOf(1, schema.parole.size) }
+        assertEquals("si rivede com'era", modello.aperta().partita, runBlocking { archivio.rivedi(id) })
+        assertTrue("i tempi degli altri livelli non c'entrano", runBlocking { archivio.statistiche.first() }.isEmpty())
+    }
+
+    @Test fun `al livello Estremo l'ultima parola finisce la partita`() {
+        val modello = apri(crea(SceltaCrucipuzzle(Tema.MUSICA, 8, Livello.ESTREMO)))
+        val schema = modello.aperta().partita.schema
+        for (n in schema.parole) { assertNull(modello.aperta().fine); n.caselle(8).let { modello.gioca(Mossa.Traccia(it.first(), it.last())) } }
+        assertEquals(Fine(Esito.FINITA, 0, 0), modello.aperta().fine)
+        aspetta("registro") { runBlocking { archivio.finite.first() }.singleOrNull()?.run { trovate == parole && parole == schema.parole.size } == true }
+    }
+
+    @Test fun `le statistiche del livello Estremo contano le parole`() {
+        fun finita(formato: String, trovate: Int?, parole: Int?, aiuti: Int = 0) =
+            Finita("$formato $trovate", Gioco.CRUCIPUZZLE, if (trovate == null) Livello.MEDIO else Livello.ESTREMO, formato, null, 1, aiuti, 0, 1, true, trovate, parole)
+        val estreme = listOf(
+            finita("12", 20, 24, 2), finita("8", 11, 11), finita("12", 22, 25, 1), finita("10", null, null), finita("8", 12, 12), finita("8", 10, 13, 3),
+        ).estreme()
+        assertEquals(listOf(Estreme("8", 3, 2, 12, 12, 3), Estreme("12", 2, 0, 22, 25, 3)), estreme)
     }
 
     @Test fun `ricorda le scelte, i tempi e le chiavi uscite`() {

@@ -10,7 +10,8 @@ import kotlin.random.Random
 /**
  * Crea un crucipuzzle: nasconde le parole finché restano poche caselle libere, poi cerca una chiave lunga esattamente
  * quanto quelle. Se qualcosa non torna ricomincia da capo. [evita] sono chiavi uscite da poco, da non ripetere finché
- * ce ne sono altre. Restituisce `null` solo se [interrotto].
+ * ce ne sono altre. Restituisce `null` solo se [interrotto]. Al livello Estremo l'elenco non si vede: le parole sono
+ * tutte tra quelle che si possono scoprire da soli.
  */
 fun generaCrucipuzzle(
     archivio: Archivio, tema: Tema, lato: Int, livello: Livello, caso: Random,
@@ -18,7 +19,8 @@ fun generaCrucipuzzle(
 ): SchemaCrucipuzzle? {
     val voci = archivio.voci.filter { tema.comprende(it.materia) }
     val raccolta = Raccolta(
-        voci.filter { it.risposta.length in 3..lato && it.risposta != it.risposta.reversed() }.distinctBy { it.risposta },
+        voci.filter { it.risposta.length in 3..lato && it.risposta != it.risposta.reversed() && (livello != Livello.ESTREMO || it.scopribile) }
+            .distinctBy { it.risposta },
     )
     val chiavi = (if (lato == 8) paroleChiave(voci, livello) else archivio.frasi).let { tutte ->
         val per = { frasi: List<Frase> -> frasi.groupBy { lettere(it.testo).length } }
@@ -37,10 +39,15 @@ fun generaCrucipuzzle(
     return null
 }
 
+/** Una parola sola, non troppo corta e conosciuta da tanti. */
+private val Voce.scopribile get() = risposta.length == testo.length && risposta.length >= MINIMA_FUORI && notorieta <= 2
+
 /** Nella griglia piccola la chiave è una parola del tema, con una definizione adatta al livello. */
-private fun paroleChiave(voci: List<Voce>, livello: Livello): List<Frase> =
-    voci.filter { it.risposta.length in 4..10 && it.notorieta <= livello.ordinal + 1 }
-        .flatMap { v -> v.definizioni[livello].orEmpty().map { Frase(v.testo, it) } }
+private fun paroleChiave(voci: List<Voce>, livello: Livello): List<Frase> {
+    val definite = livello.coerceAtMost(Livello.DIFFICILE)
+    return voci.filter { it.risposta.length in 4..10 && it.notorieta <= definite.ordinal + 1 }
+        .flatMap { v -> v.definizioni[definite].orEmpty().map { Frase(v.testo, it) } }
+}
 
 /** Le parole ordinate per lunghezza e per lettera in ogni posizione: trova in fretta quelle che entrano in uno spazio. */
 private class Raccolta(val voci: List<Voce>) {

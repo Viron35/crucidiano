@@ -62,6 +62,9 @@ data class Conclusione(
     @ColumnInfo(defaultValue = "0") val fuori: Int = 0,
     val schema: String? = null,
     val stato: String? = null,
+    /** Al livello Estremo del crucipuzzle, quante [parole] c'erano e quante ne sono state [trovate]. */
+    val trovate: Int? = null,
+    val parole: Int? = null,
 )
 
 /** Una definizione già vista in un cruciverba. Restano solo quelle delle ultime partite, per non ripeterle subito. */
@@ -76,10 +79,10 @@ data class Segnalazione(val risposta: String, val definizione: String, val quand
 /** Una riga della cronologia: una partita finita, senza lo schema. [riapribile] se lo conserva. */
 data class Finita(
     val id: String, val gioco: Gioco, val livello: Livello, val formato: String?, val tema: String?, val tempo: Long,
-    val aiuti: Int, val fuori: Int, val quando: Long, val riapribile: Boolean,
+    val aiuti: Int, val fuori: Int, val quando: Long, val riapribile: Boolean, val trovate: Int? = null, val parole: Int? = null,
 )
 
-/** Una riga delle statistiche. [tempo] è la somma, [migliore] il più basso. */
+/** Una riga delle statistiche. [tempo] è la somma, [migliore] il più basso. Il livello Estremo ne ha di sue, senza tempi. */
 data class Riepilogo(
     val gioco: Gioco, val livello: Livello, val formato: String?, val finite: Int, val tempo: Long, val migliore: Long, val aiuti: Int,
 )
@@ -105,14 +108,14 @@ interface PartiteDao {
     suspend fun conclusione(id: String): Conclusione?
 
     @Query(
-        "SELECT id, gioco, livello, formato, tema, tempo, aiuti, fuori, quando, stato IS NOT NULL AS riapribile " +
+        "SELECT id, gioco, livello, formato, tema, tempo, aiuti, fuori, quando, stato IS NOT NULL AS riapribile, trovate, parole " +
             "FROM conclusioni WHERE esito = 'FINITA' ORDER BY quando DESC",
     )
     fun finite(): Flow<List<Finita>>
 
     @Query(
         "SELECT gioco, livello, formato, COUNT(*) AS finite, SUM(tempo) AS tempo, MIN(tempo) AS migliore, SUM(aiuti) AS aiuti " +
-            "FROM conclusioni WHERE esito = 'FINITA' GROUP BY gioco, livello, formato",
+            "FROM conclusioni WHERE esito = 'FINITA' AND livello != 'ESTREMO' GROUP BY gioco, livello, formato",
     )
     fun riepiloghi(): Flow<List<Riepilogo>>
 
@@ -188,10 +191,13 @@ interface PartiteDao {
     }
 }
 
-/** Versioni: 1 dalla 0.2.0; 2 dalla 0.6.0, con la tabella `uscite`; 3 dalla 0.8.0, con `segnalazioni`; 4 dalla 0.8.2, con le partite finite da rivedere. */
+/**
+ * Versioni: 1 dalla 0.2.0; 2 dalla 0.6.0, con la tabella `uscite`; 3 dalla 0.8.0, con `segnalazioni`; 4 dalla 0.8.2, con le partite finite da rivedere;
+ * 5 dalla 1.2.0, con le parole trovate al livello Estremo.
+ */
 @Database(
-    entities = [PartitaSalvata::class, Conclusione::class, Uscita::class, Segnalazione::class], version = 4,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
+    entities = [PartitaSalvata::class, Conclusione::class, Uscita::class, Segnalazione::class], version = 5,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5)],
 )
 abstract class BaseDati : RoomDatabase() {
     abstract fun partite(): PartiteDao

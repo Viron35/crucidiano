@@ -319,6 +319,49 @@ abstract class FotografieTest(private val formato: Formato, private val caratter
         SchermataAperte(Gioco.CRUCIPUZZLE, crucipuzzleAperti, false, {}, {}, {})
     }
 
+    @Test fun crucipuzzleNuovoEstremo() = fotografa("estremo-nuovo") {
+        SchermataNuovoCrucipuzzle(NuovaPartita(SceltaCrucipuzzle(Tema.CUCINA, 12, Livello.ESTREMO)), {}, {}, {}, {})
+    }
+
+    @Test fun estremoVuoto() = fotografa("estremo-vuoto") { Crucipuzzle(Aperta(crucipuzzle(Tema.NATURA, 8, Livello.ESTREMO, 0))) }
+
+    /** Quasi alla fine, con la griglia che ha più parole, qualcuna in più e una lettera appena cerchiata. */
+    @Test fun estremoSuggerito() {
+        var stato by mutableStateOf(estremoLungo.trovate(24).conFuori(4))
+        fotografa("estremo-suggerito", prima = {
+            stato = stato.suggeribili.last().let { stato.applica(MossaCrucipuzzle.Suggerisci(it)) }; waitForIdle()
+        }) { Crucipuzzle(Aperta(stato), Impostazioni(cronometro = true)) }
+    }
+
+    @Test fun estremoInCorso() = fotografa("estremo-in-corso", Penna.ROSSA) {
+        Crucipuzzle(Aperta(crucipuzzle(Tema.CUCINA, 12, Livello.ESTREMO, 11).conFuori(2)), Impostazioni(mano = Mano.SINISTRA))
+    }
+
+    @Test fun estremoDaConsegnare() = fotografa("estremo-consegna", prima = { tocca("Consegna") }) {
+        Crucipuzzle(Aperta(crucipuzzle(Tema.CUCINA, 12, Livello.ESTREMO, 19)))
+    }
+
+    @Test fun estremoConsegnato() = fotografa("estremo-consegnato") {
+        Crucipuzzle(Aperta(crucipuzzle(Tema.CUCINA, 12, Livello.ESTREMO, 19).conFuori(3), Fine(Esito.FINITA, 1_123_000, 1)))
+    }
+
+    /** Ne mancano tante: l'elenco scorre e il resto si vede tutto. */
+    @Test fun estremoConsegnatoSubito() = fotografa("estremo-consegnato-subito", Penna.NERA) {
+        Crucipuzzle(Aperta(estremoLungo.trovate(1).conFuori(2), Fine(Esito.FINITA, 3_723_000, 12)))
+    }
+
+    @Test fun estremoRisolto() = fotografa("estremo-risolto") {
+        Crucipuzzle(Aperta(estremoFrase.trovate(99).conFuori(3), Fine(Esito.FINITA, 3_723_000, 2)))
+    }
+
+    @Test fun rivistaEstremo() = fotografa("rivista-estremo") {
+        SchermataRivista(finite[2], crucipuzzle(Tema.CUCINA, 12, Livello.ESTREMO, 19).conFuori(3), Impostazioni(), {}, oggi)
+    }
+
+    @Test fun rivistaEstremoRisolto() = fotografa("rivista-estremo-risolto", Penna.ROSSA) {
+        SchermataRivista(finite[2], estremoFrase.trovate(99), Impostazioni(), {}, oggi)
+    }
+
     @Composable
     private fun Crociate(stato: Aperta<PartitaCrociate>, impostazioni: Impostazioni = Impostazioni()) =
         CrociateAperte(stato, impostazioni, {}, {}, {}, {}, tempo = { 1_123_000 })
@@ -336,6 +379,12 @@ abstract class FotografieTest(private val formato: Formato, private val caratter
 
     @Test fun guidaCrucipuzzle() = fotografa("guida-crucipuzzle", prima = { apriGuida() }) {
         Crucipuzzle(Aperta(crucipuzzle(Tema.CUCINA, 8, Livello.FACILE, 3)))
+    }
+
+    @Test fun guidaEstremo() = fotografa("guida-estremo", prima = { apriGuida() }) { Crucipuzzle(Aperta(crucipuzzle(Tema.CUCINA, 8, Livello.ESTREMO, 3))) }
+
+    @Test fun guidaEstremoSotto() = fotografa("guida-estremo-sotto", Penna.ROSSA, prima = { apriGuida("Senza elenco: le parole") }) {
+        Crucipuzzle(Aperta(crucipuzzle(Tema.CUCINA, 8, Livello.ESTREMO, 3)))
     }
 
     @Test fun guidaCrociate() = fotografa("guida-crociate", prima = { apriGuida() }) { Crociate(Aperta(crociate(9, Livello.FACILE, 6))) }
@@ -442,13 +491,14 @@ abstract class FotografieTest(private val formato: Formato, private val caratter
     private val oggi = LocalDate.of(2026, 12, 31)
     private fun finita(
         giorniFa: Long, ora: Int, gioco: Gioco, livello: Livello, secondi: Int, formato: String? = null, tema: Tema? = null, aiuti: Int = 0,
-        fuori: Int = 0, riapribile: Boolean = true,
+        fuori: Int = 0, riapribile: Boolean = true, trovate: Int? = null, parole: Int? = null,
     ) = Finita(
         "$giorniFa $ora", gioco, livello, formato, tema?.name, secondi * 1000L, aiuti, fuori,
-        oggi.minusDays(giorniFa).atTime(ora, 20).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), riapribile,
+        oggi.minusDays(giorniFa).atTime(ora, 20).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), riapribile, trovate, parole,
     )
     private val finite = listOf(
         finita(0, 14, Gioco.CRUCIPUZZLE, Livello.MEDIO, 252, "10", Tema.NATURA, fuori = 3), finita(0, 9, Gioco.SUDOKU, Livello.DIFFICILE, 1307, aiuti = 2),
+        finita(1, 23, Gioco.CRUCIPUZZLE, Livello.ESTREMO, 1123, "12", Tema.LETTERATURA, aiuti = 1, fuori = 3, trovate = 19, parole = 22),
         finita(1, 21, Gioco.CROCIATE, Livello.MEDIO, 1110, "11", aiuti = 1), finita(1, 12, Gioco.CRUCIPUZZLE, Livello.FACILE, 125, "8", Tema.CUCINA),
         finita(2, 22, Gioco.CROCIATE, Livello.DIFFICILE, 5420, "13", aiuti = 4),
         finita(2, 18, Gioco.CRUCIPUZZLE, Livello.DIFFICILE, 662, "12", aiuti = 1, fuori = 12, riapribile = false),
@@ -472,20 +522,29 @@ abstract class FotografieTest(private val formato: Formato, private val caratter
                 riga(Gioco.CROCIATE, Livello.MEDIO, "11", 8, 1210, 905, 7), riga(Gioco.SUDOKU, Livello.ESPERTO, null, 3, 4999, 3909, 22),
                 riga(Gioco.SUDOKU, Livello.FACILE, null, 31, 402, 211, 1),
             ),
+            emptyList(),
+        ) {}
+    }
+
+    @Test fun statisticheEstremo() = fotografa("statistiche-estremo") {
+        SchermataStatistiche(
+            listOf(Riepilogo(Gioco.CRUCIPUZZLE, Livello.DIFFICILE, "12", 14, 14 * 902_000L, 611_000, 9)),
+            List(3) { finita(it.toLong(), 8, Gioco.CRUCIPUZZLE, Livello.ESTREMO, 900, "8", trovate = 9 + it, parole = 11) } +
+                List(12) { finita(it.toLong(), 9, Gioco.CRUCIPUZZLE, Livello.ESTREMO, 900, "12", aiuti = 1, trovate = 12 + it, parole = 25) },
         ) {}
     }
 
     @Test fun rivistaCrociate() = fotografa("rivista-crociate") {
-        SchermataRivista(finite[4], crociate(9, Livello.MEDIO, 99), Impostazioni(), {}, oggi)
+        SchermataRivista(finite[5], crociate(9, Livello.MEDIO, 99), Impostazioni(), {}, oggi)
     }
 
     @Test fun rivistaCrociateGrandi() = fotografa("rivista-crociate-13", prima = {
         onNodeWithContentDescription("Griglia", substring = true).performTouchInput { click(Offset(width * 0.98f, height * 0.7f)) }
-    }) { SchermataRivista(finite[4], crociate(13, Livello.DIFFICILE, 99), Impostazioni(), {}, oggi) }
+    }) { SchermataRivista(finite[5], crociate(13, Livello.DIFFICILE, 99), Impostazioni(), {}, oggi) }
 
     @Test fun rivistaCrucipuzzle() = fotografa("rivista-crucipuzzle", Penna.ROSSA) {
         val partita = crucipuzzle(Tema.MISTO, 12, Livello.DIFFICILE, 99).conFuori(5)
-        SchermataRivista(finite[5], partita, Impostazioni(), {}, oggi)
+        SchermataRivista(finite[6], partita, Impostazioni(), {}, oggi)
     }
 
     @Test fun rivistaSudoku() = fotografa("rivista-sudoku") {
@@ -553,7 +612,7 @@ abstract class FotografieTest(private val formato: Formato, private val caratter
             val casella = (40..80).first { !p.data(it) }
             p.scrivi(casella, p.schema.giusta(casella) % 9 + 1)
         }
-        private val esempi = Livello.entries.mapIndexed { i, l ->
+        private val esempi = Livello.entries.take(4).mapIndexed { i, l ->
             PartitaAperta("$i", Gioco.SUDOKU, l, 20 * i, nuova(l, i).riempi(10 * i))
         } + PartitaAperta("rovinata", Gioco.SUDOKU, Livello.MEDIO, 40, null)
 
@@ -565,6 +624,13 @@ abstract class FotografieTest(private val formato: Formato, private val caratter
                 nuova.schema.parole.take(trovate).map { it.caselle(lato) }
                     .fold(nuova) { p, c -> p.applica(MossaCrucipuzzle.Traccia(c.first(), c.last())) }
             }
+
+        private fun PartitaCrucipuzzle.trovate(quante: Int) = schema.parole.shuffled(Random(3)).take(quante).map { it.caselle(lato) }
+            .fold(this) { p, c -> p.applica(MossaCrucipuzzle.Traccia(c.first(), c.last())) }
+
+        private val estremi by lazy { (0..40).map { crucipuzzle(Tema.MISTO, 12, Livello.ESTREMO, 0, it) } }
+        private val estremoLungo by lazy { estremi.maxBy { it.schema.parole.size } }
+        private val estremoFrase by lazy { estremi.maxBy { it.schema.chiave.testo.length } }
 
         /** Con le [quante] parole fuori elenco più lunghe. */
         private fun PartitaCrucipuzzle.conFuori(quante: Int) = parole.conosciute().let { note ->

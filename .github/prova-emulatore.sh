@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prova di fumo su emulatore: gioca con l'ultima versione pubblicata, ci installa sopra quella nuova e ricontrolla tutto,
-# prova gli aiuti del sudoku, un crucipuzzle e un cruciverba dall'inizio alla fine, la cronologia, il file con le partite, i
+# prova gli aiuti del sudoku, un crucipuzzle e un cruciverba dall'inizio alla fine, il livello Estremo, la cronologia, il file con le partite, i
 # gesti di Android e l'aggiornamento dall'app, con una copia che si crede vecchia.
 set -Eeuo pipefail
 APK=$1 VECCHIA=$2 PUBBLICATA=$3
@@ -180,6 +180,19 @@ batti() { read -r X Y < <(bordi "content-desc=\"Lettera $1\"" | awk '{print int(
 while read -r L; do batti "$L"; done < "$USCITA/quasi.txt"
 aspetta "Chiave, casella $(wc -l < "$USCITA/quasi.txt"): [A-Z]"; foto 6e-crucipuzzle-chiave
 batti "$ULTIMA"; aspetta 'text="RISOLTO"'; aspetta 'Aiuti usati: 1'; foto 6f-crucipuzzle-risolto
+tocca 'Prima pagina' CRUCIDIANO
+
+# Livello Estremo, senza elenco: qualche parola, un aiuto e la consegna.
+tocca '@Crucipuzzle: nuova' 'text="Inizia"'; tocca '8[^"]*8' 'text="Inizia"'; tocca Estremo 'Senza elenco'
+tocca Inizia 'content-desc="Griglia\.'; aspetta 'Le parole che trovi si scrivono qui'
+python3 .github/crucipuzzle.py "$USCITA/schermo.xml" estremo > "$USCITA/parole.txt"; echo "Estremo: $(cut -d' ' -f5 "$USCITA/parole.txt" | tr '\n' ' ')"
+while read -r A B C D _; do adb shell input swipe "$A" "$B" "$C" "$D" 350 < /dev/null; done < "$USCITA/parole.txt"
+aspetta 'parol[ae] su '; tocca Aiuto 'comincia dalla lettera cerchiata'; foto 6g-estremo
+tocca Consegna 'text="Consegnare?"'
+# Il pulsante della domanda sta più in alto di quello della partita.
+read -r X Y < <(grep -oE 'text="Consegna"[^>]*bounds="[^"]*"' "$USCITA/schermo.xml" | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1 \2 \3 \4/' \
+  | sort -n -k2 | head -1 | awk '{print int(($1+$3)/2), int(($2+$4)/2)}')
+adb shell input tap "$X" "$Y"; aspetta 'text="CONSEGNATO"'; aspetta 'Mancavano '; foto 6g-estremo-consegnato
 tocca 'Prima pagina' CRUCIDIANO
 
 # Cruciverba 13×13 ingrandito, con lo schermo largo 360 dp come sull'S24: trascinando dal bordo si sposta la griglia.

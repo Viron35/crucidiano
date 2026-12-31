@@ -121,7 +121,7 @@ class ArchivioPartiteTest {
     }
 
     /** Criterio C9: le partite cominciate con le versioni precedenti si ritrovano, e le tabelle nuove funzionano. */
-    @Test fun `la base dati delle versioni precedenti si aggiorna senza perdere partite`() = listOf(1, 2, 3).forEach { versione ->
+    @Test fun `la base dati delle versioni precedenti si aggiorna senza perdere partite`() = listOf(1, 2, 3, 4).forEach { versione ->
         base.close(); contesto.deleteDatabase("prova.db")
         fun salvataggio(nome: String) = File("../motori/src/test/resources/$nome").readText()
         val vecchia = JSONObject(File("database/it.crucidiano.app.dati.BaseDati/$versione.json").readText()).getJSONObject("database")
@@ -138,13 +138,13 @@ class ArchivioPartiteTest {
                 "INSERT INTO partite VALUES (?, ?, 'MEDIO', NULL, NULL, ?, ?, 10, 5000, 1, 1, 2)",
                 arrayOf(gioco, gioco, salvataggio("${gioco.lowercase()}-schema-v1.json"), salvataggio("${gioco.lowercase()}-stato-v$stato.json")),
             )
-            db.execSQL("INSERT INTO conclusioni VALUES ('finita', 'SUDOKU', 'FACILE', NULL, 'FINITA', 9000, 0, 3)")
+            db.execSQL("INSERT INTO conclusioni (id, gioco, livello, esito, tempo, aiuti, quando) VALUES ('finita', 'SUDOKU', 'FACILE', 'FINITA', 9000, 0, 3)")
         }
         base = apri()
         archivio = archivio(base.partite())
         assertEquals(partite.map { it.first }.toSet(), aperte().filter { it.partita != null }.map { it.id }.toSet())
         val finita = runBlocking { base.partite().conclusioni() }.single()
-        assertEquals(9000L, finita.tempo); assertEquals(0, finita.fuori); assertNull(finita.schema)
+        assertEquals(9000L, finita.tempo); assertEquals(0, finita.fuori); assertNull(finita.schema); assertNull(finita.parole)
         assertTrue(runBlocking { archivio.definizioniRecenti() }.isEmpty() && runBlocking { archivio.definizioniSegnalate() }.isEmpty())
         val id = runBlocking { (archivio.crea(crociate) as Creazione.Riuscita).id }
         assertEquals(crociate, runBlocking { archivio.leggi(id)!! }.partita())

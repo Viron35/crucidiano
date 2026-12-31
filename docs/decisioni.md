@@ -353,3 +353,17 @@ Dettagli scelti durante lo sviluppo, confermati con la prova:
 | Spegnere le animazioni | Un interruttore solo, acceso, nelle impostazioni (richiesta dell'utente) | Chi non le vuole di solito non ne vuole nessuna, e l'elenco delle impostazioni resta corto | Uno per lettere, ovali e timbro |
 | Figure di crucipuzzle e sudoku in prima pagina | Di nuovo 90 dp sull'S25, fino a 110 dove c'è posto (richiesta dell'utente) | La 0.7.4 le aveva ridotte a 70 per far stare tutto nell'S25 | Farle più grandi e lasciare scorrere la pagina |
 | Livello del crucipuzzle in prima pagina | Accanto al tema, sopra il titolo | Libera la riga che serve alla figura, ed è scritto come nelle parole crociate | Toglierlo |
+
+### 1.2.0: livello Estremo del crucipuzzle (31 dicembre 2026)
+
+Richiesta dell'utente: niente elenco, più parole si trovano e meglio è, la chiave si svela solo trovandole tutte. Regole e aspetto approvati sulle [bozze](design/bozza-estremo.jpg).
+
+| Tema | Scelta | Motivo | Scartate |
+|---|---|---|---|
+| Sotto la griglia | Solo le parole trovate | Scelta dell'utente: non si riceve nessun indizio | Un posto vuoto per ogni parola, lungo quanto le sue lettere: più facile, ma assomiglia di nuovo a un elenco |
+| Parole da trovare | Solo singole, note e di almeno 4 lettere | Una su quattro, negli altri livelli, è corta, doppia o rara: senza elenco nessuno la cercherebbe | Le stesse del Difficile |
+| Quante sono | Si vede | Senza, non si sa se vale la pena continuare | Nasconderlo |
+| Fine | "Consegna" quando si vuole, con le mancanti in grigio | Trovarle tutte può non riuscire: serve un modo per chiudere e vedere quali erano | Tenere la partita aperta finché non si trovano tutte |
+| Aiuto | Solo la prima lettera, senza dire di quale parola | Dire la parola è dare l'elenco | I due gradini degli altri livelli |
+| Mostra soluzione | Non c'è | Svelerebbe la chiave, contro la regola del livello; per le parole basta consegnare | Lasciarla, con la chiave nascosta: sarebbe uguale a "Consegna" |
+| Statistiche | Tabella a parte, con le parole invece dei tempi | Chi consegna subito avrebbe il tempo migliore | Mescolarle con gli altri livelli |

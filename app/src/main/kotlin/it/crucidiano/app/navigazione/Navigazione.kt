@@ -162,7 +162,8 @@ fun Crucidiano(app: CrucidianoApp, impostazioni: ImpostazioniViewModel, partite:
                     }
                     entry<Statistiche> {
                         val statistiche by partite.statistiche.collectAsStateWithLifecycle()
-                        statistiche?.let { SchermataStatistiche(it, indietro) }
+                        val finite by partite.finite.collectAsStateWithLifecycle()
+                        statistiche?.let { s -> finite?.let { SchermataStatistiche(s, it, indietro) } }
                     }
                     entry<Rivista> { chiave ->
                         val finite by partite.finite.collectAsStateWithLifecycle()

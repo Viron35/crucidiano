@@ -68,7 +68,7 @@ class ArchivioImpostazioni(private val dati: DataStore<Preferences>) {
         SceltaCrucipuzzle(
             tema = if (p[CRUCIPUZZLE_TEMA] == A_SORPRESA) null else p[CRUCIPUZZLE_TEMA].voce(Tema.MISTO),
             lato = p[CRUCIPUZZLE_LATO]?.takeIf { it in SchemaCrucipuzzle.MISURE } ?: SchemaCrucipuzzle.MISURE.first(),
-            livello = p[CRUCIPUZZLE_LIVELLO].voce(Livello.FACILE).coerceAtMost(Livello.DIFFICILE),
+            livello = p[CRUCIPUZZLE_LIVELLO].voce(Livello.FACILE).takeIf { it != Livello.ESPERTO } ?: Livello.DIFFICILE,
         )
     }
 

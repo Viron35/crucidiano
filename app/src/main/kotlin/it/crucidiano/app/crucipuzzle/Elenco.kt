@@ -74,7 +74,7 @@ private fun Parola(testo: String, trovata: Boolean, svelata: Boolean, scelta: Bo
 /**
  * Più colonne possibile, fino a quattro, ognuna larga quanto la sua parola più lunga. Si leggono dall'alto in basso.
  */
-private object Colonne : MeasurePolicy {
+internal object Colonne : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val parole = measurables.map { it.measure(Constraints()) }
         val spazio = 12.dp.roundToPx()

@@ -150,6 +150,39 @@ class PartitaTest {
         assertEquals(listOf("TCIC"), finita.fuori)
     }
 
+    private val estrema = leggi(testoSchema.replace("DIFFICILE", "ESTREMO"), Formato.scrivi(StatoCrucipuzzle()))
+
+    @Test
+    fun senzaElencoSiFinisceTrovandoleTutteELaChiaveNonSiScrive() {
+        assertTrue(estrema.senzaElenco && !nuova.senzaElenco)
+        assertEquals("la chiave non si tocca", estrema, estrema.applica(Mossa.ScegliChiave(0)).scrivi("BAGEL"))
+        assertEquals("non c'è una parola da toccare", estrema, estrema.applica(Mossa.ChiediAiuto(0)).applica(Mossa.AvanzaAiuto))
+        val una = estrema.applica(Mossa.Traccia(7, 4))
+        assertEquals(listOf("NOCE") to 100 / 14, una.nomi() to una.percentuale)
+        assertEquals((0..13).toList() - una.stato.trovate, una.mancanti)
+        val tutte = estrema.trovaTutte()
+        assertTrue(tutte.finita)
+        assertEquals(100 to emptyList<Int>(), tutte.percentuale to tutte.mancanti)
+        assertEquals(tutte, Formato.leggi(Gioco.CRUCIPUZZLE, tutte.schemaInTesto(), tutte.statoInTesto()))
+    }
+
+    @Test
+    fun ilSuggerimentoCerchiaUnInizialeAllaVolta() {
+        assertEquals("con l'elenco non serve", emptyList<Int>() to nuova, nuova.suggeribili to nuova.applica(Mossa.Suggerisci(0)))
+        assertEquals((0..13).toList(), estrema.suggeribili)
+        val noce = estrema.schema.parole.indexOfFirst { it.testo == "NOCE" }
+        val una = estrema.applica(Mossa.Suggerisci(noce))
+        assertEquals(listOf(1, setOf(noce), emptySet<Int>()), una.run { listOf(aiuti, stato.aiutate, stato.trovate) })
+        assertEquals("già cerchiata", una, una.applica(Mossa.Suggerisci(noce)))
+        fun inizio(i: Int) = una.schema.parole[i].caselle(8).first()
+        assertEquals("un cerchio sopra un altro non direbbe niente", (0..13).filter { inizio(it) != inizio(noce) }, una.suggeribili)
+        val trovata = una.applica(Mossa.Traccia(7, 4))
+        assertEquals("trovata la parola, da lì ne può cominciare un'altra", (0..13).toList() - noce, trovata.suggeribili)
+        assertEquals("trovata con un aiuto", listOf(1, listOf("NOCE")), listOf(trovata.aiuti, trovata.nomi()))
+        assertEquals(trovata, trovata.applica(Mossa.Suggerisci(noce)))
+        assertEquals(emptyList<Int>(), estrema.trovaTutte().suggeribili)
+    }
+
     @Test
     fun laChiaveSiDivideInParole() {
         assertEquals(listOf(5), nuova.schema.chiave.gruppi)

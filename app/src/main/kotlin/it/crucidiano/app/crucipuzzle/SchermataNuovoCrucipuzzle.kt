@@ -58,6 +58,7 @@ internal val spiegazioni = mapOf(
     Livello.FACILE to "Le parole si leggono verso destra o verso il basso.",
     Livello.MEDIO to "Anche in diagonale, sempre verso destra.",
     Livello.DIFFICILE to "In tutte le direzioni, anche al contrario.",
+    Livello.ESTREMO to "Senza elenco: le parole le scopri tu, in tutte le direzioni. Più ne trovi, meglio è.",
 )
 
 @Composable
@@ -85,7 +86,14 @@ fun SchermataNuovoCrucipuzzle(
     Titolo("Misura")
     Scelte(SchemaCrucipuzzle.MISURE, scelta.lato, { onScegli(scelta.copy(lato = it)) }) { Testo("$it×$it", Stili.Tasto) }
     Titolo("Livello")
-    Scelte(spiegazioni.keys.toList(), scelta.livello, { onScegli(scelta.copy(livello = it)) }) { Testo(it.nome, Stili.Tasto) }
+    BoxWithConstraints {
+        val colonne = if (maxWidth / LocalDensity.current.fontScale < 300.dp) 2 else 4 // "Difficile" ci deve stare intera
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (fila in spiegazioni.keys.chunked(colonne)) {
+                Scelte(fila, scelta.livello, { onScegli(scelta.copy(livello = it)) }) { Testo(it.nome, Stili.Tasto) }
+            }
+        }
+    }
     Testo(spiegazioni.getValue(scelta.livello), Stili.Corpo, Modifier.padding(top = 8.dp), Colori.Secondario)
     Inizia(stato, onInizia, onAnnulla)
 }

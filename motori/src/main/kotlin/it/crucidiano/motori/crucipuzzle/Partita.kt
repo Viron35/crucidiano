@@ -3,6 +3,7 @@ package it.crucidiano.motori.crucipuzzle
 import it.crucidiano.motori.Archivio
 import it.crucidiano.motori.Formato
 import it.crucidiano.motori.Gioco
+import it.crucidiano.motori.Livello
 import it.crucidiano.motori.Partita
 import it.crucidiano.motori.lettere
 import kotlinx.serialization.Serializable
@@ -59,6 +60,8 @@ sealed interface Mossa {
     /** Prima mostra la lettera iniziale, poi segna la parola intera. */
     data object AvanzaAiuto : Mossa
     data object ChiudiAiuto : Mossa
+    /** Senza elenco: cerchia la lettera iniziale di una delle [PartitaCrucipuzzle.suggeribili], senza dire quale parola è. */
+    data class Suggerisci(val parola: Int) : Mossa
 }
 
 data class PartitaCrucipuzzle(
@@ -84,25 +87,41 @@ data class PartitaCrucipuzzle(
     val chiavePiena get() = schema.rimaste.indices.all { scritta(it) != null }
     val chiaveGiusta get() = stato.chiave == lettere(schema.chiave.testo)
 
-    val finita get() = trovateTutte && chiaveGiusta
+    /** Al livello Estremo le parole si scoprono da soli, e la chiave non si scrive: è il premio di chi le trova tutte. */
+    val senzaElenco get() = livello == Livello.ESTREMO
 
-    /** La chiave conta come una parola in più: senza, la partita non è finita. */
+    val finita get() = trovateTutte && (senzaElenco || chiaveGiusta)
+
+    /** La chiave da scrivere conta come una parola in più: senza, la partita non è finita. */
     override val percentuale
-        get() = (stato.trovate.size + if (chiaveGiusta) 1 else 0) * 100 / (schema.parole.size + 1)
+        get() = if (senzaElenco) stato.trovate.size * 100 / schema.parole.size
+        else (stato.trovate.size + if (chiaveGiusta) 1 else 0) * 100 / (schema.parole.size + 1)
+
+    /** Le parole che mancano, dal loro posto nell'elenco. */
+    val mancanti: List<Int> get() = schema.parole.indices.filter { it !in stato.trovate }
+
+    /** Senza elenco, le parole di cui si può ancora cerchiare l'iniziale: non quelle che cominciano dove c'è già un cerchio. */
+    val suggeribili: List<Int>
+        get() {
+            if (!senzaElenco) return emptyList()
+            fun inizio(parola: Int) = schema.parole[parola].let { it.r to it.c }
+            val cerchi = (stato.aiutate - stato.trovate).mapTo(HashSet(), ::inizio)
+            return mancanti.filter { inizio(it) !in cerchi }
+        }
 
     /** Una parola segnata che non è in elenco vale solo se è tra le [conosciute]. */
     fun applica(mossa: Mossa, conosciute: Set<String> = emptySet()): PartitaCrucipuzzle = when (mossa) {
         // Toccare la griglia toglie l'aiuto: serve per andare a cercare la parola.
         is Mossa.Traccia -> con(aiuto = null).traccia(mossa.da, mossa.a, conosciute)
         is Mossa.Tocca -> con(aiuto = null).tocca(mossa.casella, conosciute)
-        is Mossa.ScegliChiave -> con(cursore = mossa.posto, aiuto = null)
+        is Mossa.ScegliChiave -> if (senzaElenco) this else con(cursore = mossa.posto, aiuto = null)
         is Mossa.Lettera -> stato.cursore?.let { scrivi(it, mossa.lettera).con(cursore = dopo(it)) } ?: this
         Mossa.Cancella -> when (val qui = stato.cursore) {
             null -> this
             else -> (if (scritta(qui) != null) qui else (qui - 1).coerceAtLeast(0)).let { scrivi(it, ' ').con(cursore = it) }
         }
         Mossa.ChiudiTastiera -> con(cursore = null)
-        is Mossa.ChiediAiuto -> if (mossa.parola in stato.trovate) this else con(cursore = null, aiuto = mossa.parola)
+        is Mossa.ChiediAiuto -> if (senzaElenco || mossa.parola in stato.trovate) this else con(cursore = null, aiuto = mossa.parola)
         Mossa.AvanzaAiuto -> when (val parola = stato.aiuto) {
             null -> this
             !in stato.aiutate -> copy(stato = stato.copy(aiutate = stato.aiutate + parola))
@@ -111,6 +130,7 @@ data class PartitaCrucipuzzle(
             )
         }
         Mossa.ChiudiAiuto -> con(aiuto = null)
+        is Mossa.Suggerisci -> if (mossa.parola !in suggeribili) this else copy(stato = stato.copy(aiutate = stato.aiutate + mossa.parola))
     }
 
     private fun con(cursore: Int? = stato.cursore, aiuto: Int? = stato.aiuto) =
