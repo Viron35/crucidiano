@@ -93,7 +93,7 @@ Dieci tappe, raggruppate nei cinque blocchi che hai indicato. Ogni tappa finisce
 | Creazione lenta sul telefono | tappe 2, 4, 6 | riserva di schemi preparata in anticipo |
 | Gesto Indietro durante il trascinamento | tappa 4 | margini più larghi; restano i due tocchi |
 | Zoom scomodo sul 13×13 | tappa 6 | vista che parte ingrandita, scelta che avevi scartato ma resta possibile |
-| Minuti gratuiti di GitHub Actions esauriti (circa 2.000 al mese, dato da riconfermare; ogni invio ne usa circa 10) | se gli invii passano i 200 al mese | meno invii, oppure emulatore solo a fine tappa |
+| Minuti gratuiti di GitHub Actions esauriti: 2.000 al mese per tutte le repo private dell'account, più 500 MB per i file temporanei | se GitHub avvisa che stanno finendo (successo il 31 dicembre 2026) | su GitHub solo emulatore, firma e pubblicazione, e solo per una versione nuova: circa 27 minuti invece di 37 |
 | Installazione più complicata dal 2027 | quando Google estende le nuove regole | vale anche per gli aggiornamenti dall'app; resta libera l'installazione dal PC con ADB |
 
 ## Dopo la 1.0

@@ -43,5 +43,6 @@ Fase 4, tappe da 1 a 8 di 10 approvate (fino alla 0.8.0): sudoku e crucipuzzle c
 - I test di `app` rifanno le fotografie in `app/build/fotografie`: guardale dopo ogni modifica alla UI. `FotografieTest` controlla da solo i testi tagliati; ogni schermata nuova va aggiunta lì.
 - L'SDK sta in `/opt/android-sdk`. L'emulatore qui non funziona (manca KVM): gira in GitHub Actions con `.github/prova-emulatore.sh`, e le sue foto stanno nel registro del job, in base64, sulle righe `FOTO <nome>`.
 - Si lavora e si pubblica dal ramo `claude/…`. `main` si aggiorna a ogni tappa approvata dall'utente.
-- Per pubblicare un APK aumenta `versionCode` e `versionName` in `app/build.gradle.kts`: GitHub Actions firma e crea la Release.
+- Per pubblicare un APK aumenta `versionCode` e `versionName` in `app/build.gradle.kts`: GitHub Actions prova sull'emulatore, firma e crea la Release. Ogni pubblicazione costa circa 27 dei minuti gratuiti di Actions, un invio senza versione nuova uno solo: raggruppa le correzioni in poche versioni.
+- GitHub non ripete né test né lint: prima di ogni invio che tocca il codice eseguili tutti qui, sul codice che stai per inviare.
 - Se Maven Central risponde 429 usa la copia di Google: `/root/.gradle/init.d/copia-maven-central.gradle`.

@@ -16,7 +16,7 @@ Raccolte nella Fase 2, una sessione alla volta. Motivi e dati di partenza in [re
 | Backup automatico di Android | **Disattivato** | Tutto resta sul dispositivo | Attivo su Google Drive (era il consigliato) |
 | Statistiche | Essenziali, per gioco e livello: partite finite, tempo medio, tempo migliore, aiuti usati | Utili senza creare obblighi | Storico delle partite (poi richiesto: tappa 9), nessuna statistica |
 | Cronometro | Nascosto, attivabile dalle impostazioni; il tempo si misura comunque | Nessuna pressione durante il gioco | Visibile, nessun tempo |
-| Firma dell'APK | GitHub Actions compila, esegue i test e firma; la chiave sta nei segreti della repo | Automatico e sempre con la stessa chiave | Firma manuale sul PC |
+| Firma dell'APK | GitHub Actions compila, prova e firma; la chiave sta nei segreti della repo | Automatico e sempre con la stessa chiave | Firma manuale sul PC |
 | Installazione | APK scaricato e aperto sul dispositivo | Niente cavo né PC | ADB dal PC, che resta il piano B per il 2027 |
 | Dispositivo di riferimento | Telefono: si progetta e si prova per primo | Lo spazio stretto è il vincolo più difficile | Tablet, in parti uguali |
 | Mano | Disposizione per destri, con opzione per invertirla | Copre entrambi i casi | Solo destra, sinistra predefinita |
@@ -330,3 +330,9 @@ Dettagli scelti durante lo sviluppo, da confermare con la prova:
 | File di un'app più nuova | Sempre rifiutato, con l'invito ad aggiornare | Aggiornare è un tocco; indovinare cosa è compatibile no | Provare a leggerlo |
 | Partite di troppo, importando | Quelle del file non scelte restano solo sull'altro dispositivo | Chiuderle qui le chiuderebbe anche là, allo scambio successivo | Chiuderle tutte |
 | Partita più recente | Conta l'ultimo tocco, non l'ultima apertura | Guardare una partita vecchia sul tablet non deve cancellare i progressi del telefono | Ultima apertura |
+
+### Minuti di GitHub (31 dicembre 2026)
+
+| Tema | Scelta | Motivo | Scartate |
+|---|---|---|---|
+| Lavoro su GitHub Actions | Solo emulatore, firma e pubblicazione, quando c'è una versione nuova. Test e lint si eseguono prima dell'invio, e fotografie e rapporti non si caricano più | I minuti gratuiti stavano finendo e i file temporanei erano a 4,2 GB sui 500 MB inclusi. Si perde il secondo controllo indipendente dei test | Continuare come prima; rendere pubblica la repo, che contiene il CSV; firmare fuori da GitHub |
