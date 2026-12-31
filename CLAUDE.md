@@ -4,7 +4,7 @@ App Android personale con parole crociate, crucipuzzle e sudoku, in stile giorna
 
 ## Stato
 
-Fase 4, tappe da 1 a 8 di 10 approvate (fino alla 0.8.0): sudoku e crucipuzzle completi, aggiornamento dall'app, parole crociate complete con 2.031 parole corte dal CSV, guida "Come si gioca". Da approvare: parole fuori elenco (0.8.2) e tappa 9 (0.9.0), con cronologia, statistiche e file delle partite. Specifica approvata il 30 dicembre 2026. Aggiorna questa sezione a ogni tappa conclusa.
+Fase 4, tappe da 1 a 9 di 10 approvate (fino alla 0.9.0): i tre giochi completi con guida, aiuti e verifica, parole fuori elenco nel crucipuzzle, 2.031 parole corte dal CSV, aggiornamento dall'app, cronologia, statistiche e file delle partite. In corso la tappa 10, versione 1.0. Specifica approvata il 30 dicembre 2026. Aggiorna questa sezione a ogni tappa conclusa.
 
 ## Dove guardare
 

@@ -321,7 +321,7 @@ Chieste dall'utente dopo aver trovato in un crucipuzzle RENNA, RUTTO, NEO, RING,
 | Cronologia | Elenco a righe, per giorno, con filtro | Scelta dell'utente sulle [bozze](design/bozza-cronologia.jpg): circa otto partite per schermata | Righe con la figura della griglia: più riconoscibili, ma cinque per schermata |
 | Partite finite | Si riaprono, in sola lettura | Un crucipuzzle finito e chiuso per sbaglio non si poteva più guardare. Mille partite occupano meno di 12 MB | Conservarne solo i dati |
 
-Dettagli scelti durante lo sviluppo, da confermare con la prova:
+Dettagli scelti durante lo sviluppo, confermati con la prova:
 
 | Tema | Scelta | Motivo | Scartate |
 |---|---|---|---|
