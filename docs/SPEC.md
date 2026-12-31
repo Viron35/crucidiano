@@ -61,7 +61,8 @@ Riferimenti visivi: [telefono](design/telefono.jpg), [tablet](design/tablet.jpg)
 | Sudoku | griglia, comandi, tastierino a due file | griglia, comandi, tastierino | griglia da un lato, comandi, tastierino 3×3 e spiegazione dell'aiuto dall'altro |
 
 - La disposizione dipende dallo spazio: sotto 600 dp di larghezza è "telefono"; sopra, conta se la finestra è più alta o più larga.
-- La prima pagina sta tutta nello schermo, anche con cinque partite per gioco e le barre di Android: "Altre due aperte" sta accanto alla figura e, se lo schermo è basso, le figure si stringono e sul telefono "Riprendi" e "Nuova" si affiancano. Scorre solo con il carattere di sistema ingrandito.
+- La prima pagina sta tutta nello schermo, anche con cinque partite per gioco e le barre di Android: sul telefono "Riprendi" e "Nuova" sono affiancati e un po' più bassi, sul tablet si stringono le figure se lo schermo è basso. Scorre solo con il carattere di sistema ingrandito.
+- "Altre due aperte" sta sopra i pulsanti; nelle parole crociate, sul telefono, sotto il testo. È un collegamento: quando si tocca non mostra nessun riquadro.
 - Il telefono resta in verticale ◆. Il tablet ruota liberamente e la partita resta identica: casella selezionata, zoom, pannelli.
 - **Comandi** (annulla, ripeti, verifica, aiuto): sul telefono stanno tra la griglia e la tastiera, vicini al pollice ([bozza](design/comandi.jpg)). Nella prima bozza quello spazio era vuoto e Aiuto stava in alto ◆. Nelle parole crociate sul telefono si aggiunge "Elenco"; sul tablet orizzontale stanno sotto i due elenchi.
 - **Penna o matita**, nel sudoku: due pulsanti affiancati sopra il tastierino, ognuno scritto con il suo strumento; quello attivo ha il bordo spesso. Nel tastierino il decimo tasto è "Canc".

@@ -1,5 +1,6 @@
 package it.crucidiano.app.prima
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -153,13 +155,8 @@ fun PrimaPagina(aperte: List<PartitaAperta>, uscite: Uscite) {
         val disposizione = Disposizione.per(maxWidth, maxHeight)
         val margine = if (disposizione == Disposizione.TELEFONO) 16.dp else 34.dp
         val carattere = LocalDensity.current.fontScale
-        // Quanto chiede la pagina con una partita aperta per gioco. Se non c'è, si stringono le figure, mai i testi.
-        val chiesta = when (disposizione) {
-            Disposizione.TELEFONO -> 780.dp
-            Disposizione.TABLET_VERTICALE -> 1160.dp
-            Disposizione.TABLET_ORIZZONTALE -> 640.dp
-        }
-        val stretta = maxHeight < chiesta * carattere
+        // Un tablet con le barre di Android può essere più basso di quanto chiede la pagina: si stringono le figure, mai i testi.
+        val stretta = maxHeight < (if (disposizione == Disposizione.TABLET_VERTICALE) 1160.dp else 680.dp) * carattere
         Column(
             Modifier
                 .verticalScroll(rememberScrollState())
@@ -170,12 +167,12 @@ fun PrimaPagina(aperte: List<PartitaAperta>, uscite: Uscite) {
             when (disposizione) {
                 Disposizione.TELEFONO -> {
                     Testata(corpo = 43.dp, motto = 14.sp)
-                    val aria = if (stretta) 10.dp else 14.dp
-                    Apertura(articoli.getValue(Gioco.CROCIATE), titolo = 39.sp, casella = 23.dp, corpo = 15.sp, aria = aria)
+                    // Misure prese sull'S25, il più basso: con cinque partite per gioco la pagina ci sta tutta.
+                    Apertura(articoli.getValue(Gioco.CROCIATE), titolo = 39.sp, casella = 23.dp, corpo = 15.sp, aria = 9.dp)
                     Filetto()
                     DueColonne(
-                        articoli, titolo = 25.sp, casella = if (stretta) 14.dp else 17.dp, corpo = 14.5.sp, spazio = 12.dp, aria = aria,
-                        affiancati = stretta && carattere <= 1.1f, // più grande, "Riprendi" non ci starebbe
+                        articoli, titolo = 25.sp, casella = 14.dp, corpo = 14.5.sp, spazio = 12.dp, aria = 9.dp,
+                        affiancati = carattere <= 1.1f, // più grande, "Riprendi" non ci starebbe
                     )
                 }
                 Disposizione.TABLET_VERTICALE -> {
@@ -186,7 +183,7 @@ fun PrimaPagina(aperte: List<PartitaAperta>, uscite: Uscite) {
                 }
                 Disposizione.TABLET_ORIZZONTALE -> {
                     Testata(corpo = 78.dp, motto = 19.sp)
-                    TreColonne(articoli, casella = if (stretta) 28.dp else 34.dp)
+                    TreColonne(articoli, grande = if (stretta) 52.dp else 56.dp, casella = if (stretta) 28.dp else 34.dp)
                 }
             }
             Filetto()
@@ -229,11 +226,11 @@ private fun Apertura(articolo: Articolo, titolo: TextUnit, casella: Dp, corpo: T
             Miniatura(articolo.figura, casella)
             Column(Modifier.weight(1f)) {
                 Testo(articolo.testo, Stili.Corpo.copy(fontSize = corpo))
-                Altre(articolo)
                 if (largo) articolo.azioni?.let { Azioni(it, affiancati = false, Modifier.weight(1f)) }
+                else articolo.azioni?.let { Altre(it) }
             }
         }
-        if (!largo) articolo.azioni?.let { Pulsanti(it, Modifier.padding(top = 12.dp)) }
+        if (!largo) articolo.azioni?.let { Pulsanti(it, Modifier.padding(top = 10.dp), bassi = true) }
     }
 }
 
@@ -256,10 +253,10 @@ private fun ColumnScope.DueColonne(
 }
 
 @Composable
-private fun ColumnScope.TreColonne(articoli: Map<Gioco, Articolo>, casella: Dp) {
+private fun ColumnScope.TreColonne(articoli: Map<Gioco, Articolo>, grande: Dp, casella: Dp) {
     Row(Modifier.fillMaxWidth().weight(1f)) {
         Colonna(
-            articoli.getValue(Gioco.CROCIATE), 56.sp, 56.dp, 19.sp, Modifier.weight(1.9f).padding(end = 26.dp, top = 14.dp, bottom = 14.dp),
+            articoli.getValue(Gioco.CROCIATE), 56.sp, grande, 19.sp, Modifier.weight(1.9f).padding(end = 26.dp, top = 14.dp, bottom = 14.dp),
             affiancati = true, larga = true,
         )
         FilettoVerticale()
@@ -284,45 +281,50 @@ private fun Colonna(
     Etichetta(articolo.occhiello)
     Testo(articolo.titolo, Stili.Titolo.copy(fontSize = titolo), Modifier.padding(top = 5.dp, bottom = 9.dp))
     if (larga) {
-        Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-            figura()
-            Column { testo(); Altre(articolo) }
-        }
+        Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) { figura(); testo() }
     } else {
-        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            figura()
-            Altre(articolo, Modifier.weight(1f))
-        }
-        Spacer(Modifier.height(10.dp))
+        figura()
+        Spacer(Modifier.height(8.dp))
         testo()
     }
     articolo.azioni?.let { Azioni(it, affiancati, Modifier.weight(1f), stretti = !larga) }
 }
 
-/** "Altre due aperte" sta accanto alla figura, dove il posto c'è sempre: così quando compare non allunga la pagina. */
+/** "Altre due aperte": si tocca come un collegamento, senza il riquadro che i pulsanti mostrano quando sono premuti. */
 @Composable
-private fun Altre(articolo: Articolo, modifier: Modifier = Modifier) {
-    articolo.azioni?.altre?.let { (testo, apri) -> Voce(testo, apri, modifier, Stili.Collegamento) }
+private fun Altre(azioni: Azioni) {
+    azioni.altre?.let { (testo, apri) ->
+        // Il tocco vale comunque su 48 dp: Android allarga da solo le zone più piccole.
+        Testo(
+            testo, Stili.Collegamento,
+            Modifier.clickable(interactionSource = null, indication = null, role = Role.Button, onClick = apri).padding(top = 4.dp, bottom = 2.dp),
+        )
+    }
 }
 
 /** I pulsanti stanno in fondo alla colonna, alla stessa altezza in tutti gli articoli. */
 @Composable
 private fun Azioni(azioni: Azioni, affiancati: Boolean, modifier: Modifier, stretti: Boolean = false) {
-    Column(modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.spacedBy(8.dp, Alignment.Bottom)) {
-        if (affiancati) return@Column Pulsanti(azioni, stretti = stretti)
+    Column(modifier.fillMaxWidth().padding(top = 6.dp), Arrangement.spacedBy(8.dp, Alignment.Bottom)) {
+        Altre(azioni)
+        if (affiancati) return@Column Pulsanti(azioni, stretti = stretti, bassi = stretti)
         azioni.riprendi?.let { Pulsante("Riprendi", it, Modifier.fillMaxWidth().voce(azioni, "riprendi"), principale = true) }
         Pulsante("Nuova", azioni.nuova, Modifier.fillMaxWidth().voce(azioni, "nuova"), principale = azioni.riprendi == null)
     }
 }
 
-/** I pulsanti affiancati. In una colonna stretta "Riprendi", più lungo, prende un po' di spazio a "Nuova". */
+/**
+ * I pulsanti affiancati. In una colonna stretta "Riprendi", più lungo, prende un po' di spazio a "Nuova". Quelli [bassi]
+ * lasciano il posto ad "Altre due aperte"; il tocco vale comunque su 48 dp.
+ */
 @Composable
-private fun Pulsanti(azioni: Azioni, modifier: Modifier = Modifier, stretti: Boolean = false) =
+private fun Pulsanti(azioni: Azioni, modifier: Modifier = Modifier, stretti: Boolean = false, bassi: Boolean = false) =
     Row(modifier.fillMaxWidth(), Arrangement.spacedBy(if (stretti) 8.dp else 10.dp)) {
+        val altezza = if (bassi) Modifier.heightIn(max = 40.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)) else Modifier
         azioni.riprendi?.let {
-            Pulsante("Riprendi", it, Modifier.weight(if (stretti) 1.3f else 1f).voce(azioni, "riprendi"), principale = true)
+            Pulsante("Riprendi", it, altezza.weight(if (stretti) 1.3f else 1f).voce(azioni, "riprendi"), principale = true)
         }
-        Pulsante("Nuova", azioni.nuova, Modifier.weight(1f).voce(azioni, "nuova"), principale = azioni.riprendi == null)
+        Pulsante("Nuova", azioni.nuova, altezza.weight(1f).voce(azioni, "nuova"), principale = azioni.riprendi == null)
     }
 
 /** Letti ad alta voce, i pulsanti dei tre giochi sarebbero uguali. */

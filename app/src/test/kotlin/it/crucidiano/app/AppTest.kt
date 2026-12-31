@@ -271,6 +271,9 @@ class AppTest {
     /** Criterio C4, visto dallo schermo. */
     @Test fun `con cinque partite aperte Nuova chiede quale chiudere`() {
         runBlocking { repeat(5) { archivio.crea(PartitaSudoku(generaSudoku(Livello.FACILE, Random(it))!!)) } }
+        tocca("Altre quattro aperte")
+        compare("Sudoku aperti")
+        indietro()
         compare("Altre quattro aperte")
         val prima = aperte()
         premi("Sudoku: nuova")
