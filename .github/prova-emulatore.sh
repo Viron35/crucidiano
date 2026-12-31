@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prova di fumo su emulatore: gioca con l'ultima versione pubblicata, ci installa sopra quella nuova e ricontrolla tutto,
-# prova gli aiuti del sudoku, un crucipuzzle e un cruciverba dall'inizio alla fine, i gesti di Android e l'aggiornamento
-# dall'app, con una copia che si crede vecchia.
+# prova gli aiuti del sudoku, un crucipuzzle e un cruciverba dall'inizio alla fine, la cronologia, il file con le partite, i
+# gesti di Android e l'aggiornamento dall'app, con una copia che si crede vecchia.
 set -Eeuo pipefail
 APK=$1 VECCHIA=$2 PUBBLICATA=$3
 USCITA=emulatore
@@ -228,6 +228,21 @@ aspetta 'text="RISOLTO"'; aspetta 'Aiuti usati: 1'; foto 7g-cruciverba-risolto
 tocca 'Prima pagina' CRUCIDIANO
 tocca Impostazioni 'text="Rossa"'; scorri 'Definizioni segnalate: 1'
 tocca 'Definizioni segnalate: 1' 'text="Riammetti"'; foto 7h-segnalate
+adb shell input keyevent BACK; aspetta 'Definizioni segnalate: 1'; adb shell input keyevent BACK; aspetta CRUCIDIANO
+tocca Cronologia 'text="OGGI"'; aspetta '9×9, '; foto 7i-cronologia
+tocca '9×9, [^"]*' 'content-desc="Griglia, '; aspetta 'text="Oggi alle'; foto 7j-rivista
+adb shell input keyevent BACK; aspetta 'text="OGGI"'; adb shell input keyevent BACK; aspetta CRUCIDIANO
+tocca Statistiche 'content-desc="9×9 [^"]*: finite 1'; foto 7k-statistiche; adb shell input keyevent BACK
+
+# Le partite in un file, passando dalle schermate vere di Android; poi l'app si disinstalla, e il file le riporta.
+file_partite() { tocca Impostazioni 'text="Rossa"'; scorri 'text="Aggiornamenti"'; } # così si vede anche l'esito, sotto i pulsanti
+file_partite; tocca 'Salva in un file' 'text="[Ss][Aa][Vv][Ee]"'; foto 8a-dove-salvare
+tocca '[Ss][Aa][Vv][Ee]' 'text="Salvato: '; foto 8b-salvato
+adb uninstall "$APP" > /dev/null; adb install prova.apk; apri
+file_partite; tocca 'Importa da un file' 'text="crucidiano-'; foto 8c-quale-file
+tocca 'crucidiano-[^"]*' 'text="Importate dal file: '; foto 8d-importato
+adb shell input keyevent BACK; aspetta CRUCIDIANO; aspetta 'content-desc="Sudoku: riprendi"'
+tocca Cronologia 'text="OGGI"'; aspetta '9×9, '; foto 8e-cronologia-ritrovata
 
 # Aggiornamento dall'app: scarica davvero l'ultima versione pubblicata e la passa ad Android; senza rete deve dirlo.
 adb uninstall "$APP" > /dev/null; adb install vecchia.apk
@@ -269,4 +284,4 @@ adb logcat -d -b main,system,crash > "$USCITA/android.log"
 if grep -E "ANR in $APP|Process: $APP|>>> $APP <<<" "$USCITA/android.log"; then
   echo "Crucidiano si è bloccato o arrestato"; grep -A30 "Process: $APP" "$USCITA/android.log" || true; exit 1
 fi
-echo "Tutto bene: aggiornamento dalla versione pubblicata, impostazioni, sudoku, aiuti, crucipuzzle, cruciverba, gesti e ricerca di aggiornamenti."
+echo "Tutto bene: aggiornamento dalla versione pubblicata, impostazioni, sudoku, aiuti, crucipuzzle, cruciverba, cronologia, statistiche, file delle partite, gesti e ricerca di aggiornamenti."

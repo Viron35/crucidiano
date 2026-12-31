@@ -79,7 +79,7 @@ fun Pulsante(
     val tocco = remember { MutableInteractionSource() }
     val premuto by tocco.collectIsPressedAsState()
     val fondo = when {
-        principale -> if (premuto) Colori.Secondario else Colori.Inchiostro
+        principale && attivo -> if (premuto) Colori.Secondario else Colori.Inchiostro
         else -> if (premuto) Colori.Selezione else Color.Transparent
     }
     Box(
@@ -91,7 +91,7 @@ fun Pulsante(
             .padding(horizontal = 5.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Testo(testo, Stili.Tasto, colore = if (principale) Colori.Carta else if (attivo) Colori.Inchiostro else Colori.Secondario)
+        Testo(testo, Stili.Tasto, colore = if (!attivo) Colori.Secondario else if (principale) Colori.Carta else Colori.Inchiostro)
     }
 }
 

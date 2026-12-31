@@ -15,6 +15,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -24,6 +26,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
@@ -34,6 +37,9 @@ import it.crucidiano.app.aggiornamento.SezioneAggiornamenti
 import it.crucidiano.app.aspetto.LocalPenna
 import it.crucidiano.app.aspetto.Penna
 import it.crucidiano.app.aspetto.carta
+import it.crucidiano.app.copia.AzioniCopia
+import it.crucidiano.app.copia.SchermataTroppe
+import it.crucidiano.app.copia.StatoCopia
 import it.crucidiano.app.crociate.CrociateAperte
 import it.crucidiano.app.crociate.SceltaCrociate
 import it.crucidiano.app.crociate.SchermataNuoveCrociate
@@ -42,8 +48,15 @@ import it.crucidiano.app.crucipuzzle.CrucipuzzleAperto
 import it.crucidiano.app.crucipuzzle.SceltaCrucipuzzle
 import it.crucidiano.app.crucipuzzle.SchermataNuovoCrucipuzzle
 import it.crucidiano.app.dati.Esito
+import it.crucidiano.app.dati.Finita
+import it.crucidiano.app.dati.Importazione
 import it.crucidiano.app.dati.PartitaAperta
+import it.crucidiano.app.dati.PartitaSalvata
+import it.crucidiano.app.dati.Riepilogo
 import it.crucidiano.app.dati.Segnalazione
+import it.crucidiano.app.finite.SchermataCronologia
+import it.crucidiano.app.finite.SchermataRivista
+import it.crucidiano.app.finite.SchermataStatistiche
 import it.crucidiano.app.impostazioni.Impostazioni
 import it.crucidiano.app.impostazioni.Mano
 import it.crucidiano.app.impostazioni.Pagina
@@ -83,6 +96,8 @@ import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlin.random.Random
 import it.crucidiano.motori.crociate.Mossa as MossaCrociate
 import it.crucidiano.motori.crucipuzzle.Mossa as MossaCrucipuzzle
@@ -400,8 +415,79 @@ abstract class FotografieTest(private val formato: Formato, private val caratter
     private fun ComposeContentTestRule.tocca(comando: String) { onAllNodesWithText(comando).fetchSemanticsNodes().let { if (it.isNotEmpty()) onAllNodesWithText(comando)[0].performClick() } }
 
     @Test fun impostazioni() = fotografa("impostazioni", Penna.ROSSA) {
-        SchermataImpostazioni(Impostazioni(Penna.ROSSA), Aggiornamento.Fermo, {}, {}, segnalate = 2, {}, {}, {})
+        SchermataImpostazioni(Impostazioni(Penna.ROSSA), Aggiornamento.Fermo, {}, {}, StatoCopia.Ferma, AzioniCopia(), null, segnalate = 2, {}, {}, {})
     }
+
+    @Test fun impostazioniDopoImportazione() = fotografa("impostazioni-importate", prima = { onNodeWithText("Importate dal file", substring = true).performScrollTo() }) {
+        SchermataImpostazioni(
+            Impostazioni(), Aggiornamento.Fermo, {}, {},
+            StatoCopia.Detto("Importate dal file: 2 partite aperte, 14 partite finite, una definizione segnalata."), AzioniCopia(),
+            LocalDate.of(2026, 11, 25).atTime(14, 20).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), segnalate = 0, {}, {}, {},
+        )
+    }
+
+    @Test fun qualiTenere() = fotografa("quali-tenere", prima = { onNodeWithText("Medio, all’80%", substring = true).performClick() }) {
+        fun aperta(i: Int, gioco: Gioco, livello: Livello, percento: Int, formato: String? = null, tema: Tema? = null) =
+            PartitaSalvata("$gioco$i", gioco, livello, formato, tema?.name, "", "", percento, creata = 0, aggiornata = -i.toLong())
+        val sudoku = List(7) { aperta(it, Gioco.SUDOKU, Livello.entries[it % 4], 95 - 15 * it) }
+        val crucipuzzle = List(6) { aperta(it, Gioco.CRUCIPUZZLE, Livello.DIFFICILE, 90 - 8 * it, "12", Tema.entries[it]) }
+        SchermataTroppe(Importazione.Troppe(sudoku + crucipuzzle, setOf("SUDOKU0", "SUDOKU3", "CRUCIPUZZLE1")), {}, {})
+    }
+
+    private val oggi = LocalDate.of(2026, 12, 31)
+    private fun finita(
+        giorniFa: Long, ora: Int, gioco: Gioco, livello: Livello, secondi: Int, formato: String? = null, tema: Tema? = null, aiuti: Int = 0,
+        fuori: Int = 0, riapribile: Boolean = true,
+    ) = Finita(
+        "$giorniFa $ora", gioco, livello, formato, tema?.name, secondi * 1000L, aiuti, fuori,
+        oggi.minusDays(giorniFa).atTime(ora, 20).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), riapribile,
+    )
+    private val finite = listOf(
+        finita(0, 14, Gioco.CRUCIPUZZLE, Livello.MEDIO, 252, "10", Tema.NATURA, fuori = 3), finita(0, 9, Gioco.SUDOKU, Livello.DIFFICILE, 1307, aiuti = 2),
+        finita(1, 21, Gioco.CROCIATE, Livello.MEDIO, 1110, "11", aiuti = 1), finita(1, 12, Gioco.CRUCIPUZZLE, Livello.FACILE, 125, "8", Tema.CUCINA),
+        finita(2, 22, Gioco.CROCIATE, Livello.DIFFICILE, 5420, "13", aiuti = 4),
+        finita(2, 18, Gioco.CRUCIPUZZLE, Livello.DIFFICILE, 662, "12", aiuti = 1, fuori = 12, riapribile = false),
+        finita(2, 8, Gioco.SUDOKU, Livello.ESPERTO, 3909, riapribile = false),
+    )
+
+    @Test fun cronologia() = fotografa("cronologia") { SchermataCronologia(finite, {}, {}, oggi) }
+
+    @Test fun cronologiaVuota() = fotografa("cronologia-vuota") { SchermataCronologia(emptyList(), {}, {}, oggi) }
+
+    @Test fun cronologiaInFondo() = fotografa("cronologia-in-fondo", prima = {
+        onNode(hasScrollToIndexAction()).performScrollToIndex(finite.size + 3)
+    }) { SchermataCronologia(finite, {}, {}, oggi) }
+
+    @Test fun statistiche() = fotografa("statistiche") {
+        fun riga(gioco: Gioco, livello: Livello, formato: String?, finite: Int, media: Int, migliore: Int, aiuti: Int) =
+            Riepilogo(gioco, livello, formato, finite, finite * media * 1000L, migliore * 1000L, aiuti)
+        SchermataStatistiche(
+            listOf(
+                riga(Gioco.CROCIATE, Livello.DIFFICILE, "13", 104, 4210, 3905, 131), riga(Gioco.CROCIATE, Livello.FACILE, "9", 12, 512, 301, 0),
+                riga(Gioco.CROCIATE, Livello.MEDIO, "11", 8, 1210, 905, 7), riga(Gioco.SUDOKU, Livello.ESPERTO, null, 3, 4999, 3909, 22),
+                riga(Gioco.SUDOKU, Livello.FACILE, null, 31, 402, 211, 1),
+            ),
+        ) {}
+    }
+
+    @Test fun rivistaCrociate() = fotografa("rivista-crociate") {
+        SchermataRivista(finite[4], crociate(9, Livello.MEDIO, 99), Impostazioni(), {}, oggi)
+    }
+
+    @Test fun rivistaCrociateGrandi() = fotografa("rivista-crociate-13", prima = {
+        onNodeWithContentDescription("Griglia", substring = true).performTouchInput { click(Offset(width * 0.98f, height * 0.7f)) }
+    }) { SchermataRivista(finite[4], crociate(13, Livello.DIFFICILE, 99), Impostazioni(), {}, oggi) }
+
+    @Test fun rivistaCrucipuzzle() = fotografa("rivista-crucipuzzle", Penna.ROSSA) {
+        val partita = crucipuzzle(Tema.MISTO, 12, Livello.DIFFICILE, 99).conFuori(5)
+        SchermataRivista(finite[5], partita, Impostazioni(), {}, oggi)
+    }
+
+    @Test fun rivistaSudoku() = fotografa("rivista-sudoku") {
+        SchermataRivista(finite[1], risolta, Impostazioni(), {}, oggi)
+    }
+
+    @Test fun rivistaRovinata() = fotografa("rivista-rovinata") { SchermataRivista(finite[1], null, Impostazioni(), {}, oggi) }
 
     @Test fun segnalate() = fotografa("segnalate") {
         SchermataSegnalate(

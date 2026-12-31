@@ -28,6 +28,7 @@ import it.crucidiano.app.dati.PartitaAperta
 import it.crucidiano.app.impostazioni.Pagina
 import it.crucidiano.app.sudoku.MiniaturaSudoku
 import it.crucidiano.motori.Gioco
+import it.crucidiano.motori.alla
 import it.crucidiano.motori.crociate.PartitaCrociate
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
 import it.crucidiano.motori.sudoku.PartitaSudoku
@@ -77,7 +78,7 @@ fun SchermataAperte(
                         val punto = when {
                             aperta is PartitaCrucipuzzle -> "Livello ${aperta.livello.nome.lowercase()}. ${aperta.progresso()}"
                             partita.percentuale == 0 -> "Ancora tutto da riempire"
-                            else -> "Completato al ${partita.percentuale} per cento"
+                            else -> "Completato ${alla(partita.percentuale)} per cento"
                         }
                         if (aperta == null) PartitaIlleggibile(Modifier.padding(vertical = 8.dp))
                         else Testo(punto, Stili.Corpo, Modifier.padding(top = 4.dp, bottom = 12.dp), Colori.Secondario)

@@ -15,8 +15,8 @@ android {
         applicationId = "it.crucidiano.app" // definitivo: cambiarlo fa perdere le partite
         minSdk = 36
         targetSdk = 37
-        versionCode = 802
-        versionName = "0.8.2"
+        versionCode = 900
+        versionName = "0.9.0"
         // Una copia che si crede vecchia, per provare l'aggiornamento sull'emulatore. Non si pubblica.
         providers.gradleProperty("versioneDiProva").orNull?.let { versionCode = 1; versionName = it }
         // Può solo leggere le versioni pubblicate (docs/CHIAVE.md). Nelle compilazioni locali è vuota.
@@ -93,7 +93,7 @@ dependencies {
     implementation(libs.navigation3.runtime)
     implementation(libs.navigation3.ui)
     implementation(libs.datastore.preferences)
-    implementation(libs.serialization.core)
+    implementation(libs.serialization.json)
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
 

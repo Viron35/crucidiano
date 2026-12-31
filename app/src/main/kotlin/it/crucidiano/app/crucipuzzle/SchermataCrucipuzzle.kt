@@ -253,10 +253,7 @@ private fun ParoleDaTrovare(partita: PartitaCrucipuzzle, corpo: TextUnit, onAiut
     Filetto()
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 5.dp)) {
         Elenco(partita, corpo, onAiuto)
-        if (partita.stato.fuori.isNotEmpty()) Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(10.dp)) {
-            Etichetta("Fuori elenco", Modifier.alignByBaseline())
-            Testo(partita.fuori.joinToString("  "), Stili.Corpo.copy(fontSize = corpo), Modifier.alignByBaseline().weight(1f), Colori.Verde)
-        }
+        FuoriElenco(partita, corpo)
         // In fondo, perché con molte parole lo spazio in vista deve andare tutto a loro.
         Row(Modifier.padding(top = 5.dp), Arrangement.spacedBy(12.dp)) {
             Etichetta(partita.schema.tema.nome, Modifier.alignByBaseline())
@@ -266,6 +263,24 @@ private fun ParoleDaTrovare(partita: PartitaCrucipuzzle, corpo: TextUnit, onAiut
             )
         }
     }
+}
+
+@Composable
+private fun FuoriElenco(partita: PartitaCrucipuzzle, corpo: TextUnit) {
+    if (partita.stato.fuori.isNotEmpty()) Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(10.dp)) {
+        Etichetta("Fuori elenco", Modifier.alignByBaseline())
+        Testo(partita.fuori.joinToString("  "), Stili.Corpo.copy(fontSize = corpo), Modifier.alignByBaseline().weight(1f), Colori.Verde)
+    }
+}
+
+/** Ciò che accompagna la griglia di una partita finita: la chiave e le parole. */
+@Composable
+fun CrucipuzzleRivisto(partita: PartitaCrucipuzzle, corpo: TextUnit, modifier: Modifier) = Column(modifier.verticalScroll(rememberScrollState())) {
+    ChiaveSvelata(partita.schema.chiave, corpo)
+    Filetto(Modifier.padding(bottom = 5.dp))
+    Elenco(partita, corpo, onAiuto = {})
+    FuoriElenco(partita, corpo)
+    Etichetta(partita.schema.tema.nome, Modifier.padding(top = 8.dp))
 }
 
 /** I due gradini dell'aiuto su una parola: dove comincia, poi la parola intera. */

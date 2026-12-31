@@ -1,8 +1,11 @@
 package it.crucidiano.app
 
 import android.Manifest
+import android.app.Activity
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import androidx.compose.ui.geometry.Offset
@@ -28,10 +31,13 @@ import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import it.crucidiano.app.crociate.siLegge
+import it.crucidiano.app.dati.Creazione
+import it.crucidiano.app.dati.Esito
 import it.crucidiano.app.dati.PartitaAperta
 import it.crucidiano.motori.Livello
 import it.crucidiano.motori.crociate.PartitaCrociate
 import it.crucidiano.motori.crociate.Verso
+import it.crucidiano.motori.crociate.generaCrociate
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
 import it.crucidiano.motori.crucipuzzle.Tema
 import it.crucidiano.motori.crucipuzzle.conosciute
@@ -50,7 +56,10 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.io.File
+import java.time.LocalDate
 import kotlin.random.Random
 
 @RunWith(RobolectricTestRunner::class)
@@ -183,6 +192,82 @@ class AppTest {
         assertEquals(Livello.DIFFICILE, aperte().single().livello)
         regola.onNodeWithContentDescription("Indietro").performClick()
         compare("Riprendi")
+    }
+
+    @Test fun `una partita finita si ritrova in cronologia, si rivede e conta nelle statistiche`() {
+        tocca("Cronologia"); compare("Qui compaiono le partite finite. Per ora nessuna."); indietro()
+        val partita = nuova("Facile")
+        val libere = (0..80).filter { !partita.data(it) }
+        for (c in libere) { toccaCasella(c); scrivi(partita.schema.giusta(c)) }
+        regola.waitUntil(5_000) { aperte().isEmpty() }
+        tocca("Prima pagina")
+
+        tocca("Cronologia"); compare("OGGI")
+        tocca("Crociate"); compare("Nessuna partita finita di questo gioco.")
+        regola.onAllNodesWithText("Sudoku")[0].performClick(); compare("OGGI") // il filtro, sopra la riga
+        regola.onNodeWithText("Facile", substring = true).performClick()
+        regola.waitUntil(5_000) { runCatching { griglia.assertExists() }.isSuccess }
+        regola.onNodeWithText("Oggi alle", substring = true).assertExists()
+        griglia.assertContentDescriptionEquals("Griglia"); toccaCasella(libere[0]); griglia.assertContentDescriptionEquals("Griglia") // non si gioca
+        regola.activityRule.scenario.recreate()
+        regola.waitUntil(5_000) { runCatching { griglia.assertExists() }.isSuccess }
+        indietro(); compare("OGGI"); indietro()
+
+        tocca("Statistiche")
+        regola.waitUntil(5_000) { regola.onAllNodesWithContentDescription("Facile: finite 1", substring = true).fetchSemanticsNodes().size == 1 }
+        assertEquals(2, regola.onAllNodesWithText("Ancora nessuna partita finita.").fetchSemanticsNodes().size)
+    }
+
+    /** Un cruciverba finito si rilegge toccando caselle e definizioni, ma non si scrive. */
+    @Test fun `un cruciverba finito si rilegge`() {
+        val parole = runBlocking { (regola.activity.application as CrucidianoApp).parole.await() }
+        val nuova = PartitaCrociate(generaCrociate(parole.voci, 9, Livello.FACILE, Random(3))!!)
+        val finita = nuova.copy(stato = nuova.stato.copy(scritte = nuova.schema.griglia))
+        runBlocking {
+            val id = (archivio.crea(nuova) as Creazione.Riuscita).id
+            archivio.concludi(archivio.leggi(id)!!, finita, 61_000, Esito.FINITA)
+            archivio.esporta() // aspetta la coda
+        }
+        tocca("Cronologia"); compare("OGGI"); regola.onNodeWithText("9×9, facile", substring = true).performClick()
+        compare("Orizzontali")
+        val schema = finita.schema
+        val ultima = schema.parole.lastIndex
+        regola.onNodeWithText(schema.parole[ultima].siLegge()).performScrollTo().performClick()
+        griglia.assert(hasContentDescription(schema.griglia[schema.caselle[ultima].first()].toString(), substring = true))
+        for (tasto in listOf("Matita", "Verifica", "Aiuto")) regola.onNodeWithText(tasto).assertDoesNotExist()
+        compare("1 minuto e 1 secondo · senza aiuti")
+    }
+
+    /** Dalle impostazioni, passando per le schermate di Android che scelgono il file. */
+    @Test fun `le partite si salvano in un file, si condividono e si importano`() {
+        runBlocking { archivio.crea(PartitaSudoku(generaSudoku(Livello.FACILE, Random(1))!!)) }
+        val ombra = shadowOf(regola.activity)
+        val file = File(regola.activity.cacheDir, "prova.json")
+        fun rispondi(azione: String) {
+            regola.waitUntil(5_000) { regola.waitForIdle(); ombra.peekNextStartedActivityForResult() != null }
+            val richiesta = ombra.nextStartedActivityForResult
+            assertEquals(azione, richiesta.intent.action)
+            if (azione == Intent.ACTION_CREATE_DOCUMENT) assertEquals("crucidiano-${LocalDate.now()}.json", richiesta.intent.getStringExtra(Intent.EXTRA_TITLE))
+            regola.runOnUiThread { ombra.receiveResult(richiesta.intent, Activity.RESULT_OK, Intent().setData(Uri.fromFile(file))) }
+        }
+        tocca("Impostazioni"); tocca("Salva in un file"); rispondi(Intent.ACTION_CREATE_DOCUMENT)
+        compare("Salvato: una partita aperta e 0 finite.")
+
+        tocca("Condividi")
+        var scelta: Intent? = null // prima, nella stessa coda, c'è la richiesta di salvataggio
+        regola.waitUntil(5_000) { regola.waitForIdle(); scelta = ombra.nextStartedActivity ?: scelta; scelta?.action == Intent.ACTION_CHOOSER }
+        val invio = scelta!!.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!!
+        val condiviso = invio.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)!!
+        assertEquals("content://it.crucidiano.app.file/copia/crucidiano-${LocalDate.now()}.json", condiviso.toString())
+        assertEquals(file.readText(), regola.activity.contentResolver.openInputStream(condiviso)!!.use { it.readBytes().decodeToString() })
+
+        runBlocking { archivio.chiudi(aperte().single().id) } // chiusa dopo il salvataggio: resta chiusa
+        tocca("Importa da un file"); rispondi(Intent.ACTION_OPEN_DOCUMENT)
+        compare("Fatto: nel file non c’era niente di nuovo.")
+        assertEquals(0, aperte().size)
+        file.writeText(file.readText().dropLast(9))
+        tocca("Importa da un file"); rispondi(Intent.ACTION_OPEN_DOCUMENT)
+        compare("Non è un file di Crucidiano, oppure è rovinato. Non è cambiato nulla.")
     }
 
     @Test fun `il menu riempie le note, mostra la soluzione solo dopo conferma e si chiude con Indietro`() {

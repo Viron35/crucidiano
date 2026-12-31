@@ -69,6 +69,7 @@ Dieci tappe, raggruppate nei cinque blocchi che hai indicato. Ogni tappa finisce
 
 **Tappa 9. Statistiche e file**
 - Pagina delle statistiche, con tutte le partite finite dalla tappa 2.
+- Cronologia delle partite finite, che si possono rivedere (richiesta il 31 dicembre 2026).
 - Esporta e importa, unione tra dispositivi.
 - **Provi tu**: una partita iniziata sul telefono e finita sul tablet. (E1-E3)
 

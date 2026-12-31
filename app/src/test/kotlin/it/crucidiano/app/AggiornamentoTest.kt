@@ -162,11 +162,11 @@ class AggiornamentoTest {
         cartella.mkdirs()
         val richiesta = installa(contesto, File(cartella, "crucidiano-0.4.0.apk").apply { writeBytes(apk) })
         assertEquals("application/vnd.android.package-archive", richiesta.type)
-        assertEquals("content://it.crucidiano.app.aggiornamento/aggiornamento/crucidiano-0.4.0.apk", richiesta.dataString)
+        assertEquals("content://it.crucidiano.app.file/aggiornamento/crucidiano-0.4.0.apk", richiesta.dataString)
         assertTrue(richiesta.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
         assertArrayEquals(apk, contesto.contentResolver.openInputStream(richiesta.data!!)!!.use { it.readBytes() })
         assertTrue(runCatching { installa(contesto, File(contesto.filesDir, "partite.db")) }.isFailure)
-        val fornitore = contesto.packageManager.resolveContentProvider("it.crucidiano.app.aggiornamento", PackageManager.MATCH_ALL)!!
+        val fornitore = contesto.packageManager.resolveContentProvider("it.crucidiano.app.file", PackageManager.MATCH_ALL)!!
         assertFalse(fornitore.exported)
     }
 

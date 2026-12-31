@@ -44,6 +44,7 @@ import it.crucidiano.app.aspetto.fissi
 import it.crucidiano.app.crucipuzzle.progresso
 import it.crucidiano.app.dati.PartitaAperta
 import it.crucidiano.motori.Gioco
+import it.crucidiano.motori.alla
 import it.crucidiano.motori.crociate.PartitaCrociate
 import it.crucidiano.motori.crociate.SchemaCrociate
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
@@ -59,7 +60,7 @@ private class Azioni(val gioco: String, val nuova: () -> Unit, val riprendi: (()
 /** Dove si va toccando un gioco. */
 class Uscite(
     val nuova: (Gioco) -> Unit = {}, val riprendi: (PartitaAperta) -> Unit = {}, val aperte: (Gioco) -> Unit = {},
-    val impostazioni: () -> Unit = {},
+    val cronologia: () -> Unit = {}, val statistiche: () -> Unit = {}, val impostazioni: () -> Unit = {},
 )
 
 private val fissi = mapOf(
@@ -145,7 +146,7 @@ private fun PartitaCrociate.punto(): String {
         1 -> "manca una parola"
         else -> "mancano ${inLettere(quante)} parole"
     }
-    return if (percentuale == 0) "Ancora tutte da scrivere: ${inLettere(schema.parole.size)} parole." else "Completate al $percentuale per cento: $mancano."
+    return if (percentuale == 0) "Ancora tutte da scrivere: ${inLettere(schema.parole.size)} parole." else "Completate ${alla(percentuale)} per cento: $mancano."
 }
 
 @Composable
@@ -187,7 +188,9 @@ fun PrimaPagina(aperte: List<PartitaAperta>, uscite: Uscite) {
                 }
             }
             Filetto()
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                Voce("Cronologia", uscite.cronologia)
+                Voce("Statistiche", uscite.statistiche)
                 Voce("Impostazioni", uscite.impostazioni)
             }
         }

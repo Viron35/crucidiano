@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le sole cartelle che le altre app possono leggere: l'installatore di Android la prima, quella con cui si condivide la seconda. -->
+<paths>
+    <cache-path name="aggiornamento" path="aggiornamento/" />
+    <cache-path name="copia" path="copia/" />
+</paths>

@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -83,12 +84,62 @@ class ArchivioPartite(
     suspend fun definizioniSegnalate(): Map<String, Set<String>> =
         segnalazioni.first().groupBy({ it.risposta }, { it.definizione }).mapValues { it.value.toSet() }
 
-    fun segnala(risposta: String, definizione: String) = prova { dao.segnala(Segnalazione(risposta, definizione, adesso())) }
+    fun segnala(risposta: String, definizione: String) = prova { dao.segnala(listOf(Segnalazione(risposta, definizione, adesso()))) }
     fun riammetti(segnalazione: Segnalazione) = prova { dao.riammetti(segnalazione) }
 
     private fun prova(scrittura: suspend () -> Unit) {
         ambito.launch { try { scrittura() } catch (_: SQLException) { _fallito.value = true } }
     }
+
+    /** Le partite finite, dall'ultima. */
+    val finite: Flow<List<Finita>> = dao.finite()
+    val statistiche: Flow<List<Riepilogo>> = dao.riepiloghi()
+
+    /** Una partita finita com'era alla fine, da rivedere. `null` se non si legge. */
+    suspend fun rivedi(id: String): Partita? {
+        val finita = dao.conclusione(id)
+        val schema = finita?.schema ?: return null
+        val stato = finita.stato ?: return null
+        return withContext(Dispatchers.Default) { try { Formato.leggi(finita.gioco, schema, stato) } catch (_: PartitaIlleggibile) { null } }
+    }
+
+    /** Tutto ciò che va in un file, anche l'ultima mossa. */
+    suspend fun esporta(): Contenuto {
+        attese.keys.forEach { scrivi(it) }
+        return turno.withLock { contenuto() }
+    }
+
+    /**
+     * Unisce le partite di un [file] a quelle di qui, tutte insieme o nessuna. Se per un gioco le aperte diventano più di
+     * [MASSIMO] non cambia nulla finché non si dice quali tenere: le altre, se sono di qui, si chiudono.
+     */
+    suspend fun importa(file: Contenuto, tenute: Set<String>? = null): Importazione {
+        attese.keys.forEach { scrivi(it) }
+        return turno.withLock {
+            try {
+                val qui = contenuto()
+                val unito = qui.unisci(file)
+                val troppe = unito.partite.groupBy { it.gioco }.values.filter { it.size > MASSIMO }
+                if (tenute == null && troppe.isNotEmpty() || troppe.any { p -> p.count { it.id in tenute.orEmpty() } > MASSIMO }) {
+                    return@withLock Importazione.Troppe(troppe.flatten().sortedByDescending { it.aggiornata }, qui.partite.mapTo(HashSet()) { it.id })
+                }
+                val lasciate = troppe.flatten().filter { it.id !in tenute.orEmpty() }.toSet()
+                val dopo = unito.copy(
+                    partite = unito.partite.filter { it !in lasciate },
+                    conclusioni = unito.conclusioni + qui.partite.filter { p -> lasciate.any { it.id == p.id } }.map { it.conclusione(Esito.CHIUSA) },
+                )
+                dao.sostituisci(qui, dopo)
+                Importazione.Riuscita(
+                    aperte = dopo.partite.count { it !in qui.partite }, finite = dopo.finite - qui.finite,
+                    segnalate = dopo.segnalazioni.size - qui.segnalazioni.size,
+                )
+            } catch (_: SQLException) {
+                Importazione.Fallita
+            }
+        }
+    }
+
+    private suspend fun contenuto() = Contenuto(dao.tutte(), dao.conclusioni(), dao.segnalazioni().first())
 
     fun salva(id: String, partita: Partita, tempo: Long) = metti(id, Attesa(progresso(id, partita, tempo)))
 

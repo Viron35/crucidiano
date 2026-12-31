@@ -12,12 +12,13 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
-import androidx.room.Update
 import it.crucidiano.motori.Gioco
 import it.crucidiano.motori.Livello
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.Serializable
 
 /** Una partita aperta. [schema] non cambia mai; il resto cambia a ogni mossa. Tempi in millisecondi. */
+@Serializable
 @Entity(tableName = "partite")
 data class PartitaSalvata(
     @PrimaryKey val id: String,
@@ -45,6 +46,7 @@ enum class Esito { FINITA, CHIUSA }
  * Una partita che non è più aperta. Solo quelle [Esito.FINITA] entrano nelle statistiche, e conservano [schema] e [stato]
  * per rivederle. Quelle finite prima della 0.8.2 non li hanno, e nemmeno il [tema].
  */
+@Serializable
 @Entity(tableName = "conclusioni")
 data class Conclusione(
     @PrimaryKey val id: String,
@@ -67,8 +69,20 @@ data class Conclusione(
 data class Uscita(val risposta: String, val definizione: String, val partita: String, @PrimaryKey(autoGenerate = true) val id: Long = 0)
 
 /** Una definizione che chi gioca non vuole più vedere. */
+@Serializable
 @Entity(tableName = "segnalazioni", primaryKeys = ["risposta", "definizione"])
 data class Segnalazione(val risposta: String, val definizione: String, val quando: Long)
+
+/** Una riga della cronologia: una partita finita, senza lo schema. [riapribile] se lo conserva. */
+data class Finita(
+    val id: String, val gioco: Gioco, val livello: Livello, val formato: String?, val tema: String?, val tempo: Long,
+    val aiuti: Int, val fuori: Int, val quando: Long, val riapribile: Boolean,
+)
+
+/** Una riga delle statistiche. [tempo] è la somma, [migliore] il più basso. */
+data class Riepilogo(
+    val gioco: Gioco, val livello: Livello, val formato: String?, val finite: Int, val tempo: Long, val migliore: Long, val aiuti: Int,
+)
 
 @Dao
 interface PartiteDao {
@@ -81,20 +95,50 @@ interface PartiteDao {
     @Query("SELECT COUNT(*) FROM partite WHERE gioco = :gioco")
     suspend fun quante(gioco: Gioco): Int
 
+    @Query("SELECT * FROM partite")
+    suspend fun tutte(): List<PartitaSalvata>
+
     @Query("SELECT * FROM conclusioni ORDER BY quando DESC")
     suspend fun conclusioni(): List<Conclusione>
 
+    @Query("SELECT * FROM conclusioni WHERE id = :id")
+    suspend fun conclusione(id: String): Conclusione?
+
+    @Query(
+        "SELECT id, gioco, livello, formato, tema, tempo, aiuti, fuori, quando, stato IS NOT NULL AS riapribile " +
+            "FROM conclusioni WHERE esito = 'FINITA' ORDER BY quando DESC",
+    )
+    fun finite(): Flow<List<Finita>>
+
+    @Query(
+        "SELECT gioco, livello, formato, COUNT(*) AS finite, SUM(tempo) AS tempo, MIN(tempo) AS migliore, SUM(aiuti) AS aiuti " +
+            "FROM conclusioni WHERE esito = 'FINITA' GROUP BY gioco, livello, formato",
+    )
+    fun riepiloghi(): Flow<List<Riepilogo>>
+
     @Insert suspend fun inserisci(partita: PartitaSalvata)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun metti(partite: List<PartitaSalvata>)
+
     /** Se la partita nel frattempo è stata chiusa non fa nulla: non può farla ricomparire. */
-    @Update(entity = PartitaSalvata::class)
-    suspend fun aggiorna(progresso: Progresso)
+    suspend fun aggiorna(p: Progresso) = aggiorna(p.id, p.stato, p.percentuale, p.tempo, p.aiuti, p.aggiornata)
+
+    /** Aprire una partita senza toccarla non la rende la più recente: unendo due dispositivi vincerebbe su quella giocata davvero. */
+    @Query(
+        "UPDATE partite SET stato = :stato, percentuale = :percentuale, tempo = :tempo, aiuti = :aiuti, " +
+            "aggiornata = CASE WHEN stato = :stato THEN aggiornata ELSE :aggiornata END WHERE id = :id",
+    )
+    suspend fun aggiorna(id: String, stato: String, percentuale: Int, tempo: Long, aiuti: Int, aggiornata: Long)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun registra(conclusione: Conclusione)
+    suspend fun registra(conclusioni: List<Conclusione>)
 
     @Query("DELETE FROM partite WHERE id = :id")
     suspend fun elimina(id: String)
+
+    @Query("DELETE FROM conclusioni WHERE id = :id")
+    suspend fun dimenticaConclusione(id: String)
 
     @Query("SELECT * FROM uscite")
     suspend fun uscite(): List<Uscita>
@@ -108,7 +152,7 @@ interface PartiteDao {
     fun segnalazioni(): Flow<List<Segnalazione>>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun segnala(segnalazione: Segnalazione)
+    suspend fun segnala(segnalazioni: List<Segnalazione>)
 
     @Delete suspend fun riammetti(segnalazione: Segnalazione)
 
@@ -126,8 +170,21 @@ interface PartiteDao {
 
     @Transaction
     suspend fun concludi(conclusione: Conclusione) {
-        registra(conclusione)
+        registra(listOf(conclusione))
         elimina(conclusione.id)
+    }
+
+    /** Porta il database da [qui] a [dopo], tutto insieme o per niente. Scrive solo ciò che cambia. */
+    @Transaction
+    suspend fun sostituisci(qui: Contenuto, dopo: Contenuto) {
+        fun <T> List<T>.senza(altri: List<T>) = altri.toHashSet().let { noti -> filter { it !in noti } }
+        val aperte = dopo.partite.mapTo(HashSet()) { it.id }
+        val concluse = dopo.conclusioni.mapTo(HashSet()) { it.id }
+        qui.partite.forEach { if (it.id !in aperte) elimina(it.id) }
+        qui.conclusioni.forEach { if (it.id !in concluse) dimenticaConclusione(it.id) }
+        metti(dopo.partite.senza(qui.partite))
+        registra(dopo.conclusioni.senza(qui.conclusioni))
+        segnala(dopo.segnalazioni.senza(qui.segnalazioni))
     }
 }
 

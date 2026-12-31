@@ -30,6 +30,9 @@ import it.crucidiano.app.aspetto.Spunta
 import it.crucidiano.app.aspetto.Stili
 import it.crucidiano.app.aspetto.Testo
 import it.crucidiano.app.aspetto.Voce
+import it.crucidiano.app.copia.AzioniCopia
+import it.crucidiano.app.copia.SezioneCopia
+import it.crucidiano.app.copia.StatoCopia
 
 @Composable
 fun SchermataImpostazioni(
@@ -37,6 +40,9 @@ fun SchermataImpostazioni(
     aggiornamento: Aggiornamento,
     onCambia: ((Impostazioni) -> Impostazioni) -> Unit,
     onAggiorna: () -> Unit,
+    copia: StatoCopia,
+    azioniCopia: AzioniCopia,
+    ultimaCopia: Long?,
     segnalate: Int,
     onSegnalate: () -> Unit,
     onInformazioni: () -> Unit,
@@ -84,6 +90,11 @@ fun SchermataImpostazioni(
     Spacer(Modifier.height(20.dp))
     Filetto()
 
+    Sezione("Copia delle partite")
+    SezioneCopia(copia, azioniCopia, ultimaCopia)
+    Spacer(Modifier.height(20.dp))
+    Filetto()
+
     Sezione("Aggiornamenti")
     SezioneAggiornamenti(aggiornamento, onAggiorna)
     Spacer(Modifier.height(20.dp))
@@ -96,11 +107,17 @@ fun SchermataImpostazioni(
 
 /** Colonna leggibile: a tutta larghezza sul telefono, giustezza da libro sul tablet. */
 @Composable
-fun Pagina(titolo: String, onIndietro: () -> Unit, contenuto: @Composable ColumnScope.() -> Unit) {
+fun Pagina(titolo: String, onIndietro: () -> Unit, contenuto: @Composable ColumnScope.() -> Unit) = PaginaFissa(titolo, onIndietro) {
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp), content = contenuto)
+}
+
+/** La stessa pagina, per un contenuto che scorre da solo. */
+@Composable
+fun PaginaFissa(titolo: String, onIndietro: () -> Unit, contenuto: @Composable ColumnScope.() -> Unit) {
     Box(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 620.dp).fillMaxWidth().padding(horizontal = 16.dp)) {
             Intestazione(titolo, onIndietro)
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp), content = contenuto)
+            contenuto()
         }
     }
 }

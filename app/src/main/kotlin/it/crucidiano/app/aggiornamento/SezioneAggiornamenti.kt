@@ -38,7 +38,7 @@ fun ApriInstallatore(modello: AggiornamentoViewModel) {
 /** L'installatore di Android accetta solo un APK con la stessa firma e una versione più recente. */
 internal fun installa(contesto: Context, file: File): Intent = Intent(Intent.ACTION_VIEW)
     .setDataAndType(
-        FileProvider.getUriForFile(contesto, "${contesto.packageName}.aggiornamento", file),
+        FileProvider.getUriForFile(contesto, "${contesto.packageName}.file", file),
         "application/vnd.android.package-archive",
     )
     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

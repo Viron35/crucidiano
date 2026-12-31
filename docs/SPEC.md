@@ -25,13 +25,16 @@ Il segno **◆** indica un dettaglio proposto in questa specifica e non ancora d
 
 | Schermata | Contenuto |
 |---|---|
-| **Prima pagina** | Testata, articolo di apertura per le parole crociate, due colonne per crucipuzzle e sudoku, piede con Statistiche e Impostazioni |
+| **Prima pagina** | Testata, articolo di apertura per le parole crociate, due colonne per crucipuzzle e sudoku, piede con Cronologia, Statistiche e Impostazioni |
 | **Nuova partita** | Le scelte del gioco (sotto), con l'ultima combinazione già selezionata, e il pulsante "Inizia" |
 | **Partite aperte** | Fino a 5 partite di un gioco: miniatura, formato, livello, percentuale. Riprendi o chiudi |
 | **Partita** | Griglia, comandi, tastiera o tastierino. Cambia con il gioco |
 | **Definizioni** | Solo telefono e solo parole crociate: elenco completo, sale dal basso |
 | **Come si gioca** | La guida del gioco in corso, dal pulsante (?) accanto al menu: regole, comandi e i tre o quattro livelli, con evidenziato quello della partita |
+| **Cronologia** | Le partite finite, dall'ultima, raggruppate per giorno, con il filtro Tutte, Crociate, Crucipuzzle, Sudoku. Ogni riga: gioco, tema, formato, livello, aiuti, parole fuori elenco e tempo |
+| **Partita finita** | Dalla cronologia: griglia, giorno e ora, tempo e aiuti; con le definizioni nelle parole crociate, chiave e parole nel crucipuzzle. Non si gioca |
 | **Statistiche** | Una sezione per gioco |
+| **Quali tenere?** | Solo importando, se per un gioco le aperte diventano più di cinque |
 | **Impostazioni** | Vedi 2.3 |
 | **Definizioni segnalate** | Dalle impostazioni: risposta, definizione e "Riammetti" |
 | **Informazioni** | Versione, licenze dei caratteri, tempi delle ultime creazioni di schemi |
@@ -40,11 +43,12 @@ Scelte di "Nuova partita": parole crociate = formato e livello; crucipuzzle = te
 
 ### 2.1 Navigazione
 
-- Dalla prima pagina, **Riprendi** apre la partita di quel gioco usata per ultima; **Nuova** apre le scelte; "Altre due aperte" apre l'elenco.
+- Dalla prima pagina, **Riprendi** apre la partita di quel gioco giocata per ultima (aprirla e basta non conta); **Nuova** apre le scelte; "Altre due aperte" apre l'elenco.
 - Se non ci sono partite aperte, Riprendi non compare. Con 5 partite aperte, Nuova chiede prima quale chiudere.
 - Dalla partita, Indietro torna alla prima pagina senza chiedere nulla: è già tutto salvato.
 - A fine partita, sulla stessa schermata: timbro "Risolto", tempo, aiuti usati, "Nuova" (stesse scelte) e "Prima pagina".
 - "Partite aperte" mostra la griglia in piccolo con ciò che è già scritto. Se serve a fare posto a una partita nuova, dopo la chiusura si passa alle scelte.
+- Dalla cronologia una riga con la freccia riapre la partita finita ([esempio approvato](design/bozza-cronologia.jpg)). Nel cruciverba si toccano caselle e definizioni, per rileggerle. Le partite finite prima della 0.8.2 compaiono senza freccia, perché allora lo schema non si conservava.
 - Mentre lo schema si crea compare "Sto componendo lo schema", con "Annulla" se dura più di un secondo.
 
 - La guida si apre solo con il suo pulsante, mai da sola, e mentre la si legge il tempo è fermo. Sul telefono occupa quasi tutto lo schermo; sul tablet è a due colonne ([esempi](design/guida-crucipuzzle.jpg)).
@@ -73,7 +77,7 @@ Riferimenti visivi: [telefono](design/telefono.jpg), [tablet](design/tablet.jpg)
 
 ### 2.3 Impostazioni
 
-Colore della penna; mano destra o sinistra; cronometro visibile (spento); vibrazione (accesa); errori segnalati subito nelle parole crociate e nel sudoku (spento); zona evidenziata e cifre uguali nel sudoku (accese, separate); definizioni segnalate; cerca aggiornamenti; esporta; importa; data dell'ultima esportazione; informazioni.
+Colore della penna; mano destra o sinistra; cronometro visibile (spento); vibrazione (accesa); errori segnalati subito nelle parole crociate e nel sudoku (spento); zona evidenziata e cifre uguali nel sudoku (accese, separate); definizioni segnalate; copia delle partite (salva in un file, condividi, importa da un file, data dell'ultimo file preparato); cerca aggiornamenti; informazioni.
 
 Le impostazioni valgono per il dispositivo e non si esportano.
 
@@ -201,9 +205,15 @@ Se a una parola manca una definizione del livello scelto si usa la più vicina, 
 
 ## 7. Statistiche, esportazione, importazione
 
-**Statistiche**, per gioco e livello: partite finite, tempo medio, tempo migliore, aiuti usati. Per parole crociate e crucipuzzle anche per formato, perché un 9×9 e un 13×13 non hanno tempi confrontabili ◆. Le partite finite si registrano dalla prima tappa giocabile.
+**Statistiche**, per gioco e livello: partite finite, tempo medio, tempo migliore, aiuti usati. Per parole crociate e crucipuzzle anche per formato, perché un 9×9 e un 13×13 non hanno tempi confrontabili ◆. Le partite finite si registrano dalla prima tappa giocabile. Compaiono solo le righe con almeno una partita. I pulsanti stanno nel piede della prima pagina, quelli dei file nelle impostazioni.
 
 **Esportazione**: un solo file, `crucidiano-2026-12-30.json`, da salvare o condividere (per esempio con Quick Share). Contiene partite aperte, partite concluse e segnalazioni.
+
+È un JSON con un'impronta SHA-256, che fa riconoscere un file troncato o modificato, e la versione dell'app che lo ha scritto:
+
+```json
+{"app":"crucidiano","v":1,"versione":900,"impronta":"…","dati":{"partite":[…],"conclusioni":[…],"segnalazioni":[…]}}
+```
 
 **Importazione**, regole di unione:
 
@@ -213,12 +223,13 @@ Se a una parola manca una definizione del livello scelto si usa la più vicina, 
 | Presente in entrambi | resta la versione giocata più di recente |
 | Finita su un dispositivo, aperta sull'altro | è finita |
 | Chiusa su un dispositivo e continuata dopo sull'altro | resta aperta |
-| Stessa partita finita in entrambi | conta una volta sola |
-| Più di 5 aperte per un gioco | scegli quali tenere prima di confermare |
+| Stessa partita finita in entrambi | conta una volta sola, la prima; se solo una si può rivedere, quella |
+| Più di 5 aperte per un gioco | scegli quali tenere prima di confermare: le altre, se sono di qui, si chiudono; se sono del file, non si aggiungono |
+| Definizioni segnalate | si sommano |
 | File danneggiato o estraneo | nessuna modifica, messaggio chiaro |
 | File di una versione più recente | nessuna modifica, invito ad aggiornare l'app |
 
-L'importazione avviene tutta insieme o per niente. Importare due volte lo stesso file non cambia nulla.
+L'importazione avviene tutta insieme o per niente. Importare due volte lo stesso file non cambia nulla, e scambiandosi i file due dispositivi finiscono con le stesse partite. "Giocata" vuol dire con almeno un tocco: riaprire una partita per guardarla non la fa vincere su quella più avanti.
 
 ## 8. Architettura
 
@@ -226,8 +237,8 @@ Una sola app, senza server. Tre moduli:
 
 | Modulo | Contenuto | Dipende da |
 |---|---|---|
-| `motori` | Kotlin puro, senza Android: regole, generatori, risolutori, mosse e annulla, unione delle importazioni | - |
-| `app` | Compose, ViewModel, salvataggi, impostazioni | `motori` |
+| `motori` | Kotlin puro, senza Android: regole, generatori, risolutori, mosse e annulla | - |
+| `app` | Compose, ViewModel, salvataggi, unione delle importazioni, impostazioni | `motori` |
 | `strumenti` | Programma da riga di comando: controlla i contenuti e crea l'archivio per l'app | `motori` |
 
 ```

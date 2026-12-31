@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -106,6 +107,11 @@ class ArchivioImpostazioni(private val dati: DataStore<Preferences>) {
         }
     }
 
+    /** Quando si è salvato o condiviso l'ultimo file con le partite. */
+    val ultimaCopia: Flow<Long?> = dati.data.map { it[COPIA] }
+
+    suspend fun copiato(quando: Long) { dati.edit { it[COPIA] = quando } }
+
     suspend fun sudokuCreato(livello: Livello, durata: Long) {
         dati.edit { p ->
             p[LIVELLO_SUDOKU] = livello.name
@@ -149,6 +155,7 @@ class ArchivioImpostazioni(private val dati: DataStore<Preferences>) {
         val CRUCIPUZZLE_LIVELLO = stringPreferencesKey("crucipuzzle_livello")
         val CRUCIPUZZLE_CHIAVI = stringPreferencesKey("crucipuzzle_chiavi")
         val CRUCIPUZZLE_CREAZIONI = stringPreferencesKey("crucipuzzle_creazioni")
+        val COPIA = longPreferencesKey("ultima_copia")
         const val A_SORPRESA = "A_SORPRESA"
 
         /** Un valore sconosciuto, per esempio di una versione futura, torna a quello iniziale. */

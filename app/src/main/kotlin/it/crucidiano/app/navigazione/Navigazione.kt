@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -20,11 +21,16 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import it.crucidiano.app.BuildConfig
 import it.crucidiano.app.CrucidianoApp
 import it.crucidiano.app.aggiornamento.AggiornamentoViewModel
 import it.crucidiano.app.aggiornamento.ApriInstallatore
 import it.crucidiano.app.aspetto.LocalPenna
 import it.crucidiano.app.aspetto.carta
+import it.crucidiano.app.copia.CopiaViewModel
+import it.crucidiano.app.copia.SchermataTroppe
+import it.crucidiano.app.copia.StatoCopia
+import it.crucidiano.app.copia.azioniCopia
 import it.crucidiano.app.crociate.CrociateViewModel
 import it.crucidiano.app.crociate.SceltaCrociate
 import it.crucidiano.app.crociate.SchermataCrociate
@@ -37,6 +43,9 @@ import it.crucidiano.app.crucipuzzle.SchermataNuovoCrucipuzzle
 import it.crucidiano.app.crucipuzzle.nuovoCrucipuzzle
 import it.crucidiano.app.dati.ArchivioPartite
 import it.crucidiano.app.dati.Creazione
+import it.crucidiano.app.finite.SchermataCronologia
+import it.crucidiano.app.finite.SchermataRivista
+import it.crucidiano.app.finite.SchermataStatistiche
 import it.crucidiano.app.impostazioni.ImpostazioniViewModel
 import it.crucidiano.app.impostazioni.SchermataImpostazioni
 import it.crucidiano.app.impostazioni.SchermataSegnalate
@@ -51,12 +60,16 @@ import it.crucidiano.app.sudoku.SudokuViewModel
 import it.crucidiano.app.sudoku.nuovoSudoku
 import it.crucidiano.motori.Gioco
 import it.crucidiano.motori.Livello
+import it.crucidiano.motori.Partita
 import kotlinx.serialization.Serializable
 
 @Serializable internal data object Prima : NavKey
 @Serializable internal data object Scelte : NavKey
 @Serializable internal data object Informazioni : NavKey
 @Serializable internal data object Segnalate : NavKey
+@Serializable internal data object Cronologia : NavKey
+@Serializable internal data object Statistiche : NavKey
+@Serializable internal data class Rivista(val id: String) : NavKey
 
 /** Con [subito] la creazione parte senza chiedere nulla. */
 @Serializable internal data class NuoveCrociate(val subito: SceltaCrociate? = null) : NavKey
@@ -111,6 +124,8 @@ fun Crucidiano(app: CrucidianoApp, impostazioni: ImpostazioniViewModel, partite:
                                 },
                                 riprendi = { percorso.vai(partita(it.gioco, it.id)) },
                                 aperte = { percorso.vai(Aperte(it)) },
+                                cronologia = { percorso.vai(Cronologia) },
+                                statistiche = { percorso.vai(Statistiche) },
                                 impostazioni = { percorso.vai(Scelte) },
                             ),
                         )
@@ -120,8 +135,15 @@ fun Crucidiano(app: CrucidianoApp, impostazioni: ImpostazioniViewModel, partite:
                         val aggiornamento by modello.stato.collectAsStateWithLifecycle()
                         ApriInstallatore(modello)
                         val segnalate by partite.segnalate.collectAsStateWithLifecycle()
+                        val copia = viewModel { CopiaViewModel(app.partite, app.impostazioni, app.cartellaCopia, BuildConfig.VERSION_CODE) }
+                        val statoCopia by copia.stato.collectAsStateWithLifecycle()
+                        val ultimaCopia by copia.ultima.collectAsStateWithLifecycle(null)
+                        val azioniCopia = azioniCopia(copia)
+                        (statoCopia as? StatoCopia.Scegli)?.let {
+                            return@entry SchermataTroppe(it.troppe, copia::scegli, copia::annulla)
+                        }
                         SchermataImpostazioni(
-                            scelte, aggiornamento, impostazioni::cambia, modello::avanti,
+                            scelte, aggiornamento, impostazioni::cambia, modello::avanti, statoCopia, azioniCopia, ultimaCopia,
                             segnalate?.size ?: 0, onSegnalate = { percorso.vai(Segnalate) },
                             onInformazioni = { percorso.vai(Informazioni) }, onIndietro = indietro,
                         )
@@ -129,6 +151,20 @@ fun Crucidiano(app: CrucidianoApp, impostazioni: ImpostazioniViewModel, partite:
                     entry<Segnalate> {
                         val segnalate by partite.segnalate.collectAsStateWithLifecycle()
                         segnalate?.let { SchermataSegnalate(it, partite::riammetti, indietro) }
+                    }
+                    entry<Cronologia> {
+                        val finite by partite.finite.collectAsStateWithLifecycle()
+                        finite?.let { SchermataCronologia(it, { id -> percorso.vai(Rivista(id)) }, indietro) }
+                    }
+                    entry<Statistiche> {
+                        val statistiche by partite.statistiche.collectAsStateWithLifecycle()
+                        statistiche?.let { SchermataStatistiche(it, indietro) }
+                    }
+                    entry<Rivista> { chiave ->
+                        val finite by partite.finite.collectAsStateWithLifecycle()
+                        val finita = finite?.find { it.id == chiave.id }
+                        val letta by produceState<Result<Partita?>?>(null, chiave) { value = Result.success(app.partite.rivedi(chiave.id)) }
+                        if (finita != null) letta?.let { SchermataRivista(finita, it.getOrNull(), scelte, indietro) }
                     }
                     entry<Informazioni> {
                         val crociate by impostazioni.creazioniCrociate.collectAsStateWithLifecycle(emptyList())

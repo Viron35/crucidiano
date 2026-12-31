@@ -163,10 +163,15 @@ class ArchivioPartiteTest {
         assertEquals(20 * crociate.schema.parole.size, uscite.size)
     }
 
-    @Test fun `l'ultima usata sta in cima all'elenco`() {
+    /** Aperta e basta non conta: importando un file, vincerebbe su quella giocata davvero. */
+    @Test fun `l'ultima giocata sta in cima all'elenco`() {
         val (a, b) = listOf(crea(1), crea(2))
         assertEquals(listOf(b, a), aperte().map { it.id })
-        archivio.salva(a, nuova(1), 0)
+        archivio.salva(a, nuova(1), tempo = 500)
+        finisciLavori()
+        assertEquals(listOf(b, a), aperte().map { it.id })
+        assertEquals("il tempo passa comunque", 500L, runBlocking { archivio.leggi(a)!! }.tempo)
+        archivio.salva(a, nuova(1).applica(Mossa.CambiaMatita), 0)
         finisciLavori()
         assertEquals(listOf(a, b), aperte().map { it.id })
     }

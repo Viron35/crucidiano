@@ -31,6 +31,8 @@ class CrucidianoApp : Application() {
     val aggiornatore by lazy {
         Aggiornatore(File(cacheDir, "aggiornamento"), BuildConfig.CHIAVE_AGGIORNAMENTI, BuildConfig.VERSION_NAME)
     }
+    /** Il file delle partite da condividere, finché non se ne prepara un altro. */
+    val cartellaCopia by lazy { File(cacheDir, "copia") }
     /** Tutte le parole. La lettura parte alla prima richiesta, in disparte, e il risultato resta in memoria. */
     val parole: Deferred<Archivio> = ambito.async(start = CoroutineStart.LAZY) {
         assets.open("archivio.txt").bufferedReader().use { Archivio.leggi(it.readText()) }

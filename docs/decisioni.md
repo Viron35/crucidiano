@@ -14,7 +14,7 @@ Raccolte nella Fase 2, una sessione alla volta. Motivi e dati di partenza in [re
 | Passaggio tra dispositivi | File da esportare e importare a mano (es. con Quick Share) | Offline, senza account, vale anche come copia di sicurezza | Cartella sincronizzata, dispositivi separati |
 | Importazione | Unisce: aggiunge le partite nuove, tiene la versione giocata più di recente, somma le statistiche senza doppioni | Non si perde nulla su nessuno dei due dispositivi | Sostituire tutto, chiedere ogni volta |
 | Backup automatico di Android | **Disattivato** | Tutto resta sul dispositivo | Attivo su Google Drive (era il consigliato) |
-| Statistiche | Essenziali, per gioco e livello: partite finite, tempo medio, tempo migliore, aiuti usati | Utili senza creare obblighi | Storico delle partite, nessuna statistica |
+| Statistiche | Essenziali, per gioco e livello: partite finite, tempo medio, tempo migliore, aiuti usati | Utili senza creare obblighi | Storico delle partite (poi richiesto: tappa 9), nessuna statistica |
 | Cronometro | Nascosto, attivabile dalle impostazioni; il tempo si misura comunque | Nessuna pressione durante il gioco | Visibile, nessun tempo |
 | Firma dell'APK | GitHub Actions compila, esegue i test e firma; la chiave sta nei segreti della repo | Automatico e sempre con la stessa chiave | Firma manuale sul PC |
 | Installazione | APK scaricato e aperto sul dispositivo | Niente cavo né PC | ADB dal PC, che resta il piano B per il 2027 |
@@ -313,3 +313,20 @@ Chieste dall'utente dopo aver trovato in un crucipuzzle RENNA, RUTTO, NEO, RING,
 | Lunghezza minima | 4 lettere | Circa 7, 14 e 21 parole per griglia. Con 3 lettere un 12×12 ne ha più di 100 | 3 lettere |
 | Aspetto | Ovale verde, avviso, riga "Fuori elenco" | Il verde è diverso dalle tre penne | - |
 | Peso | Nessuno: non servono per finire e non si dice quante ne restano | Resta una sorpresa, non un compito | - |
+
+### Tappa 9: cronologia, statistiche e file (31 dicembre 2026)
+
+| Tema | Scelta | Motivo | Scartate |
+|---|---|---|---|
+| Cronologia | Elenco a righe, per giorno, con filtro | Scelta dell'utente sulle [bozze](design/bozza-cronologia.jpg): circa otto partite per schermata | Righe con la figura della griglia: più riconoscibili, ma cinque per schermata |
+| Partite finite | Si riaprono, in sola lettura | Un crucipuzzle finito e chiuso per sbaglio non si poteva più guardare. Mille partite occupano meno di 12 MB | Conservarne solo i dati |
+
+Dettagli scelti durante lo sviluppo, da confermare con la prova:
+
+| Tema | Scelta | Motivo | Scartate |
+|---|---|---|---|
+| Dove stanno | Cronologia e Statistiche nel piede della prima pagina, i file nelle impostazioni | Un tocco per ciò che si guarda spesso; i file servono di rado | Cronologia dentro le statistiche |
+| File modificato | Un'impronta lo fa rifiutare tutto | Non si importa mai a metà | Importare ciò che si legge |
+| File di un'app più nuova | Sempre rifiutato, con l'invito ad aggiornare | Aggiornare è un tocco; indovinare cosa è compatibile no | Provare a leggerlo |
+| Partite di troppo, importando | Quelle del file non scelte restano solo sull'altro dispositivo | Chiuderle qui le chiuderebbe anche là, allo scambio successivo | Chiuderle tutte |
+| Partita più recente | Conta l'ultimo tocco, non l'ultima apertura | Guardare una partita vecchia sul tablet non deve cancellare i progressi del telefono | Ultima apertura |

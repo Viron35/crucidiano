@@ -126,23 +126,23 @@ private fun Freccia(segno: String, descrizione: String, onClick: () -> Unit) {
     ) { Testo(segno, Stili.Tasto.copy(fontSize = 30.dp.fissi()), Modifier.offset(y = (-3).dp)) }
 }
 
-/** Le definizioni in un elenco che scorre fino alla parola corrente, anche quelle avute come aiuto. Le complete sono barrate. */
+/** Le definizioni in un elenco che scorre fino alla parola corrente, anche quelle avute come aiuto. Le complete sono [barrate]. */
 @Composable
-fun ElencoDefinizioni(partita: PartitaCrociate, onParola: (Int) -> Unit, modifier: Modifier = Modifier) =
+fun ElencoDefinizioni(partita: PartitaCrociate, onParola: (Int) -> Unit, modifier: Modifier = Modifier, barrate: Boolean = true) =
     Column(modifier.verticalScroll(rememberScrollState())) {
         for (verso in Verso.entries) {
             TitoloElenco(verso)
-            Definizioni(partita, verso, onParola)
+            Definizioni(partita, verso, barrate, onParola)
         }
     }
 
 /** I due elenchi uno accanto all'altro, con i titoli sempre in vista. */
 @Composable
-fun ElenchiAffiancati(partita: PartitaCrociate, onParola: (Int) -> Unit, modifier: Modifier = Modifier) =
+fun ElenchiAffiancati(partita: PartitaCrociate, onParola: (Int) -> Unit, modifier: Modifier = Modifier, barrate: Boolean = true) =
     Row(modifier, Arrangement.spacedBy(18.dp)) {
         for (verso in Verso.entries) Column(Modifier.weight(1f)) {
             TitoloElenco(verso)
-            Column(Modifier.verticalScroll(rememberScrollState())) { Definizioni(partita, verso, onParola) }
+            Column(Modifier.verticalScroll(rememberScrollState())) { Definizioni(partita, verso, barrate, onParola) }
         }
     }
 
@@ -156,11 +156,11 @@ private fun TitoloElenco(verso: Verso) {
 }
 
 @Composable
-private fun Definizioni(partita: PartitaCrociate, verso: Verso, onParola: (Int) -> Unit) =
+private fun Definizioni(partita: PartitaCrociate, verso: Verso, barrate: Boolean, onParola: (Int) -> Unit) =
     partita.schema.parole.forEachIndexed { i, parola ->
         if (parola.dir == verso) {
             val testo = partita.definizioni(i).joinToString("\n", transform = parola::siLegge)
-            Definizione(parola.n, testo, partita.completa(i), i == partita.corrente) { onParola(i) }
+            Definizione(parola.n, testo, barrate && partita.completa(i), i == partita.corrente) { onParola(i) }
         }
     }
 
