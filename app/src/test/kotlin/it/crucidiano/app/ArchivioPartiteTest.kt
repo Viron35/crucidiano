@@ -13,6 +13,8 @@ import it.crucidiano.app.dati.Progresso
 import it.crucidiano.app.dati.partita
 import it.crucidiano.motori.Gioco
 import it.crucidiano.motori.Livello
+import it.crucidiano.motori.crociate.PartitaCrociate
+import it.crucidiano.motori.crociate.generaCrociate
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
 import it.crucidiano.motori.crucipuzzle.Tema
 import it.crucidiano.motori.crucipuzzle.generaCrucipuzzle
@@ -26,6 +28,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -34,6 +37,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.io.File
 import kotlin.random.Random
 import it.crucidiano.motori.crucipuzzle.Mossa as MossaCrucipuzzle
 
@@ -107,6 +111,49 @@ class ArchivioPartiteTest {
         finisciLavori()
         val registro = runBlocking { base.partite().conclusioni() }.single()
         assertEquals(listOf(Gioco.CRUCIPUZZLE, "10"), listOf(registro.gioco, registro.formato))
+    }
+
+    private val crociate by lazy {
+        val app = ApplicationProvider.getApplicationContext<CrucidianoApp>()
+        PartitaCrociate(generaCrociate(runBlocking { app.parole.await() }.voci, 9, Livello.MEDIO, Random(1))!!)
+    }
+
+    /** Criterio C5: le partite cominciate con la 0.5.0 si ritrovano, e la nuova tabella funziona. */
+    @Test fun `la base dati della versione precedente si aggiorna senza perdere partite`() {
+        base.close(); contesto.deleteDatabase("prova.db")
+        fun salvataggio(nome: String) = File("../motori/src/test/resources/$nome").readText()
+        val vecchia = JSONObject(File("database/it.crucidiano.app.dati.BaseDati/1.json").readText()).getJSONObject("database")
+        contesto.openOrCreateDatabase("prova.db", Context.MODE_PRIVATE, null).use { db ->
+            val tabelle = vecchia.getJSONArray("entities")
+            for (i in 0 until tabelle.length()) tabelle.getJSONObject(i).run {
+                db.execSQL(getString("createSql").replace("\${TABLE_NAME}", getString("tableName")))
+            }
+            val altro = vecchia.getJSONArray("setupQueries")
+            for (i in 0 until altro.length()) db.execSQL(altro.getString(i))
+            db.version = 1
+            for ((gioco, versione) in listOf("SUDOKU" to 2, "CRUCIPUZZLE" to 2)) db.execSQL(
+                "INSERT INTO partite VALUES (?, ?, 'MEDIO', NULL, NULL, ?, ?, 10, 5000, 1, 1, 2)",
+                arrayOf(gioco, gioco, salvataggio("${gioco.lowercase()}-schema-v1.json"), salvataggio("${gioco.lowercase()}-stato-v$versione.json")),
+            )
+            db.execSQL("INSERT INTO conclusioni VALUES ('finita', 'SUDOKU', 'FACILE', NULL, 'FINITA', 9000, 0, 3)")
+        }
+        base = apri()
+        archivio = archivio(base.partite())
+        assertEquals(setOf("SUDOKU", "CRUCIPUZZLE"), aperte().filter { it.partita != null }.map { it.id }.toSet())
+        assertEquals(9000L, runBlocking { base.partite().conclusioni() }.single().tempo)
+        assertTrue(runBlocking { archivio.definizioniRecenti() }.isEmpty())
+        val id = runBlocking { (archivio.crea(crociate) as Creazione.Riuscita).id }
+        assertEquals(crociate, runBlocking { archivio.leggi(id)!! }.partita())
+        assertEquals(crociate.schema.parole.map { it.p }.toSet(), runBlocking { archivio.definizioniRecenti() }.keys)
+    }
+
+    @Test fun `si ricordano le definizioni degli ultimi venti cruciverba`() {
+        val nate = List(23) {
+            runBlocking { (archivio.crea(crociate) as Creazione.Riuscita).id.also { archivio.chiudi(it) } }
+        }
+        val uscite = runBlocking { base.partite().uscite() }
+        assertEquals(nate.takeLast(20).toSet(), uscite.map { it.partita }.toSet())
+        assertEquals(20 * crociate.schema.parole.size, uscite.size)
     }
 
     @Test fun `l'ultima usata sta in cima all'elenco`() {

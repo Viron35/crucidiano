@@ -25,6 +25,11 @@ import it.crucidiano.app.aggiornamento.AggiornamentoViewModel
 import it.crucidiano.app.aggiornamento.ApriInstallatore
 import it.crucidiano.app.aspetto.LocalPenna
 import it.crucidiano.app.aspetto.carta
+import it.crucidiano.app.crociate.CrociateViewModel
+import it.crucidiano.app.crociate.SceltaCrociate
+import it.crucidiano.app.crociate.SchermataCrociate
+import it.crucidiano.app.crociate.SchermataNuoveCrociate
+import it.crucidiano.app.crociate.nuoveCrociate
 import it.crucidiano.app.crucipuzzle.CrucipuzzleViewModel
 import it.crucidiano.app.crucipuzzle.SceltaCrucipuzzle
 import it.crucidiano.app.crucipuzzle.SchermataCrucipuzzle
@@ -52,22 +57,24 @@ import kotlinx.serialization.Serializable
 @Serializable internal data object Informazioni : NavKey
 
 /** Con [subito] la creazione parte senza chiedere nulla. */
+@Serializable internal data class NuoveCrociate(val subito: SceltaCrociate? = null) : NavKey
 @Serializable internal data class NuovoSudoku(val subito: Livello? = null) : NavKey
 @Serializable internal data class NuovoCrucipuzzle(val subito: SceltaCrucipuzzle? = null) : NavKey
+@Serializable internal data class Crociate(val id: String) : NavKey
 @Serializable internal data class Sudoku(val id: String) : NavKey
 @Serializable internal data class Crucipuzzle(val id: String) : NavKey
 @Serializable internal data class Aperte(val gioco: Gioco, val perNuova: Boolean = false) : NavKey
 
 private fun nuova(gioco: Gioco): NavKey = when (gioco) {
+    Gioco.CROCIATE -> NuoveCrociate()
     Gioco.CRUCIPUZZLE -> NuovoCrucipuzzle()
     Gioco.SUDOKU -> NuovoSudoku()
-    Gioco.CROCIATE -> error("Le parole crociate non ci sono ancora")
 }
 
 private fun partita(gioco: Gioco, id: String): NavKey = when (gioco) {
+    Gioco.CROCIATE -> Crociate(id)
     Gioco.CRUCIPUZZLE -> Crucipuzzle(id)
     Gioco.SUDOKU -> Sudoku(id)
-    Gioco.CROCIATE -> error("Le parole crociate non ci sono ancora")
 }
 
 @Composable
@@ -116,9 +123,19 @@ fun Crucidiano(app: CrucidianoApp, impostazioni: ImpostazioniViewModel, partite:
                         )
                     }
                     entry<Informazioni> {
+                        val crociate by impostazioni.creazioniCrociate.collectAsStateWithLifecycle(emptyList())
                         val sudoku by impostazioni.creazioniSudoku.collectAsStateWithLifecycle(emptyList())
                         val crucipuzzle by impostazioni.creazioniCrucipuzzle.collectAsStateWithLifecycle(emptyList())
-                        SchermataInformazioni(sudoku, crucipuzzle, indietro)
+                        SchermataInformazioni(crociate, crucipuzzle, sudoku, indietro)
+                    }
+                    entry<NuoveCrociate> { chiave ->
+                        val modello = viewModel {
+                            app.parole.start() // mentre si sceglie il formato, l'archivio è già in lettura
+                            nuoveCrociate(chiave.subito, app.partite, app.impostazioni, app.parole::await)
+                        }
+                        val stato by modello.stato.collectAsStateWithLifecycle()
+                        DopoLaCreazione(stato.esito, Gioco.CROCIATE, percorso)
+                        SchermataNuoveCrociate(stato, modello::scegli, modello::inizia, modello::annulla, indietro)
                     }
                     entry<NuovoSudoku> { chiave ->
                         val modello = viewModel { nuovoSudoku(chiave.subito, app.partite, app.impostazioni) }
@@ -144,6 +161,12 @@ fun Crucidiano(app: CrucidianoApp, impostazioni: ImpostazioniViewModel, partite:
                         SchermataAperte(
                             chiave.gioco, aperte, chiave.perNuova, { percorso.dallaPrima(partita(chiave.gioco, it)) },
                             partite::chiudi, indietro,
+                        )
+                    }
+                    entry<Crociate> { chiave ->
+                        SchermataCrociate(
+                            viewModel { CrociateViewModel(chiave.id, app.partite) }, scelte,
+                            onNuova = { percorso.dallaPrima(NuoveCrociate(subito = it)) }, onPrima = { percorso.dallaPrima() },
                         )
                     }
                     entry<Sudoku> { chiave ->

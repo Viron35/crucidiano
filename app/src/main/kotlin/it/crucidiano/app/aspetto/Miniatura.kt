@@ -20,13 +20,14 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Piccola griglia illustrativa. `#` casella nera, `.` vuota, maiuscole a penna, minuscole e cifre stampate,
- * `!` davanti a una lettera: scritta a penna e segnata come errore; `*` davanti a una cifra: scritta a penna.
+ * `!` davanti a una lettera: scritta a penna e segnata come errore; `*` davanti a una cifra: scritta a penna;
+ * `?` davanti a una lettera: scritta a matita.
  */
 @Composable
 fun Miniatura(righe: List<String>, casella: Dp, modifier: Modifier = Modifier) {
     val penna = LocalPenna.current
     val misura = rememberTextMeasurer()
-    val caselle = righe.map { riga -> Regex("[!*]?.").findAll(riga).map { it.value }.toList() }
+    val caselle = righe.map { riga -> Regex("[!*?]?.").findAll(riga).map { it.value }.toList() }
     Canvas(modifier.size(casella * caselle[0].size + 1.dp, casella * caselle.size + 1.dp)) {
         val lato = casella.toPx()
         val filo = 1.dp.toPx()
@@ -38,7 +39,7 @@ fun Miniatura(righe: List<String>, casella: Dp, modifier: Modifier = Modifier) {
                 val segno = contenuto.last()
                 if (segno != '#') drawRect(Colori.Casella, origine, interno)
                 if (segno.isUpperCase() || contenuto.startsWith('*')) {
-                    scrivi(misura, segno, AMano, 0.74f, penna.colore, origine, interno)
+                    scrivi(misura, segno, AMano, 0.74f, if (contenuto.startsWith('?')) Colori.Matita else penna.colore, origine, interno)
                 } else if (segno.isLowerCase() || segno.isDigit()) {
                     scrivi(misura, segno.uppercaseChar(), Lettura, 0.56f, Colori.Inchiostro, origine, interno)
                 }

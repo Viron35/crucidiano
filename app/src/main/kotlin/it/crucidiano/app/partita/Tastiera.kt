@@ -31,18 +31,19 @@ import it.crucidiano.app.aspetto.fissi
 import it.crucidiano.app.impostazioni.Mano
 
 /**
- * La tastiera dei giochi di parole. In basso "Canc" sta dal lato della [mano] e [altro], un tasto del gioco, dall'altro.
+ * La tastiera dei giochi di parole. In basso "Canc" sta dal lato della [mano] e [altro], un tasto del gioco, dall'altro;
+ * se è [altroAttivo] ha il bordo spesso.
  */
 @Composable
 fun Tastiera(
     mano: Mano, altezza: Dp, altro: String, onAltro: () -> Unit, onLettera: (Char) -> Unit, onCancella: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier, altroAttivo: Boolean = false,
 ) = Column(modifier, Arrangement.spacedBy(6.dp)) {
     val largo = 1.75f
     val comando = Stili.Tasto.copy(fontSize = 14.dp.fissi())
     for (fila in listOf("QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM")) Row(Modifier.fillMaxWidth().height(altezza), Arrangement.spacedBy(4.dp)) {
         val canc = @Composable { Tasto("Cancella", onCancella, peso = largo) { Testo("Canc", comando) } }
-        val gioco = @Composable { Tasto(altro, onAltro, peso = largo) { Testo(altro, comando) } }
+        val gioco = @Composable { Tasto(if (altroAttivo) "$altro, attiva" else altro, onAltro, attivo = altroAttivo, peso = largo) { Testo(altro, comando) } }
         val ultima = fila.length == 7
         if (ultima) if (mano == Mano.DESTRA) gioco() else canc()
         for (lettera in fila) Tasto("Lettera $lettera", { onLettera(lettera) }) {

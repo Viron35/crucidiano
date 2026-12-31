@@ -29,15 +29,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.IntrinsicMeasurable
-import androidx.compose.ui.layout.IntrinsicMeasureScope
-import androidx.compose.ui.layout.LayoutModifier
-import androidx.compose.ui.layout.Measurable
-import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
@@ -59,6 +53,7 @@ import it.crucidiano.app.partita.IntestazionePartita
 import it.crucidiano.app.partita.Menu
 import it.crucidiano.app.partita.PaginaDiGioco
 import it.crucidiano.app.partita.PannelloAiuto
+import it.crucidiano.app.partita.Riserva
 import it.crucidiano.app.partita.SchermataPartita
 import it.crucidiano.app.partita.StatoPartita
 import it.crucidiano.app.partita.Tastiera
@@ -269,12 +264,4 @@ private fun AiutoCrucipuzzle(
         if (cominciato) "Tutta la parola" else "Prima lettera", mano,
         { onMossa(Mossa.AvanzaAiuto) }, { onMossa(Mossa.ChiudiAiuto) }, modifier, corpo,
     )
-}
-
-/** Dice alla pagina di aver bisogno sempre di [altezza], qualunque cosa ci sia dentro. */
-private class Riserva(private val altezza: Dp) : LayoutModifier {
-    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints) =
-        measurable.measure(constraints).let { layout(it.width, it.height) { it.place(0, 0) } }
-
-    override fun IntrinsicMeasureScope.minIntrinsicHeight(measurable: IntrinsicMeasurable, width: Int) = altezza.roundToPx()
 }

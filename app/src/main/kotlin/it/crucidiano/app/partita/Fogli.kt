@@ -1,6 +1,10 @@
 package it.crucidiano.app.partita
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -8,6 +12,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,6 +21,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -61,5 +68,23 @@ fun Domanda(titolo: String, testo: String, conferma: String, onConferma: () -> U
         Testo(testo, Stili.Corpo, Modifier.padding(bottom = 8.dp))
         Pulsante(conferma, { onChiudi(); onConferma() }, Modifier.fillMaxWidth(), principale = true)
         Pulsante("Annulla", onChiudi, Modifier.fillMaxWidth())
+    }
+}
+
+/** Un foglio che sale dal basso e lascia vedere un poco della pagina. */
+@Composable
+fun FoglioDalBasso(titolo: String, onChiudi: () -> Unit, contenuto: @Composable (Modifier) -> Unit) {
+    val salita = remember { MutableTransitionState(false).apply { targetState = true } }
+    Velo(onChiudi) {
+        AnimatedVisibility(salita, Modifier.align(Alignment.BottomCenter), enter = slideInVertically(tween(180)) { it }) {
+            Column(foglio.fillMaxWidth().fillMaxHeight(0.93f)) {
+                Row(Modifier.fillMaxWidth().padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Testo(titolo, Stili.Titolo.copy(fontSize = 25.sp), Modifier.weight(1f))
+                    Voce("Chiudi", onChiudi, Modifier.padding(end = 2.dp).padding(horizontal = 12.dp))
+                }
+                Filetto()
+                contenuto(Modifier.weight(1f))
+            }
+        }
     }
 }

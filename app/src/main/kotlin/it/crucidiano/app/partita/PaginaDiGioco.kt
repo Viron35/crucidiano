@@ -3,9 +3,15 @@ package it.crucidiano.app.partita
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutModifier
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import it.crucidiano.app.aspetto.Disposizione
 import it.crucidiano.app.impostazioni.Mano
@@ -68,4 +74,12 @@ fun PaginaDiGioco(
         scacchiera.place(xGriglia, alto + riga)
         sottoGriglia.place(xPannello, yPannello)
     }
+}
+
+/** Dice alla pagina di aver bisogno sempre di [altezza], qualunque cosa ci sia dentro. */
+class Riserva(private val altezza: Dp) : LayoutModifier {
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints) =
+        measurable.measure(constraints).let { layout(it.width, it.height) { it.place(0, 0) } }
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(measurable: IntrinsicMeasurable, width: Int) = altezza.roundToPx()
 }

@@ -21,12 +21,14 @@ import it.crucidiano.app.aspetto.Filetto
 import it.crucidiano.app.aspetto.Pulsante
 import it.crucidiano.app.aspetto.Stili
 import it.crucidiano.app.aspetto.Testo
+import it.crucidiano.app.crociate.MiniaturaCrociate
 import it.crucidiano.app.crucipuzzle.MiniaturaCrucipuzzle
 import it.crucidiano.app.crucipuzzle.progresso
 import it.crucidiano.app.dati.PartitaAperta
 import it.crucidiano.app.impostazioni.Pagina
 import it.crucidiano.app.sudoku.MiniaturaSudoku
 import it.crucidiano.motori.Gioco
+import it.crucidiano.motori.crociate.PartitaCrociate
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
 import it.crucidiano.motori.sudoku.PartitaSudoku
 
@@ -43,7 +45,11 @@ fun SchermataAperte(
 ) {
     var daChiudere by rememberSaveable { mutableStateOf<String?>(null) }
     Box(Modifier.fillMaxSize()) {
-        Pagina(if (gioco == Gioco.CRUCIPUZZLE) "Crucipuzzle aperti" else "Sudoku aperti", onIndietro) {
+        Pagina(when (gioco) {
+            Gioco.CROCIATE -> "Parole crociate aperte"
+            Gioco.CRUCIPUZZLE -> "Crucipuzzle aperti"
+            Gioco.SUDOKU -> "Sudoku aperti"
+        }, onIndietro) {
             val testo = when {
                 aperte.isEmpty() -> "Nessuna partita aperta."
                 perNuova -> "Hai già cinque partite aperte. Chiudine una per cominciarne un’altra."
@@ -55,12 +61,17 @@ fun SchermataAperte(
                 Row(Modifier.fillMaxWidth().padding(vertical = 16.dp), Arrangement.spacedBy(16.dp)) {
                     val aperta = partita.partita
                     when (aperta) {
+                        is PartitaCrociate -> MiniaturaCrociate(aperta, Modifier.size(112.dp))
                         is PartitaSudoku -> MiniaturaSudoku(aperta, Modifier.size(112.dp))
                         is PartitaCrucipuzzle -> MiniaturaCrucipuzzle(aperta, Modifier.size(112.dp))
                     }
                     Column(Modifier.weight(1f)) {
                         Testo(
-                            if (aperta is PartitaCrucipuzzle) "${aperta.schema.tema.nome} ${aperta.lato}×${aperta.lato}" else partita.livello.nome,
+                            when (aperta) {
+                                is PartitaCrociate -> "${partita.livello.nome} ${aperta.lato}×${aperta.lato}"
+                                is PartitaCrucipuzzle -> "${aperta.schema.tema.nome} ${aperta.lato}×${aperta.lato}"
+                                else -> partita.livello.nome
+                            },
                             Stili.Titolo.copy(fontSize = 23.sp),
                         )
                         val punto = when {

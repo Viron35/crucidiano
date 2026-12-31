@@ -8,7 +8,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -27,10 +26,13 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.keepScreenOn
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -92,13 +94,23 @@ fun IntestazionePartita(
     titolo: String, partita: Partita, inCorso: Boolean, tempo: (() -> Long)?, onIndietro: () -> Unit, onMenu: () -> Unit,
 ) = Column {
     Intestazione(titolo, onIndietro) {
-        Etichetta(partita.livello.nome, Modifier.offset(x = (-12).dp, y = 3.dp))
-        Spacer(Modifier.weight(1f))
+        Etichetta(partita.livello.nome, Modifier.weight(1f).offset(y = 3.dp).seCiSta(primaDi = 12.dp))
         if (inCorso) {
             tempo?.let { Cronometro(it) }
             TrePunti(onMenu)
         }
     }
+}
+
+/**
+ * Comincia un poco prima del suo posto, [primaDi]. Con il carattere grande e il cronometro acceso il livello può non
+ * starci: allora non si vede, invece di spezzarsi.
+ */
+private fun Modifier.seCiSta(primaDi: Dp) = layout { contenuto, vincoli ->
+    val libera = vincoli.maxWidth + primaDi.roundToPx()
+    val ciSta = contenuto.maxIntrinsicWidth(vincoli.maxHeight) <= libera
+    val posato = contenuto.measure(Constraints(maxWidth = libera))
+    layout(vincoli.maxWidth, if (ciSta) posato.height else 0) { if (ciSta) posato.place(-primaDi.roundToPx(), 0) }
 }
 
 @Composable

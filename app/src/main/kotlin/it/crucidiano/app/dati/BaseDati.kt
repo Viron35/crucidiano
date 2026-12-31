@@ -1,5 +1,6 @@
 package it.crucidiano.app.dati
 
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -51,6 +52,10 @@ data class Conclusione(
     val quando: Long,
 )
 
+/** Una definizione già vista in un cruciverba. Restano solo quelle delle ultime partite, per non ripeterle subito. */
+@Entity(tableName = "uscite")
+data class Uscita(val risposta: String, val definizione: String, val partita: String, @PrimaryKey(autoGenerate = true) val id: Long = 0)
+
 @Dao
 interface PartiteDao {
     @Query("SELECT * FROM partite ORDER BY aggiornata DESC")
@@ -77,11 +82,23 @@ interface PartiteDao {
     @Query("DELETE FROM partite WHERE id = :id")
     suspend fun elimina(id: String)
 
-    /** Falso se per quel gioco ci sono già [massimo] partite aperte. */
+    @Query("SELECT * FROM uscite")
+    suspend fun uscite(): List<Uscita>
+
+    @Insert suspend fun annota(uscite: List<Uscita>)
+
+    @Query("DELETE FROM uscite WHERE partita NOT IN (SELECT partita FROM uscite GROUP BY partita ORDER BY MAX(id) DESC LIMIT :partite)")
+    suspend fun dimentica(partite: Int)
+
+    /** Falso se per quel gioco ci sono già [massimo] partite aperte. Le [uscite] si ricordano per [ricorda] partite. */
     @Transaction
-    suspend fun crea(partita: PartitaSalvata, massimo: Int): Boolean {
+    suspend fun crea(partita: PartitaSalvata, massimo: Int, uscite: List<Uscita> = emptyList(), ricorda: Int = 0): Boolean {
         if (quante(partita.gioco) >= massimo) return false
         inserisci(partita)
+        if (uscite.isNotEmpty()) {
+            annota(uscite)
+            dimentica(ricorda)
+        }
         return true
     }
 
@@ -92,7 +109,11 @@ interface PartiteDao {
     }
 }
 
-@Database(entities = [PartitaSalvata::class, Conclusione::class], version = 1)
+/** Versioni: 1 dalla 0.2.0; 2 dalla 0.6.0, con la tabella `uscite`. */
+@Database(
+    entities = [PartitaSalvata::class, Conclusione::class, Uscita::class], version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class BaseDati : RoomDatabase() {
     abstract fun partite(): PartiteDao
 }

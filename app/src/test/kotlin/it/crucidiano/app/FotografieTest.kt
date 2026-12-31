@@ -26,6 +26,10 @@ import it.crucidiano.app.aggiornamento.SezioneAggiornamenti
 import it.crucidiano.app.aspetto.LocalPenna
 import it.crucidiano.app.aspetto.Penna
 import it.crucidiano.app.aspetto.carta
+import it.crucidiano.app.crociate.CrociateAperte
+import it.crucidiano.app.crociate.SceltaCrociate
+import it.crucidiano.app.crociate.SchermataNuoveCrociate
+import it.crucidiano.app.crociate.definizione
 import it.crucidiano.app.crucipuzzle.CrucipuzzleAperto
 import it.crucidiano.app.crucipuzzle.SceltaCrucipuzzle
 import it.crucidiano.app.crucipuzzle.SchermataNuovoCrucipuzzle
@@ -47,6 +51,8 @@ import it.crucidiano.app.sudoku.SchermataNuovoSudoku
 import it.crucidiano.app.sudoku.SudokuAperto
 import it.crucidiano.motori.Gioco
 import it.crucidiano.motori.Livello
+import it.crucidiano.motori.crociate.PartitaCrociate
+import it.crucidiano.motori.crociate.generaCrociate
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
 import it.crucidiano.motori.crucipuzzle.Tema
 import it.crucidiano.motori.crucipuzzle.generaCrucipuzzle
@@ -65,6 +71,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import kotlin.random.Random
+import it.crucidiano.motori.crociate.Mossa as MossaCrociate
 import it.crucidiano.motori.crucipuzzle.Mossa as MossaCrucipuzzle
 
 /** I quattro formati della specifica, in dp e densità reali. */
@@ -123,7 +130,7 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
 
     @Test fun primaPagina() = fotografa("prima") { PrimaPagina(emptyList(), Uscite()) }
 
-    @Test fun primaPaginaInCorso() = fotografa("prima-in-corso") { PrimaPagina(esempi.take(3) + crucipuzzleAperti, Uscite()) }
+    @Test fun primaPaginaInCorso() = fotografa("prima-in-corso") { PrimaPagina(esempi.take(3) + crucipuzzleAperti + crociateAperte, Uscite()) }
 
     @Test fun nuovoSudoku() = fotografa("nuovo") { SchermataNuovoSudoku(NuovaPartita(Livello.MEDIO), {}, {}, {}, {}) }
 
@@ -241,6 +248,54 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
         SchermataAperte(Gioco.CRUCIPUZZLE, crucipuzzleAperti, false, {}, {}, {})
     }
 
+    @Composable
+    private fun Crociate(stato: Aperta<PartitaCrociate>, impostazioni: Impostazioni = Impostazioni()) =
+        CrociateAperte(stato, impostazioni, {}, {}, {}, {}, tempo = { 1_123_000 })
+
+    @Test fun nuoveCrociate() = fotografa("crociate-nuove") {
+        SchermataNuoveCrociate(NuovaPartita(SceltaCrociate(13, Livello.MEDIO)), {}, {}, {}, {})
+    }
+
+    @Test fun crociateNove() = fotografa("crociate-9") { Crociate(Aperta(crociate(9, Livello.FACILE, 6))) }
+
+    @Test fun crociateUndici() = fotografa("crociate-11") {
+        Crociate(Aperta(crociate(11, Livello.DIFFICILE, 20)), Impostazioni(cronometro = true))
+    }
+
+    /** Sul telefono si vede tutta la griglia, con le caselle più piccole. */
+    @Test fun crociateTredici() = fotografa("crociate-13", Penna.ROSSA) {
+        Crociate(Aperta(crociate(13, Livello.MEDIO, 30).applica(MossaCrociate.CambiaMatita)), Impostazioni(mano = Mano.SINISTRA))
+    }
+
+    /** Solo il telefono ha lo zoom e il foglio con le definizioni. */
+    @Test fun crociateIngrandite() = fotografa("crociate-zoom", prima = { tocca("Zoom") }) {
+        Crociate(Aperta(crociate(13, Livello.MEDIO, 30)))
+    }
+
+    @Test fun crociateElenco() = fotografa("crociate-elenco", prima = { tocca("Elenco") }) {
+        Crociate(Aperta(crociate(11, Livello.DIFFICILE, 20)))
+    }
+
+    /** La definizione più lunga, e la griglia piena con uno sbaglio segnato. */
+    @Test fun crociateDefinizioneLunga() = fotografa("crociate-lunga") {
+        val piena = piuLunga.schema.parole.indices.fold(piuLunga) { p, i -> p.scrivi(i) }
+        val casella = piena.schema.bianche.last()
+        val sbagliata = piena.applica(MossaCrociate.Tocca(casella)).applica(MossaCrociate.Lettera(if (piena.lettera(casella) == 'A') 'E' else 'A'))
+        Crociate(Aperta(sbagliata.applica(MossaCrociate.Scegli(sbagliata.lunga()))), Impostazioni(erroriSubito = true))
+    }
+
+    @Test fun crociateRisolte() = fotografa("crociate-risolte") {
+        Crociate(Aperta(crociate(11, Livello.MEDIO, 99).ripassata(), Fine(Esito.FINITA, 1_123_000, 0)))
+    }
+
+    @Test fun crociateSoluzione() = fotografa("crociate-soluzione", Penna.NERA) {
+        Crociate(Aperta(crociate(13, Livello.FACILE, 25), Fine(Esito.CHIUSA, 1_123_000, 0)))
+    }
+
+    @Test fun crociateAperte() = fotografa("crociate-aperte") { SchermataAperte(Gioco.CROCIATE, crociateAperte, false, {}, {}, {}) }
+
+    private fun ComposeContentTestRule.tocca(comando: String) { onAllNodesWithText(comando).fetchSemanticsNodes().let { if (it.isNotEmpty()) onAllNodesWithText(comando)[0].performClick() } }
+
     @Test fun impostazioni() = fotografa("impostazioni", Penna.ROSSA) {
         SchermataImpostazioni(Impostazioni(Penna.ROSSA), Aggiornamento.Fermo, {}, {}, {}, {})
     }
@@ -258,7 +313,8 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
 
     @Test fun informazioni() = fotografa("informazioni") {
         SchermataInformazioni(
-            listOf(TempoCreazione(Livello.ESPERTO, 340), TempoCreazione(Livello.FACILE, 12)), listOf(TempoCreazione(Livello.DIFFICILE, 25, 12)),
+            listOf(TempoCreazione(Livello.MEDIO, 410, 13)), listOf(TempoCreazione(Livello.DIFFICILE, 25, 12)),
+            listOf(TempoCreazione(Livello.ESPERTO, 340), TempoCreazione(Livello.FACILE, 12)),
         ) {}
     }
 
@@ -320,6 +376,28 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
             listOf(
                 crucipuzzle(Tema.TECNOLOGIA, 12, Livello.DIFFICILE, 21), crucipuzzle(Tema.CUCINA, 8, Livello.FACILE, 99),
             ).mapIndexed { i, p -> PartitaAperta("c$i", Gioco.CRUCIPUZZLE, p.livello, p.percentuale, p) }
+        }
+
+        /** Un cruciverba con le prime [scritte] parole già scritte, l'ultima a matita, e la prima incompleta scelta. */
+        private fun crociate(lato: Int, livello: Livello, scritte: Int, seme: Int = 4): PartitaCrociate {
+            val nuova = PartitaCrociate(generaCrociate(parole.voci, lato, livello, Random(seme))!!)
+            val sparse = nuova.schema.parole.indices.shuffled(Random(9)).take(scritte)
+            val aPenna = sparse.dropLast(1).fold(nuova) { p, i -> p.scrivi(i) }
+            val tutte = sparse.lastOrNull()?.let { aPenna.applica(MossaCrociate.CambiaMatita).scrivi(it).applica(MossaCrociate.CambiaMatita) } ?: aPenna
+            return tutte.applica(MossaCrociate.Scegli(tutte.schema.parole.indices.firstOrNull { it > 8 && !tutte.completa(it) } ?: 0))
+        }
+
+        private fun PartitaCrociate.scrivi(parola: Int) =
+            schema.caselle[parola].filter { lettera(it) == null }.fold(applica(MossaCrociate.Scegli(parola))) { p, _ ->
+                p.applica(MossaCrociate.Lettera(schema.griglia[p.stato.casella]))
+            }
+
+        private fun PartitaCrociate.lunga() = schema.parole.indices.maxBy { schema.parole[it].definizione.length }
+        private val piuLunga by lazy { (0..40).map { crociate(11, Livello.DIFFICILE, 0, it) }.maxBy { it.schema.parole[it.lunga()].definizione.length } }
+
+        private val crociateAperte by lazy {
+            listOf(crociate(13, Livello.MEDIO, 34), crociate(9, Livello.DIFFICILE, 0), crociate(11, Livello.FACILE, 15))
+                .mapIndexed { i, p -> PartitaAperta("w$i", Gioco.CROCIATE, p.livello, p.percentuale, p) }
         }
 
         @JvmStatic

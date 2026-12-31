@@ -6,6 +6,7 @@ import it.crucidiano.motori.Gioco
 import it.crucidiano.motori.Livello
 import it.crucidiano.motori.Partita
 import it.crucidiano.motori.PartitaIlleggibile
+import it.crucidiano.motori.crociate.PartitaCrociate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -63,11 +64,15 @@ class ArchivioPartite(
             creata = ora, aggiornata = ora,
         )
         return try {
-            if (dao.crea(nuova, MASSIMO)) Creazione.Riuscita(nuova.id) else Creazione.Troppe
+            val uscite = (partita as? PartitaCrociate)?.schema?.parole.orEmpty().map { Uscita(it.p, it.def, nuova.id) }
+            if (dao.crea(nuova, MASSIMO, uscite, RICORDATE)) Creazione.Riuscita(nuova.id) else Creazione.Troppe
         } catch (_: SQLException) {
             Creazione.Fallita
         }
     }
+
+    /** Per ogni risposta, le definizioni uscite negli ultimi cruciverba. */
+    suspend fun definizioniRecenti(): Map<String, List<String>> = dao.uscite().groupBy({ it.risposta }, { it.definizione })
 
     fun salva(id: String, partita: Partita, tempo: Long) = metti(id, Attesa(progresso(id, partita, tempo)))
 
@@ -132,6 +137,8 @@ class ArchivioPartite(
     companion object {
         /** Partite aperte per ogni gioco. */
         const val MASSIMO = 5
+        /** Per quanti cruciverba una definizione non si ripete, se ce ne sono altre. */
+        const val RICORDATE = 20
     }
 }
 
