@@ -292,7 +292,7 @@ Decisioni dell'utente:
 | Guida | Un pulsante (?) accanto al menu apre "Come si gioca", con regole, varianti e livelli del gioco in corso | Certe possibilità, come le parole al contrario nel crucipuzzle, non si scoprono da sole. [Esempi approvati](design/guida-crucipuzzle.jpg) |
 | "Altre due aperte" | Accanto alla figura, per ora; da rivedere dopo la prova sull'S25 | In prima pagina non si scorre più |
 
-Dettagli proposti in questa tappa, da confermare con l'approvazione:
+Dettagli proposti in questa tappa e confermati con l'approvazione:
 
 | Tema | Scelta | Motivo |
 |---|---|---|
