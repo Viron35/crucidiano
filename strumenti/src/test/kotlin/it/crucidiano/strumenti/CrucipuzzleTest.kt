@@ -50,7 +50,7 @@ class CrucipuzzleTest {
                 assertEquals("$dove: ${n.p}", lettura, n.caselle(lato))
                 assertTrue("$dove: ${n.p} va ${n.dir}", versi.indexOf(n.dir.dr to n.dir.dc) < listOf(2, 4, 8)[livello.ordinal])
                 assertTrue("$dove: ${n.p}", n.p.length >= 3 && n.p == lettere(n.testo))
-                assertTrue("$dove: ${n.p} è di un altro tema", note.getValue(n.p).any { tema == Tema.MISTO || it.materia == tema.name.lowercase() })
+                assertTrue("$dove: ${n.p} è di un altro tema", note.getValue(n.p).any { if (tema == Tema.MISTO) it.materia != "" else it.materia == tema.name.lowercase() })
                 coperte += lettura
                 usate.getOrPut(livello) { mutableSetOf() } += n.dir
             }

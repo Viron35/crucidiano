@@ -14,7 +14,7 @@ fun generaCrociate(
     voci: List<Voce>, lato: Int, livello: Livello, caso: Random,
     recenti: Map<String, List<String>> = emptyMap(), interrotto: () -> Boolean = { false },
 ): SchemaCrociate? {
-    val lessico = Lessico(risposte(voci, livello, caso), lato)
+    val lessico = Lessico(risposte(voci, livello), lato)
     while (!interrotto()) {
         val nera = Disegno(lato, lessico, caso).prova() ?: continue
         val spazi = spazi(lato) { nera[it] }
@@ -38,13 +38,11 @@ fun generaCrociate(
 
 /** Quanto pesa ogni volta che una parola è già uscita di recente. */
 private const val RIPETIZIONE = 4.0
-/** Una parola che esiste solo in inglese partecipa a uno schema su [INGLESE]: sono tante e corte, e uscirebbero ovunque. */
-private const val INGLESE = 10
 
 /** Le risposte che possono entrare in uno schema di questo livello. */
-private fun risposte(voci: List<Voce>, livello: Livello, caso: Random): List<Risposta> =
+private fun risposte(voci: List<Voce>, livello: Livello): List<Risposta> =
     voci.groupBy { it.risposta }.map { (lettere, voci) -> Risposta(lettere, voci) }
-        .filter { r -> (livello != Livello.FACILE || !r.rara) && (r.voci.any { it.materia != "inglese" } || caso.nextInt(INGLESE) == 0) }
+        .filter { livello != Livello.FACILE || !it.rara }
 
 private class Definizione(val livello: Livello, val testo: String, val quante: Int)
 

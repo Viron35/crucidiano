@@ -1,0 +1,75 @@
+# Come rivedo le parole del CSV
+
+Il CSV ha 447.163 righe con definizione, risposta e lunghezza. Non dice quanto è difficile una definizione, quanto è nota una parola, né se si scrive con spazi o accenti. Contiene righe di servizio, doppioni ed errori. Per questo nessuna parola entra nell'app senza una rilettura.
+
+Il lavoro va a lotti di circa 600 parole. Di ogni lotto ricevi i numeri e 100 definizioni a caso da leggere; il lotto dopo parte solo quando dici che va bene.
+
+## I passi
+
+**1. Filtri automatici.** Tengo le risposte da 3 a 5 lettere: sono quelle che si ripetono di più negli schemi. Scarto le righe che:
+- parlano del gioco invece che della parola («soluzione», «5 lettere»);
+- superano i 70 caratteri o hanno caratteri rovinati;
+- contengono la risposta;
+- ripetono una definizione già vista.
+
+Da 160.071 righe corte ne restano 145.894.
+
+**2. Graduatoria.** Tolgo le parole che l'archivio ha già e quelle scartate nei lotti precedenti. Ordino le altre per numero di definizioni diverse nel CSV: più ne ha una parola, più è usata nei cruciverba.
+
+**3. Scheda.** Per ogni parola preparo fino a 9 definizioni diverse tra loro. Restano fuori:
+- i giochi di lettere («Fine di stagione», «In mezzo al mare»);
+- i riferimenti che invecchiano («oggi», «attuale», «quest'anno»);
+- le canzoni.
+
+**4. Rilettura, una parola per volta.** Decido se la parola entra, poi scelgo fino a 4 definizioni e le tengo, le correggo o le riscrivo. Assegno:
+
+| Cosa | Come |
+|---|---|
+| Livello della definizione | Facile: dice la cosa. Medio: chiede una conoscenza o un passaggio. Difficile: gioca con le parole o chiede una conoscenza meno comune. Ogni parola ne ha almeno una per livello |
+| Notorietà della parola | 1 nota a tutti; 2 abbastanza nota; 3 rara: mai nel Facile, poche nel Medio |
+| Testo | Con spazi e accenti: OBLO diventa «oblò» |
+
+**5. Controlli automatici.** Lunghezza, punto finale, apostrofi e virgolette, risposta non contenuta nella definizione, doppioni. Gli stessi controlli girano a ogni compilazione dell'app: un errore la ferma e dice file e riga.
+
+**6. Seconda lettura.** Rileggo tutto il lotto nella forma in cui si vedrà in partita: refusi, concordanza, fatti sbagliati o superati.
+
+**7. Campione.** Leggi 100 definizioni prese a caso. Il lotto va bene se quelle sbagliate o incomprensibili sono al massimo 3.
+
+## Quali parole entrano
+
+| | Entra | Resta fuori |
+|---|---|---|
+| Inglese | Le parole che si usano in italiano: WEEKEND, LEADER, SHOPPING, TOAST. La definizione parla dell'uso italiano | Quelle che si capiscono solo sapendo l'inglese: LOST, RAIN, WHO, CAR |
+| Altre lingue | Le parole entrate in italiano e quelle note: OLÉ, POIS | RAT e AIN, che valgono solo in francese |
+| Nomi di persona | Se c'è almeno una persona nota: SEAN (Connery), LIZ (Taylor) | Se le persone sono poco note: ANN, ROD, ALEC |
+| Luoghi | Anche poco noti, con notorietà 3: ARONA, ETON | Se non c'è nessuna definizione chiara |
+| Parole antiche o da cruciverba | ALEA, EPA, REFE, con notorietà 3 | Se hanno solo significati oscuri: ANI, ARI |
+
+Le regole di scrittura delle definizioni sono in [SPEC.md](SPEC.md), punto 9.3.
+
+## Cosa la revisione non garantisce
+
+- I fatti li controllo con quello che so, senza cercare ogni definizione online. Uno sbagliato può sfuggire.
+- Livello e notorietà sono un mio giudizio: tu puoi trovare facile ciò che ho messo difficile.
+
+## Come segnalare qualcosa
+
+Scrivi la parola e che cosa non va, per esempio «LOST: è inglese». Se è un caso singolo lo correggo. Se è un tipo di errore cambio la regola qui sopra e ricontrollo anche i lotti già fatti. Dalla tappa 8 potrai segnalare una definizione dall'app.
+
+## Dove stanno le cose
+
+| File | Contenuto |
+|---|---|
+| `contenuti/originali/cruciverba.csv.xz` | il CSV come lo hai dato, mai modificato |
+| `contenuti/parole/csv-01.tsv` … | un file per lotto rivisto |
+| `contenuti/parole/inglesismi.tsv` | gli inglesismi con le definizioni scritte da me |
+| `contenuti/scartate.tsv` | le parole scartate, con il motivo: non vengono riproposte |
+| `strumenti/csv/revisione.py` | filtri, graduatoria, schede, scrittura del lotto e campione |
+
+## Lotti
+
+| Lotto | Schede lette | Entrate dal CSV | Definizioni | Scartate | Stato |
+|---|---|---|---|---|---|
+| 01 | 650 | 623 | 2.433 | 19 | nella 0.7.0; [campione](campione-csv-01.md) da leggere |
+
+Le altre 8 schede del lotto 01 erano inglesismi, riscritti nel loro file.

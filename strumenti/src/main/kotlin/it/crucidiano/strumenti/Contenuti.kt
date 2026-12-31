@@ -9,8 +9,8 @@ import it.crucidiano.motori.lettere
 import java.io.File
 import kotlin.system.exitProcess
 
-/** Le materie dell'archivio: i temi del crucipuzzle e tre che valgono solo per il tema misto. */
-private val materie = Tema.entries.minus(Tema.MISTO).map { it.name.lowercase() } + listOf("generale", "italiano", "inglese")
+/** Le materie dell'archivio: i temi del crucipuzzle, due che valgono solo per il tema misto e nessuna, per le sole parole crociate. */
+private val materie = Tema.entries.minus(Tema.MISTO).map { it.name.lowercase() } + listOf("generale", "italiano", "")
 
 class ContenutiNonValidi(val problemi: List<String>) : Exception(problemi.joinToString("\n"))
 

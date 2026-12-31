@@ -16,7 +16,6 @@ class CrociateTest {
     private val voci = contenuti.voci
     private val perRisposta = voci.groupBy { it.risposta }
     private val rare = perRisposta.filterValues { v -> v.all { it.notorieta == 3 } }.keys
-    private val soloInglesi = perRisposta.filterValues { v -> v.all { it.materia == "inglese" } }.keys
 
     private fun genera(lato: Int, livello: Livello, seme: Int, recenti: Map<String, List<String>> = emptyMap()): SchemaCrociate {
         var giri = 0
@@ -34,7 +33,6 @@ class CrociateTest {
             val parole = schemi.flatMap { it!!.parole }
             val corte = parole.count { it.p.length == 2 } * 100.0 / parole.size
             assertTrue("$lato $livello: $corte% di 2 lettere", corte <= 12.5) // W3
-            assertTrue("$lato $livello: troppe parole solo inglesi", parole.count { it.p in soloInglesi } * 100 / parole.size <= 5)
             assertEquals("cento schemi diversi", 100, schemi.map { it!!.griglia }.toSet().size)
             quote += "$lato $livello $corte"
         }

@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Prepara la revisione del CSV. Il metodo e i criteri sono in docs/REVISIONE-CSV.md. Si lancia dalla radice della repo.
+
+revisione.py schede <quante>          le prossime parole da rivedere, una per riga: PAROLA 1definizione | 2definizione ...
+revisione.py lotto <file> <numero>    dalle scelte scrive contenuti/parole/csv-<numero>.tsv e allunga contenuti/scartate.tsv
+revisione.py campione <numero>        cento definizioni a caso di quel lotto, in Markdown
+
+Le scelte, una parola per riga; a, b, c sono i livelli Facile, Medio e Difficile, i numeri quelli della scheda:
+PAROLA[=testo con spazi e accenti]/<notorietà> 5a 7b 9c ;b Definizione riscritta
+PAROLA X motivo per cui è scartata
+"""
+import collections, csv, glob, io, lzma, random, re, sys, unicodedata
+
+LUNGHEZZE = range(3, 6)
+LIVELLI = {"a": "1", "b": "2", "c": "3"}
+SERVIZIO = re.compile(r"soluzion|scrivi|letter[ae]\b.*(parola|rispost)|parola di \d|maiuscol|\brispost|cruciverba|\b\d+ lettere|\(\d+\)|^\d+[ .)]", re.I)
+GIOCO_DI_LETTERE = re.compile(
+    r"\biniz|\bfine d|\binizio d|in mezzo a|\bcuore d|\bcentro d|estrem|vocali|consonant|doppi[ae]\b|\bmet[aà]\b|\bpari\b|dispari|\bprive? d"
+    r"|\bsenza (testa|coda|capo|fine)|anagramm|\bun po[’']|\bper primo|\bper ultim|\bin fondo a|\btra .* e .*\blettere|sigla", re.I)
+INVECCHIA = re.compile(r"\boggi\b|attual|recente|quest[’']anno|scors[oa]|\bodiern|\b20[012]\d\b|\bnuov[oa] presid", re.I)
+CANZONE = re.compile(r"canzon|cantav|canta\b|brano d|hit d", re.I)
+
+
+def lettere(testo):
+    return "".join(c for c in unicodedata.normalize("NFD", testo.upper()) if "A" <= c <= "Z")
+
+
+def colonna(file, n=0):
+    return {r.split("\t")[n] for r in open(file, encoding="utf8").read().split("\n")[1:] if r}
+
+
+def buone():
+    """Per ogni risposta le definizioni che passano i filtri automatici, e quante volte ognuna è nel CSV."""
+    righe = list(csv.reader(io.TextIOWrapper(lzma.open("contenuti/originali/cruciverba.csv.xz"), "utf8")))[1:]
+    volte = collections.Counter((a.strip(), lettere(c)) for c, a, _ in righe)
+    tutte = collections.defaultdict(dict)
+    for definizione, risposta, _ in righe:
+        a = risposta.strip()
+        c = " ".join(definizione.split()).strip(" .;:,").replace("…", "...")
+        if not re.fullmatch("[A-Z]+", a) or len(a) not in LUNGHEZZE or not 3 <= len(c) <= 70: continue
+        if SERVIZIO.search(c) or "\ufffd" in c or re.search(r"[<>{}|\\#=]|http|www", c): continue
+        if any(a in lettere(p) for p in re.split(r"[^\w]+", c)): continue
+        tutte[a].setdefault(lettere(c), c)
+    return tutte, volte
+
+
+def tipografia(c):
+    c = c.strip().replace("É ", "È ").replace("E' ", "È ").replace("´", "’").replace("`", "’").replace("'", "’")
+    c = re.sub(r'"([^"]*)"', r"«\1»", c)
+    c = re.sub(r"[“”]([^“”]*)[“”]", r"«\1»", c)
+    if '"' in c or c.count("«") != c.count("»") or c.count("(") != c.count(")"): return None
+    return c[0].upper() + c[1:]
+
+
+def scheda(a, tutte, volte, quante=9):
+    """Fino a nove definizioni diverse tra loro, prima quelle più ripetute nel CSV. L'ordine è sempre lo stesso."""
+    candidate = []
+    for chiave, c in tutte[a].items():
+        c = None if GIOCO_DI_LETTERE.search(c) or INVECCHIA.search(c) or CANZONE.search(c) else tipografia(c)
+        if c and len(c) <= 60: candidate.append((volte[a, chiave], c))
+    random.Random(a).shuffle(candidate)
+    candidate.sort(key=lambda t: (-t[0], len(t[1]) > 45))
+    scelte, temi = [], []
+    for _, c in candidate:
+        parole = set(re.findall(r"\w{4,}", c.lower()))
+        if any(parole and t and len(parole & t) / min(len(parole), len(t)) > 0.5 for t in temi): continue
+        scelte.append(c)
+        temi.append(parole)
+        if len(scelte) == quante: break
+    return scelte
+
+
+def schede(quante):
+    tutte, volte = buone()
+    note = set().union(*(colonna(f) for f in glob.glob("contenuti/parole/*.tsv"))) | colonna("contenuti/scartate.tsv")
+    da_fare = [a for a, v in sorted(tutte.items(), key=lambda t: -len(t[1])) if a not in note]
+    for a in da_fare[:quante]:
+        print(a, " | ".join(f"{i}{c}" for i, c in enumerate(scheda(a, tutte, volte), 1)))
+
+
+def lotto(file, numero):
+    tutte, volte = buone()
+    righe, scartate = [], []
+    for riga in filter(str.strip, open(file, encoding="utf8").read().split("\n")):
+        if m := re.fullmatch(r"([A-Z]+) X (.+)", riga):
+            scartate.append("\t".join(m.groups()))
+            continue
+        m = re.fullmatch(r"([A-Z]+)(?:=([^/]+))?/([123])((?: \d+[abc])*)((?: ;[abc] [^;]+)*)", riga) or sys.exit(f"Non capisco: {riga}")
+        a, testo, notorieta, scelte, riscritte = m.groups()
+        della_scheda = scheda(a, tutte, volte)
+        voci = [(LIVELLI[s[-1]], della_scheda[int(s[:-1]) - 1]) for s in scelte.split()]
+        voci += [(LIVELLI[r[0]], r[2:].strip()) for r in riscritte.split(" ;")[1:]]
+        if {l for l, _ in voci} != {"1", "2", "3"}: print(f"{a}: manca un livello")
+        righe += ["\t".join((a, testo or a, notorieta, "", l, c)) for l, c in sorted(voci, key=lambda v: v[0])]
+    righe.sort(key=lambda r: r.split("\t")[0])
+    with open(f"contenuti/parole/csv-{numero}.tsv", "w", encoding="utf8") as f:
+        f.write("\n".join(["risposta\ttesto\tnotorietà\tmateria\tlivello\tdefinizione"] + righe) + "\n")
+    with open("contenuti/scartate.tsv", "a", encoding="utf8") as f: f.writelines(s + "\n" for s in scartate)
+    print(len({r.split("\t")[0] for r in righe}), "parole,", len(righe), "definizioni,", len(scartate), "scartate")
+
+
+def campione(numero):
+    righe = [r.split("\t") for r in open(f"contenuti/parole/csv-{numero}.tsv", encoding="utf8").read().split("\n")[1:] if r]
+    livelli = dict(zip("123", ("Facile", "Medio", "Difficile")))
+    print("| N. | Parola | Definizione | Livello |\n|---|---|---|---|")
+    for i, r in enumerate(sorted(random.Random(int(numero)).sample(righe, 100)), 1): print(f"| {i} | {r[1]} | {r[5]} | {livelli[r[4]]} |")
+
+
+comandi = {"schede": lambda n: schede(int(n)), "lotto": lotto, "campione": campione}
+if len(sys.argv) < 3 or sys.argv[1] not in comandi: sys.exit(__doc__)
+comandi[sys.argv[1]](*sys.argv[2:])

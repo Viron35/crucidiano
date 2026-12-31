@@ -101,7 +101,7 @@ Le impostazioni valgono per il dispositivo e non si esportano.
 - Accenti, spazi e apostrofi si tolgono: CITTÀ diventa CITTA.
 - Qualità: in uno schema al massimo il 22% di nere e il 20% di parole di 2 lettere. In media le parole di 2 lettere sono tra il 10 e il 12% ([misure](research/parole-crociate.md), punto 8).
 - Due parole rare non si incrociano.
-- Le parole che hanno solo definizioni di inglese sono in media una o due per schema.
+- Gli inglesismi usati in italiano entrano (WEEKEND, LEADER); le parole che si capiscono solo sapendo l'inglese no (LOST, RAIN).
 
 **Livelli**
 
@@ -133,7 +133,7 @@ Se a una parola manca una definizione del livello scelto si usa la più vicina, 
 
 **Schema**
 - Misure 8×8, 10×10, 12×12: circa 12, 15 e 23 parole.
-- Temi: Arte, Cinema, Civica, Cucina, Cultura, Geografia, Letteratura, Matematica, Mitologia, Musica, Natura, Scienze, Sport, Storia, Tecnologia. In più "Misto" (tutte le materie) e "A sorpresa" (uno dei quindici, a caso).
+- Temi: Arte, Cinema, Civica, Cucina, Cultura, Geografia, Letteratura, Matematica, Mitologia, Musica, Natura, Scienze, Sport, Storia, Tecnologia. In più "Misto" (tutte le materie, senza le parole del CSV) e "A sorpresa" (uno dei quindici, a caso).
 - Parole di almeno 3 lettere, dall'archivio web. Nessuna è contenuta in un'altra; ognuna compare una sola volta, contando tutte le 8 direzioni. Palindrome escluse.
 - Le lettere non coperte, lette da sinistra a destra e dall'alto in basso, formano la chiave.
 - Chiave: una parola di 4-10 lettere con la sua definizione nella 8×8; una frase di 12-25 lettere con un indizio ("Proverbio", "Titolo di romanzo") nelle altre.
@@ -278,16 +278,18 @@ Sorgenti nella repo, in file di testo a colonne:
 | File | Colonne |
 |---|---|
 | `contenuti/parole/web.tsv` | risposta, testo con spazi e accenti, notorietà 1-3, materia, livello, definizione |
-| `contenuti/parole/csv-01.tsv` … | le stesse, materia vuota; un file per lotto rivisto |
+| `contenuti/parole/inglesismi.tsv` | le stesse; materia «generale» |
+| `contenuti/parole/csv-01.tsv` … | le stesse, materia vuota: servono solo alle parole crociate; un file per lotto rivisto |
 | `contenuti/chiavi.tsv` | frase, indizio |
 | `contenuti/vietate.tsv` | parola |
+| `contenuti/scartate.tsv` | parola del CSV scartata, motivo |
 | `contenuti/originali/` | CSV originale compresso (circa 5 MB) e archivio web ◆ |
 
 `strumenti` li controlla e produce un unico archivio compatto incluso nell'app. Un contenuto non valido blocca la compilazione.
 
 **Regole di una definizione** (dalle tue): breve, al massimo 70 caratteri; senza punto finale; concorda con la risposta in genere, numero e tempo; non contiene la risposta né una parola che la contiene; fatti esatti e che non cambiano nel tempo; neutrale su politica e religione; nessun testo di canzoni.
 
-**Revisione del CSV**: 10.000 parole, fino a 4 definizioni ciascuna, a lotti. Filtri automatici, poi rilettura una per una: tengo, correggo o scarto; assegno livello, notorietà e testo con spazi. Alla fine di ogni lotto ricevi i numeri e un campione da controllare.
+**Revisione del CSV**: si comincia da 2.000 parole di 3-5 lettere, fino a 4 definizioni ciascuna, a lotti di circa 600. Filtri automatici, poi rilettura una per una. Alla fine di ogni lotto ricevi i numeri e un campione da controllare. Metodo e criteri: [REVISIONE-CSV.md](REVISIONE-CSV.md).
 
 ## 10. Aspetto
 

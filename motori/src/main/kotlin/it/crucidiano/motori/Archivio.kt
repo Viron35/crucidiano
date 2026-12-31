@@ -7,7 +7,7 @@ fun lettere(testo: String): String =
     if (testo.all { it in 'A'..'Z' }) testo
     else Normalizer.normalize(testo.uppercase(), Normalizer.Form.NFD).filter { it in 'A'..'Z' }
 
-/** Una parola dell'archivio. [testo] ha spazi e accenti; [notorieta] va da 1, nota a tutti, a 3. */
+/** Una parola dell'archivio. [testo] ha spazi e accenti; [notorieta] va da 1, nota a tutti, a 3. [materia] può essere vuota. */
 data class Voce(
     val materia: String, val testo: String, val notorieta: Int,
     /** Per ogni livello, da Facile a Difficile. Può mancare. */

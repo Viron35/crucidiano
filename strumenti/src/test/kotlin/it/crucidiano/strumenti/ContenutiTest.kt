@@ -18,6 +18,15 @@ class ContenutiTest {
         assertEquals(contenuti, Archivio.leggi(contenuti.inTesto()))
     }
 
+    /** Gli inglesismi sì, le parole che un italiano non usa no. */
+    @Test
+    fun leParoleSoloInglesiNonCiSono() {
+        val risposte = contenuti.voci.map { it.risposta }.toSet()
+        for (p in listOf("LOST", "RAIN", "WHO", "CAR", "CUT", "OLD")) assertTrue(p, p !in risposte)
+        for (p in listOf("BUSINESS", "RELAX", "WEEKEND", "FILM", "BAR")) assertTrue(p, p in risposte)
+        assertTrue(contenuti.voci.none { it.materia == "inglese" })
+    }
+
     @Test
     fun leRegoleDelleDefinizioni() {
         for (buona in listOf("Nel 146 a.C.", "Studio di Monsters & Co.", "Il segno della croce...", "Regista di E.T.", "Una voce")) {
@@ -39,6 +48,7 @@ class ContenutiTest {
             CITTA	CITTÀ	1	storia	1	Ha un sindaco
             CITTA	CITTÀ	1	storia	2	Ha un sindaco
             CITTA	CITTÀ	2	storia	2	Roma lo è
+            LOST	LOST	1	inglese	1	Perso, a Londra
             CASA	CASE	1	storia	1	Ci si abita
             MARE	MARE	1	stelle	1	È salato
             LAGO	LAGO	4	storia	7	È dolce
@@ -51,8 +61,8 @@ class ContenutiTest {
         cartella.root.resolve("vietate.tsv").writeText("parola\nano\n")
         val problemi = assertThrows(ContenutiNonValidi::class.java) { leggiContenuti(cartella.root) }.problemi
         val attesi = listOf(
-            "a.tsv:3: definizione doppia", "a.tsv:4: testo o notorietà", "a.tsv:5: CASA non corrisponde", "a.tsv:6: materia sconosciuta",
-            "a.tsv:7: notorietà 4", "a.tsv:7: livello 7", "a.tsv:8: servono 6 colonne", "a.tsv:9: carattere sbagliato",
+            "a.tsv:3: definizione doppia", "a.tsv:4: testo o notorietà", "a.tsv:5: materia sconosciuta: inglese", "a.tsv:6: CASA non corrisponde", "a.tsv:7: materia sconosciuta: stelle",
+            "a.tsv:8: notorietà 4", "a.tsv:8: livello 7", "a.tsv:9: servono 6 colonne", "a.tsv:10: carattere sbagliato",
             "chiavi.tsv:2: 11 lettere", "chiavi.tsv:3: manca", "chiavi.tsv:4: frase doppia", "vietate.tsv:2: servono almeno 4",
         )
         for (a in attesi) assertTrue("$a\n$problemi", problemi.any { it.startsWith(a) })

@@ -1,6 +1,6 @@
 # Piano di sviluppo
 
-Dieci tappe, raggruppate nei cinque blocchi che hai indicato. Ogni tappa finisce con un'app installabile (tranne la 7, che riguarda solo i contenuti) e con una mia pausa: provi, mi dici, e solo dopo proseguo. I codici tra parentesi sono i criteri di [SPEC.md](SPEC.md#12-criteri-di-accettazione).
+Dieci tappe, raggruppate nei cinque blocchi che hai indicato. Ogni tappa finisce con un'app installabile (la 7 riguarda solo i contenuti) e con una mia pausa: provi, mi dici, e solo dopo proseguo. I codici tra parentesi sono i criteri di [SPEC.md](SPEC.md#12-criteri-di-accettazione).
 
 ## Cosa serve da te prima di iniziare
 
@@ -55,7 +55,8 @@ Dieci tappe, raggruppate nei cinque blocchi che hai indicato. Ogni tappa finisce
 - **Provi tu**: comodità della tastiera e dello zoom, il punto più incerto dell'interfaccia. (W1, W6)
 
 **Tappa 7. Contenuti dal CSV**
-- 10.000 parole e circa 40.000 definizioni, a lotti. Il primo è piccolo: 500 parole.
+- 2.000 parole di 3-5 lettere e circa 8.000 definizioni, in 3 o 4 lotti, con il metodo di [REVISIONE-CSV.md](REVISIONE-CSV.md).
+- Le parole solo inglesi escono dall'archivio; gli inglesismi restano.
 - **Provi tu**: leggi il campione del primo lotto. Se il tono o la severità non vanno, correggo il metodo prima di fare gli altri. (W5, W7)
 
 **Tappa 8. Parole crociate complete**

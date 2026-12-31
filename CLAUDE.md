@@ -4,13 +4,14 @@ App Android personale con parole crociate, crucipuzzle e sudoku, in stile giorna
 
 ## Stato
 
-Fase 4, tappe da 1 a 5 di 10 approvate (fino alla 0.5.0): sudoku completo, aggiornamento dall'app, crucipuzzle completo. Tappa 6, parole crociate giocabili, pubblicata con la 0.6.0 e da far approvare all'utente. Poi la tappa 7: contenuti dal CSV, dopo che l'utente ha deciso quante parole. Specifica approvata il 30 dicembre 2026. Aggiorna questa sezione a ogni tappa conclusa.
+Fase 4, tappe da 1 a 6 di 10 approvate (fino alla 0.6.0): sudoku e crucipuzzle completi, aggiornamento dall'app, parole crociate giocabili. Tappa 7 in corso, 2.000 parole corte dal CSV: tolte le parole solo inglesi, lotto 01 (623 parole) nella 0.7.0. Il lotto 02 parte quando l'utente ha letto `docs/campione-csv-01.md`. Specifica approvata il 30 dicembre 2026. Aggiorna questa sezione a ogni tappa conclusa.
 
 ## Dove guardare
 
 - `docs/SPEC.md`: prima di scrivere o cambiare qualsiasi comportamento, schermata, formato o colore.
 - `docs/PIANO.md`: all'inizio di ogni tappa, per contenuto, prove e criteri.
 - `docs/decisioni.md`: quando stai per proporre un'alternativa; forse è già stata scartata, con il motivo.
+- `docs/REVISIONE-CSV.md`: prima di aggiungere, togliere o correggere parole e definizioni.
 - `docs/research/`: dati e misure dietro le scelte.
 
 ## Regole

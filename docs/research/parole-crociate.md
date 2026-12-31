@@ -134,7 +134,25 @@ L'obiettivo del 12,5% si raggiunge **già senza il CSV**: nel punto 4 erano il 2
 
 Le prime 2.000 parole, se corte, danno circa il 65-70% del vantaggio di 10.000. Senza aggiunte, nel Facile si ripete il 73% delle parole di 2 lettere, l'82% di quelle di 3, il 49% di quelle di 4 e il 18% delle più lunghe. Le **definizioni** invece si ripetono poco, il 1-2%, perché ogni parola ne ha più di una.
 
-**Parole inglesi.** Con definizioni tutte della materia inglese (WHO, TEN) erano una su sei, perché molte sono corte. Ne partecipa a ogni schema una su dieci, estratta a caso: in media diventano una o due per 13×13.
+**Parole inglesi (fino alla 0.6.0).** Con definizioni tutte della materia inglese (WHO, TEN) erano una su sei, perché molte sono corte. Ne partecipa a ogni schema una su dieci, estratta a caso: in media diventano una o due per 13×13. Dalla 0.7.0 non ci sono più.
+
+## 9. Senza parole inglesi e con il primo lotto del CSV (tappa 7, 31 dicembre 2026)
+
+Archivio della 0.7.0: 8.011 parole, di cui 623 dal CSV. 60 schemi di fila per ogni formato e livello, ognuno con i 20 precedenti come "recenti"; tempi su questo computer, con tre prove in parallelo.
+
+| Formato e livello | Parole già uscite nei 20 precedenti, senza e con il lotto | Tempo mediano, senza e con | Parole dal CSV |
+|---|---|---|---|
+| 9×9 Facile | 38% → 28% | 23 → 11 ms | 29% |
+| 9×9 Medio | 30% → 21% | 11 → 9 ms | 26% |
+| 9×9 Difficile | 25% → 15% | 11 → 9 ms | 27% |
+| 11×11 Facile | 45% → 34% | 72 → 20 ms | 23% |
+| 11×11 Medio | 38% → 29% | 24 → 19 ms | 21% |
+| 11×11 Difficile | 31% → 23% | 27 → 17 ms | 22% |
+| 13×13 Facile | 54% → 43% | 124 → 47 ms | 22% |
+| 13×13 Medio | 44% → 35% | 108 → 60 ms | 22% |
+| 13×13 Difficile | 40% → 31% | 48 → 31 ms | 22% |
+
+Le parole di 2 lettere restano tra il 10,1 e l'11,3%. Le definizioni ripetute sono al massimo l'1%.
 
 ## Dubbi aperti
 

@@ -5,13 +5,16 @@ import it.crucidiano.motori.lettere
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
-/** Da dove vengono le parole. [MISTO] le prende da tutte le materie dell'archivio, anche da quelle che non sono un tema. */
+/**
+ * Da dove vengono le parole. [MISTO] le prende da tutte le materie dell'archivio, anche da quelle che non sono un tema.
+ * Le parole senza materia sono corte e servono solo alle parole crociate.
+ */
 enum class Tema(val nome: String) {
     ARTE("Arte"), CINEMA("Cinema"), CIVICA("Civica"), CUCINA("Cucina"), CULTURA("Cultura"), GEOGRAFIA("Geografia"),
     LETTERATURA("Letteratura"), MATEMATICA("Matematica"), MITOLOGIA("Mitologia"), MUSICA("Musica"), NATURA("Natura"),
     SCIENZE("Scienze"), SPORT("Sport"), STORIA("Storia"), TECNOLOGIA("Tecnologia"), MISTO("Misto");
 
-    fun comprende(materia: String) = this == MISTO || name.equals(materia, ignoreCase = true)
+    fun comprende(materia: String) = (this == MISTO && materia.isNotEmpty()) || name.equals(materia, ignoreCase = true)
 }
 
 /** Come sulla bussola: E verso destra, S verso il basso. Prima quelle del livello Facile, poi le altre del Medio. */

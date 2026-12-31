@@ -102,7 +102,7 @@ Senza backup automatico, se un dispositivo si rompe, si perde o viene sostituito
 
 ### Dettagli che ne derivano
 
-- Temi esclusi: Parole comuni, Italiano e Inglese. Le loro parole si usano nel "Misto".
+- Temi esclusi: Parole comuni e Italiano. Le loro parole si usano nel "Misto". La materia Inglese è stata tolta del tutto (tappa 7).
 - Si usano solo parole dell'archivio web, minimo 3 lettere. Il CSV qui non serve.
 - Le direzioni del Medio vanno sempre in avanti: verso destra, verso il basso e lungo le due diagonali che procedono verso destra.
 - Ogni parola compare una sola volta nella griglia, in qualunque direzione, e nessuna è contenuta in un'altra.
@@ -244,7 +244,7 @@ L'utente ha chiesto l'ovale regolare, senza imperfezioni. Gli altri dettagli, pr
 
 ### Tappa 6 (31 dicembre 2026)
 
-Dettagli proposti in questa tappa, da confermare con l'approvazione:
+Dettagli proposti in questa tappa e confermati con l'approvazione, tranne il primo, sostituito nella tappa 7:
 
 | Tema | Scelta | Motivo |
 |---|---|---|
@@ -256,4 +256,21 @@ Dettagli proposti in questa tappa, da confermare con l'approvazione:
 | Elenchi sul tablet | Già i due elenchi affiancati, in verticale e in orizzontale | Lo spazio c'era. La disposizione definitiva del tablet orizzontale resta alla tappa 8 |
 | Gesto Indietro sulla griglia ingrandita | Protetti i 200 dp più bassi della griglia, senza nascondere la barra di navigazione | La vista segue da sola la parola: si trascina di rado, e uscire per sbaglio non perde nulla |
 
-**Da decidere prima della tappa 7**: quante parole aggiungere dal CSV. La sessione 2 ne prevede circa 10.000, ma le misure ([punto 8](research/parole-crociate.md)) dicono che gli schemi riescono già bene e che manca solo varietà: 2.000 parole corte danno circa due terzi del vantaggio. Consiglio di cominciare da quelle, a lotti, e fermarsi quando la varietà basta.
+### Tappa 7 (31 dicembre 2026)
+
+Decisioni dell'utente:
+
+| Tema | Scelta | Motivo | Alternative scartate |
+|---|---|---|---|
+| Quantità dal CSV | Si parte da 2.000 parole corte, invece di 10.000 | Danno circa due terzi del vantaggio ([misure](research/parole-crociate.md), punto 8) | 10.000 subito |
+| Parole inglesi | Inglesismi sì, parole solo inglesi no | Trovare LOST e RAIN in uno schema italiano coglie di sorpresa | Una su dieci per schema, com'era nella 0.6.0 |
+
+Dettagli proposti in questa tappa, da confermare con l'approvazione:
+
+| Tema | Scelta | Motivo |
+|---|---|---|
+| Materia Inglese | Tolta dall'archivio, anche dal crucipuzzle "Misto"; resta nell'originale | Le sue definizioni chiedono di tradurre, non parlano di italiano |
+| Inglesismi | 79 parole in un file loro, con definizioni nuove sull'uso italiano | «Fine settimana» invece di una traduzione |
+| Nomi e titoli stranieri | Restano, senza le definizioni che ne chiedono la traduzione | REED è Carol Reed, il regista, non «Canna, in inglese» |
+| Parole del CSV | Solo nelle parole crociate | Nel crucipuzzle "Misto" porterebbero troppe parole di 3-5 lettere |
+| Lotti | Circa 600 parole, invece di 500 il primo | Bastano 3 o 4 lotti |
