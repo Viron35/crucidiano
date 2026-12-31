@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +29,9 @@ import it.crucidiano.app.aspetto.Stili
 import it.crucidiano.app.aspetto.Testo
 import it.crucidiano.app.aspetto.fissi
 import it.crucidiano.app.impostazioni.Mano
+
+/** Quanto è alta la tastiera con i tasti alti [tasto]. */
+fun altezzaTastiera(tasto: Dp) = tasto * 3 + 12.dp
 
 /**
  * La tastiera dei giochi di parole. In basso "Canc" sta dal lato della [mano] e [altro], un tasto del gioco, dall'altro;

@@ -8,13 +8,15 @@ import kotlin.random.Random
 /**
  * Crea un cruciverba: disegna le nere e prova a riempirle; se non ci riesce in fretta cambia disegno. Le parole uscite
  * da poco tornano di rado, e con un'altra definizione finché ce n'è una: [recenti] dice quali sono state usate per ogni
- * risposta. Restituisce `null` solo se [interrotto].
+ * risposta. Le definizioni [segnalate] non escono mai, e una parola che ha solo quelle non si usa più.
+ * Restituisce `null` solo se [interrotto].
  */
 fun generaCrociate(
     voci: List<Voce>, lato: Int, livello: Livello, caso: Random,
-    recenti: Map<String, List<String>> = emptyMap(), interrotto: () -> Boolean = { false },
+    recenti: Map<String, List<String>> = emptyMap(), segnalate: Map<String, Set<String>> = emptyMap(),
+    interrotto: () -> Boolean = { false },
 ): SchemaCrociate? {
-    val lessico = Lessico(risposte(voci, livello), lato)
+    val lessico = Lessico(risposte(voci.mapNotNull { it.senza(segnalate[it.risposta].orEmpty()) }, livello), lato)
     while (!interrotto()) {
         val nera = Disegno(lato, lessico, caso).prova() ?: continue
         val spazi = spazi(lato) { nera[it] }
@@ -38,6 +40,12 @@ fun generaCrociate(
 
 /** Quanto pesa ogni volta che una parola è già uscita di recente. */
 private const val RIPETIZIONE = 4.0
+
+/** La voce senza le definizioni [segnalate], o `null` se non ne resta nessuna. */
+private fun Voce.senza(segnalate: Set<String>): Voce? = if (segnalate.isEmpty()) this else {
+    val restano = definizioni.mapValues { (_, testi) -> testi - segnalate }.filterValues { it.isNotEmpty() }
+    if (restano.isEmpty()) null else copy(definizioni = restano)
+}
 
 /** Le risposte che possono entrare in uno schema di questo livello. */
 private fun risposte(voci: List<Voce>, livello: Livello): List<Risposta> =

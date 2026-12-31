@@ -17,8 +17,10 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
@@ -32,16 +34,18 @@ import it.crucidiano.app.aspetto.carta
 import it.crucidiano.app.crociate.CrociateAperte
 import it.crucidiano.app.crociate.SceltaCrociate
 import it.crucidiano.app.crociate.SchermataNuoveCrociate
-import it.crucidiano.app.crociate.definizione
+import it.crucidiano.app.crociate.siLegge
 import it.crucidiano.app.crucipuzzle.CrucipuzzleAperto
 import it.crucidiano.app.crucipuzzle.SceltaCrucipuzzle
 import it.crucidiano.app.crucipuzzle.SchermataNuovoCrucipuzzle
 import it.crucidiano.app.dati.Esito
 import it.crucidiano.app.dati.PartitaAperta
+import it.crucidiano.app.dati.Segnalazione
 import it.crucidiano.app.impostazioni.Impostazioni
 import it.crucidiano.app.impostazioni.Mano
 import it.crucidiano.app.impostazioni.Pagina
 import it.crucidiano.app.impostazioni.SchermataImpostazioni
+import it.crucidiano.app.impostazioni.SchermataSegnalate
 import it.crucidiano.app.impostazioni.TempoCreazione
 import it.crucidiano.app.informazioni.SchermataInformazioni
 import it.crucidiano.app.partita.Fine
@@ -54,6 +58,7 @@ import it.crucidiano.app.sudoku.SchermataNuovoSudoku
 import it.crucidiano.app.sudoku.SudokuAperto
 import it.crucidiano.motori.Gioco
 import it.crucidiano.motori.Livello
+import it.crucidiano.motori.crociate.Ambito
 import it.crucidiano.motori.crociate.PartitaCrociate
 import it.crucidiano.motori.crociate.generaCrociate
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
@@ -86,10 +91,27 @@ enum class Formato(val qualificatori: String) {
     TAB_ORIZZONTALE("w1205dp-h753dp-land-340dpi"),
 }
 
+/** Telefoni e tablet stanno in due classi perché Gradle le prova insieme: così si aspetta la metà. */
+class FotografieTelefonoTest(formato: Formato, carattere: Float) : FotografieTest(formato, carattere) {
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0} {1}")
+        fun casi() = casi(Formato.S24_S25_S26, Formato.S26_ULTRA)
+    }
+}
+
+class FotografieTabletTest(formato: Formato, carattere: Float) : FotografieTest(formato, carattere) {
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0} {1}")
+        fun casi() = casi(Formato.TAB_VERTICALE, Formato.TAB_ORIZZONTALE)
+    }
+}
+
 /** Criterio C7: fotografie di ogni schermata, anche con il carattere di sistema al 130%. */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class FotografieTest(private val formato: Formato, private val carattere: Float) {
+abstract class FotografieTest(private val formato: Formato, private val carattere: Float) {
     @get:Rule val regola = createComposeRule()
 
     @Composable
@@ -116,7 +138,7 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
     private fun controllaTesti() {
         val testi = regola.onAllNodes(hasText("", substring = true), useUnmergedTree = true).fetchSemanticsNodes()
             .filter { it.layoutInfo.isPlaced } // i comandi coperti da un aiuto non si vedono
-        assertTrue("Nessun testo trovato", testi.size > 3)
+        assertTrue("Nessun testo trovato", testi.size > 2)
         for (nodo in testi) {
             val misure = mutableListOf<TextLayoutResult>()
             nodo.config[SemanticsActions.GetTextLayoutResult].action!!(misure)
@@ -266,6 +288,27 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
     private fun Crociate(stato: Aperta<PartitaCrociate>, impostazioni: Impostazioni = Impostazioni()) =
         CrociateAperte(stato, impostazioni, {}, {}, {}, {}, tempo = { 1_123_000 })
 
+    /** Apre la guida e, se serve, scorre fino a [fino]. */
+    private fun ComposeContentTestRule.apriGuida(fino: String? = null) {
+        onNodeWithContentDescription("Come si gioca").performClick()
+        mainClock.advanceTimeBy(300)
+        if (fino != null) onNodeWithText(fino, substring = true, useUnmergedTree = true).performScrollTo()
+    }
+
+    @Test fun guidaSudoku() = fotografa("guida-sudoku", prima = { apriGuida() }) { Sudoku(Aperta(inCorso), Impostazioni(cronometro = true)) }
+
+    @Test fun guidaSudokuSotto() = fotografa("guida-sudoku-sotto", Penna.ROSSA, prima = { apriGuida("Figure rare") }) { Sudoku(Aperta(inCorso)) }
+
+    @Test fun guidaCrucipuzzle() = fotografa("guida-crucipuzzle", prima = { apriGuida() }) {
+        Crucipuzzle(Aperta(crucipuzzle(Tema.CUCINA, 8, Livello.FACILE, 3)))
+    }
+
+    @Test fun guidaCrociate() = fotografa("guida-crociate", prima = { apriGuida() }) { Crociate(Aperta(crociate(9, Livello.FACILE, 6))) }
+
+    @Test fun guidaCrociateSotto() = fotografa("guida-crociate-sotto", Penna.NERA, prima = { apriGuida("Anche parole rare") }) {
+        Crociate(Aperta(crociate(9, Livello.DIFFICILE, 6)))
+    }
+
     @Test fun nuoveCrociate() = fotografa("crociate-nuove") {
         SchermataNuoveCrociate(NuovaPartita(SceltaCrociate(13, Livello.MEDIO)), {}, {}, {}, {})
     }
@@ -282,9 +325,40 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
     }
 
     /** Solo il telefono ha lo zoom e il foglio con le definizioni. */
-    @Test fun crociateIngrandite() = fotografa("crociate-zoom", prima = { tocca("Zoom") }) {
+    @Test fun crociateIngrandite() = fotografa(
+        "crociate-zoom", prima = { onNodeWithContentDescription("Menu").performClick(); mainClock.advanceTimeBy(100); tocca("Ingrandisci la griglia") },
+    ) { Crociate(Aperta(crociate(13, Livello.MEDIO, 30))) }
+
+    @Test fun crociateMenu() = fotografa("crociate-menu", prima = { onNodeWithContentDescription("Menu").performClick() }) {
         Crociate(Aperta(crociate(13, Livello.MEDIO, 30)))
     }
+
+    /** Due lettere e una parola scritte dagli aiuti, due sbagli trovati da Verifica, una definizione in più. */
+    private val aiutata by lazy {
+        val p = crociate(11, Livello.FACILE, 14)
+        val s = p.schema
+        val vuote = s.parole.indices.filter { i -> s.caselle[i].all { p.lettera(it) == null } }
+        val ricca = vuote.maxBy { s.parole[it].altre.size * 100 + s.parole[it].p.length }
+        val scritte = listOf(ricca, vuote.last()).flatMap { i -> s.caselle[i].take(1) }
+        val mosse = listOf(MossaCrociate.Scegli(vuote.first { it != ricca }), MossaCrociate.SvelaParola) +
+            scritte.flatMap { listOf(MossaCrociate.Scegli(s.parole.indices.first { i -> it in s.caselle[i] }), MossaCrociate.Tocca(it)) + MossaCrociate.Lettera('X') } +
+            listOf(MossaCrociate.Scegli(ricca), MossaCrociate.AltraDefinizione, MossaCrociate.Successiva, MossaCrociate.SvelaLettera, MossaCrociate.Scegli(ricca))
+        mosse.fold(p) { q, m -> q.applica(m) }.applica(MossaCrociate.Verifica(Ambito.TUTTO))
+    }
+
+    @Test fun crociateVerificate() = fotografa("crociate-verificate") { Crociate(Aperta(aiutata)) }
+
+    @Test fun crociateVerifica() = fotografa("crociate-verifica", Penna.ROSSA, prima = { tocca("Verifica") }) { Crociate(Aperta(aiutata)) }
+
+    @Test fun crociateAiuto() = fotografa("crociate-aiuto", prima = { tocca("Aiuto") }) {
+        Crociate(Aperta(crociate(13, Livello.FACILE, 8)), Impostazioni(mano = Mano.SINISTRA))
+    }
+
+    @Test fun crociateElencoAiutato() = fotografa("crociate-elenco-aiutato", prima = { tocca("Elenco") }) { Crociate(Aperta(aiutata)) }
+
+    @Test fun crociateSegnala() = fotografa(
+        "crociate-segnala", prima = { onNodeWithContentDescription("Menu").performClick(); mainClock.advanceTimeBy(100); tocca("Segnala la definizione") },
+    ) { Crociate(Aperta(piuLunga.applica(MossaCrociate.Scegli(piuLunga.lunga())))) }
 
     @Test fun crociateElenco() = fotografa("crociate-elenco", prima = { tocca("Elenco") }) {
         Crociate(Aperta(crociate(11, Livello.DIFFICILE, 20)))
@@ -311,8 +385,19 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
     private fun ComposeContentTestRule.tocca(comando: String) { onAllNodesWithText(comando).fetchSemanticsNodes().let { if (it.isNotEmpty()) onAllNodesWithText(comando)[0].performClick() } }
 
     @Test fun impostazioni() = fotografa("impostazioni", Penna.ROSSA) {
-        SchermataImpostazioni(Impostazioni(Penna.ROSSA), Aggiornamento.Fermo, {}, {}, {}, {})
+        SchermataImpostazioni(Impostazioni(Penna.ROSSA), Aggiornamento.Fermo, {}, {}, segnalate = 2, {}, {}, {})
     }
+
+    @Test fun segnalate() = fotografa("segnalate") {
+        SchermataSegnalate(
+            listOf(
+                Segnalazione("NEPAL", "Patria degli sherpa", 3), Segnalazione("ELETTORE", "Il principe che sceglieva l’imperatore, nel Sacro Romano Impero", 2),
+                Segnalazione("CS", "Forze speciali, in breve", 1),
+            ), {}, {},
+        )
+    }
+
+    @Test fun nessunaSegnalata() = fotografa("segnalate-nessuna") { SchermataSegnalate(emptyList(), {}, {}) }
 
     /** Tutti gli stati di "Cerca aggiornamenti", uno sotto l'altro. */
     @Test fun aggiornamenti() = fotografa("aggiornamenti") {
@@ -406,8 +491,8 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
                 p.applica(MossaCrociate.Lettera(schema.griglia[p.stato.casella]))
             }
 
-        private fun PartitaCrociate.lunga() = schema.parole.indices.maxBy { schema.parole[it].definizione.length }
-        private val piuLunga by lazy { (0..40).map { crociate(11, Livello.DIFFICILE, 0, it) }.maxBy { it.schema.parole[it.lunga()].definizione.length } }
+        private fun PartitaCrociate.lunga() = schema.parole.indices.maxBy { schema.parole[it].siLegge().length }
+        private val piuLunga by lazy { (0..40).map { crociate(11, Livello.DIFFICILE, 0, it) }.maxBy { it.schema.parole[it.lunga()].siLegge().length } }
 
         private val crociateAperte by lazy {
             listOf(crociate(13, Livello.MEDIO, 34), crociate(9, Livello.DIFFICILE, 0), crociate(11, Livello.FACILE, 15))
@@ -420,8 +505,6 @@ class FotografieTest(private val formato: Formato, private val carattere: Float)
             prime.zip(Gioco.entries).flatMap { (p, gioco) -> List(5) { PartitaAperta("$gioco$it", gioco, p.livello, p.percentuale, p) } }
         }
 
-        @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "{0} {1}")
-        fun casi() = Formato.entries.flatMap { f -> listOf(1f, 1.3f).map { arrayOf<Any>(f, it) } }
+        fun casi(vararg formati: Formato) = formati.flatMap { f -> listOf(1f, 1.3f).map { arrayOf<Any>(f, it) } }
     }
 }

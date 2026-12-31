@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +50,7 @@ import it.crucidiano.app.impostazioni.Mano
 import it.crucidiano.app.partita.Avviso
 import it.crucidiano.app.partita.Domanda
 import it.crucidiano.app.partita.FinePartita
+import it.crucidiano.app.partita.Guida
 import it.crucidiano.app.partita.IntestazionePartita
 import it.crucidiano.app.partita.Menu
 import it.crucidiano.app.partita.PaginaDiGioco
@@ -57,6 +59,7 @@ import it.crucidiano.app.partita.Riserva
 import it.crucidiano.app.partita.SchermataPartita
 import it.crucidiano.app.partita.StatoPartita
 import it.crucidiano.app.partita.Tastiera
+import it.crucidiano.motori.Gioco
 import it.crucidiano.motori.crucipuzzle.Chiave
 import it.crucidiano.motori.crucipuzzle.Mossa
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
@@ -70,7 +73,7 @@ fun SchermataCrucipuzzle(
     if (stato.fine == null) BordiLiberi()
     CrucipuzzleAperto(
         stato, impostazioni, modello::gioca, modello::mostraSoluzione,
-        { with(stato.partita.schema) { onNuova(SceltaCrucipuzzle(tema, lato, livello)) } }, onPrima, modello::tempo, fallito,
+        { with(stato.partita.schema) { onNuova(SceltaCrucipuzzle(tema, lato, livello)) } }, onPrima, modello::tempo, fallito, modello::leggeGuida,
     )
 }
 
@@ -94,7 +97,7 @@ private fun BordiLiberi() {
     }
 }
 
-private enum class Foglio { MENU, SOLUZIONE }
+private enum class Foglio { MENU, SOLUZIONE, GUIDA }
 
 @Composable
 fun CrucipuzzleAperto(
@@ -106,9 +109,11 @@ fun CrucipuzzleAperto(
     onPrima: () -> Unit,
     tempo: () -> Long,
     salvataggioFallito: Boolean = false,
+    onGuida: (Boolean) -> Unit = {},
 ) {
     val (partita, fine) = stato
     var foglio by rememberSaveable { mutableStateOf<Foglio?>(null) }
+    LaunchedEffect(foglio == Foglio.GUIDA) { onGuida(foglio == Foglio.GUIDA) }
     var segnate by remember { mutableStateOf(emptyList<Int>()) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val disposizione = Disposizione.per(maxWidth, maxHeight)
@@ -127,6 +132,7 @@ fun CrucipuzzleAperto(
             intestazione = {
                 IntestazionePartita(
                     "Crucipuzzle", partita, inCorso = fine == null, tempo.takeIf { impostazioni.cronometro }, onPrima,
+                    { foglio = Foglio.GUIDA },
                 ) { foglio = Foglio.MENU }
             },
             sopra = { ParolaInCorso(partita, segnate, finita = fine != null, salvataggioFallito) },
@@ -172,6 +178,7 @@ fun CrucipuzzleAperto(
                 "Mostrare la soluzione?", "La partita si chiude e non entra nelle statistiche.",
                 "Mostra soluzione", onSoluzione, onChiudi = { foglio = null },
             )
+            Foglio.GUIDA -> Guida(Gioco.CRUCIPUZZLE, partita.livello, telefono) { foglio = null }
             null -> Unit
         }
     }

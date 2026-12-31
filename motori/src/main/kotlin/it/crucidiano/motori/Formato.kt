@@ -35,13 +35,17 @@ object Formato {
     private fun crociate(testoSchema: String, testoStato: String): PartitaCrociate {
         val schema = json.decodeFromString<SchemaCrociate>(testoSchema)
         val stato = json.decodeFromString<StatoCrociate>(testoStato)
-        require(schema.v == 1 && schema.gioco == "crociate" && stato.v == 1)
+        // La versione 1 (0.6.0) non aveva verifica, aiuti e segnalazioni: valgono quelli iniziali.
+        require(schema.v == 1 && schema.gioco == "crociate" && stato.v in 1..2)
         fun ammesso(segno: Char) = segno in 'A'..'Z' || segno in 'a'..'z' || segno == StatoCrociate.VUOTA
         require(stato.scritte.length == schema.griglia.length)
         require(schema.griglia.indices.all { if (it in schema.bianche) ammesso(stato.scritte[it]) else stato.scritte[it] == SchemaCrociate.NERA })
         require((stato.annulla + stato.ripeti).all { it.c in schema.bianche && ammesso(it.da) && ammesso(it.a) })
         require(schema.parola(stato.casella, stato.verso) != null)
-        return PartitaCrociate(schema, stato)
+        require(stato.sbagliate.all { it in schema.bianche } && stato.svelate.all { it in schema.bianche && stato.scritte[it] == schema.griglia[it] })
+        require((stato.viste + stato.segnalate).all { (parola, _) -> parola in schema.parole.indices } && stato.viste.values.none { it.isEmpty() })
+        for (scelte in listOf(stato.viste, stato.segnalate)) require(scelte.all { (parola, quali) -> quali.all { it in 0..schema.parole[parola].altre.size } })
+        return PartitaCrociate(schema, stato.copy(v = 2))
     }
 
     private fun crucipuzzle(testoSchema: String, testoStato: String): PartitaCrucipuzzle {

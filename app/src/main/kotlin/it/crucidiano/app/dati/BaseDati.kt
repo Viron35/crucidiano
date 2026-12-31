@@ -3,6 +3,7 @@ package it.crucidiano.app.dati
 import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
+import androidx.room.Delete
 import androidx.room.Entity
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -56,6 +57,10 @@ data class Conclusione(
 @Entity(tableName = "uscite")
 data class Uscita(val risposta: String, val definizione: String, val partita: String, @PrimaryKey(autoGenerate = true) val id: Long = 0)
 
+/** Una definizione che chi gioca non vuole più vedere. */
+@Entity(tableName = "segnalazioni", primaryKeys = ["risposta", "definizione"])
+data class Segnalazione(val risposta: String, val definizione: String, val quando: Long)
+
 @Dao
 interface PartiteDao {
     @Query("SELECT * FROM partite ORDER BY aggiornata DESC")
@@ -90,6 +95,14 @@ interface PartiteDao {
     @Query("DELETE FROM uscite WHERE partita NOT IN (SELECT partita FROM uscite GROUP BY partita ORDER BY MAX(id) DESC LIMIT :partite)")
     suspend fun dimentica(partite: Int)
 
+    @Query("SELECT * FROM segnalazioni ORDER BY quando DESC")
+    fun segnalazioni(): Flow<List<Segnalazione>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun segnala(segnalazione: Segnalazione)
+
+    @Delete suspend fun riammetti(segnalazione: Segnalazione)
+
     /** Falso se per quel gioco ci sono già [massimo] partite aperte. Le [uscite] si ricordano per [ricorda] partite. */
     @Transaction
     suspend fun crea(partita: PartitaSalvata, massimo: Int, uscite: List<Uscita> = emptyList(), ricorda: Int = 0): Boolean {
@@ -109,10 +122,10 @@ interface PartiteDao {
     }
 }
 
-/** Versioni: 1 dalla 0.2.0; 2 dalla 0.6.0, con la tabella `uscite`. */
+/** Versioni: 1 dalla 0.2.0; 2 dalla 0.6.0, con la tabella `uscite`; 3 dalla 0.8.0, con `segnalazioni`. */
 @Database(
-    entities = [PartitaSalvata::class, Conclusione::class, Uscita::class], version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    entities = [PartitaSalvata::class, Conclusione::class, Uscita::class, Segnalazione::class], version = 3,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class BaseDati : RoomDatabase() {
     abstract fun partite(): PartiteDao

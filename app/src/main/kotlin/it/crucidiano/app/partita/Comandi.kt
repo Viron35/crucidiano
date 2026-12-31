@@ -21,6 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -32,13 +34,20 @@ import it.crucidiano.app.aspetto.LocalPenna
 import it.crucidiano.app.aspetto.Scelte
 import it.crucidiano.app.aspetto.Stili
 import it.crucidiano.app.aspetto.Testo
+import it.crucidiano.app.aspetto.fissi
 import it.crucidiano.app.impostazioni.Mano
 
-class Comando(val testo: String, val disponibile: Boolean, val onClick: () -> Unit)
+class Comando(val testo: String, val disponibile: Boolean, val descrizione: String? = null, val onClick: () -> Unit)
 
-/** La fila di comandi, uguale nei tre giochi. Con la mano sinistra l'ordine si specchia. */
+/**
+ * La fila di comandi, uguale nei tre giochi. Con la mano sinistra l'ordine si specchia. Quando sono tanti, o con una
+ * parola lunga, lo spazio si divide [aMisura]: di più a chi ha più lettere.
+ */
 @Composable
-fun Comandi(comandi: List<Comando>, mano: Mano, modifier: Modifier = Modifier) {
+fun Comandi(comandi: List<Comando>, mano: Mano, modifier: Modifier = Modifier, aMisura: Boolean = false) {
+    // In cinque, con il carattere grande di Android, sul telefono non starebbero.
+    val massimo = 17.5.dp.fissi()
+    val stile = if (comandi.size > 4 && Stili.Tasto.fontSize > massimo) Stili.Tasto.copy(fontSize = massimo) else Stili.Tasto
     Column(modifier) {
         Filetto()
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
@@ -49,17 +58,18 @@ fun Comandi(comandi: List<Comando>, mano: Mano, modifier: Modifier = Modifier) {
                 val premuto by tocco.collectIsPressedAsState()
                 Box(
                     Modifier
-                        .weight(1f)
+                        .weight(if (aMisura) comando.testo.length + 4f else 1f)
                         .heightIn(min = 48.dp)
                         .background(if (premuto) Colori.Selezione else Color.Transparent)
                         .clickable(
                             tocco, indication = null, enabled = comando.disponibile, role = Role.Button,
                             onClick = comando.onClick,
-                        ),
+                        )
+                        .then(comando.descrizione?.let { Modifier.semantics { contentDescription = it } } ?: Modifier),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (comando.disponibile) Testo(comando.testo, Stili.Tasto)
-                    else Testo(comando.testo, Stili.Tasto.copy(fontWeight = FontWeight.Normal), colore = Colori.Secondario)
+                    if (comando.disponibile) Testo(comando.testo, stile)
+                    else Testo(comando.testo, stile.copy(fontWeight = FontWeight.Normal), colore = Colori.Secondario)
                 }
             }
         }

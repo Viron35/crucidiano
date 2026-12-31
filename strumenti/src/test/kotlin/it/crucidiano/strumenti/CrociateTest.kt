@@ -17,9 +17,9 @@ class CrociateTest {
     private val perRisposta = voci.groupBy { it.risposta }
     private val rare = perRisposta.filterValues { v -> v.all { it.notorieta == 3 } }.keys
 
-    private fun genera(lato: Int, livello: Livello, seme: Int, recenti: Map<String, List<String>> = emptyMap()): SchemaCrociate {
+    private fun genera(lato: Int, livello: Livello, seme: Int, recenti: Map<String, List<String>> = emptyMap(), segnalate: Map<String, Set<String>> = emptyMap()): SchemaCrociate {
         var giri = 0
-        return generaCrociate(voci, lato, livello, Random(seme), recenti) { ++giri > 400 }
+        return generaCrociate(voci, lato, livello, Random(seme), recenti, segnalate) { ++giri > 400 }
             ?: throw AssertionError("Non riesce: $lato $livello, seme $seme")
     }
 
@@ -107,6 +107,20 @@ class CrociateTest {
             }
         }
         assertTrue("$ripetute su $tutte", ripetute * 100 <= 3 * tutte)
+    }
+
+    /** Criterio W4, con le definizioni di dieci schemi. Le parole dei primi due le perdono tutte: non devono più uscire. */
+    @Test
+    fun leDefinizioniSegnalateNonTornano() {
+        val schemi = (0 until 10).map { genera(11, Livello.MEDIO, it).parole }
+        val senza = schemi.take(2).flatten().map { it.p }.toSet()
+        val segnalate = schemi.flatten().groupBy({ it.p }, { it.def }).mapValues { (p, uscite) ->
+            if (p in senza) perRisposta.getValue(p).flatMap { it.definizioni.values.flatten() }.toSet() else uscite.toSet()
+        }
+        IntStream.range(0, 200).parallel().forEach { seme ->
+            val s = genera(listOf(9, 11, 13)[seme % 3], Livello.entries[seme % 2], seme, segnalate = segnalate)
+            for (p in s.parole) assertTrue("${p.p}, seme $seme", p.p !in senza && (p.altre + p.def).none { it in segnalate[p.p].orEmpty() })
+        }
     }
 
     @Test

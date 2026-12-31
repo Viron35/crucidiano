@@ -73,17 +73,17 @@ fun Domanda(titolo: String, testo: String, conferma: String, onConferma: () -> U
 
 /** Un foglio che sale dal basso e lascia vedere un poco della pagina. */
 @Composable
-fun FoglioDalBasso(titolo: String, onChiudi: () -> Unit, contenuto: @Composable (Modifier) -> Unit) {
+fun FoglioDalBasso(titolo: String, onChiudi: () -> Unit, intero: Boolean = true, contenuto: @Composable (Modifier) -> Unit) {
     val salita = remember { MutableTransitionState(false).apply { targetState = true } }
     Velo(onChiudi) {
         AnimatedVisibility(salita, Modifier.align(Alignment.BottomCenter), enter = slideInVertically(tween(180)) { it }) {
-            Column(foglio.fillMaxWidth().fillMaxHeight(0.93f)) {
+            Column(if (intero) foglio.fillMaxWidth().fillMaxHeight(0.93f) else Modifier.padding(top = 50.dp).then(foglio).fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth().padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Testo(titolo, Stili.Titolo.copy(fontSize = 25.sp), Modifier.weight(1f))
                     Voce("Chiudi", onChiudi, Modifier.padding(end = 2.dp).padding(horizontal = 12.dp))
                 }
                 Filetto()
-                contenuto(Modifier.weight(1f))
+                contenuto(Modifier.weight(1f, fill = intero))
             }
         }
     }

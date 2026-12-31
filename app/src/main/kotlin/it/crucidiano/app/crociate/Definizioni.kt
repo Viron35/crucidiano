@@ -2,6 +2,7 @@ package it.crucidiano.app.crociate
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -57,18 +58,23 @@ import it.crucidiano.motori.crociate.Parola
 import it.crucidiano.motori.crociate.PartitaCrociate
 import it.crucidiano.motori.crociate.Verso
 
-/** La definizione come si legge: dice di quante parole è la risposta solo quando sono più di una. */
-val Parola.definizione get() = if (quante > 1) "$def ($quante parole)" else def
+/** Una definizione come si legge: dice di quante parole è la risposta solo quando sono più di una. */
+fun Parola.siLegge(definizione: String = def) = if (quante > 1) "$definizione ($quante\u00A0parole)" else definizione
 
 /**
  * La parola corrente e la sua definizione. Un tocco cambia direzione, le frecce cambiano parola e, se c'è [onElenco],
- * trascinando verso l'alto si apre l'elenco. C'è sempre posto per due righe: così la griglia non si sposta.
+ * trascinando verso l'alto si apre l'elenco; con [onSegnala], tenendo premuto si segnala la definizione. C'è sempre posto per
+ * due righe: così la griglia non si sposta.
  */
 @Composable
-fun BarraDefinizione(partita: PartitaCrociate, corpo: TextUnit, onMossa: (Mossa) -> Unit, onElenco: (() -> Unit)?, modifier: Modifier = Modifier) {
+fun BarraDefinizione(
+    partita: PartitaCrociate, corpo: TextUnit, onMossa: (Mossa) -> Unit, onElenco: (() -> Unit)?, onSegnala: (() -> Unit)?,
+    vibrazione: Boolean, modifier: Modifier = Modifier,
+) {
     val parola = partita.schema.parole[partita.corrente]
+    val definizione = parola.siLegge(partita.definizioni(partita.corrente).last())
     // Le poche definizioni lunghe si scrivono un po' più piccole.
-    val testo = Stili.Corpo.copy(fontSize = if (parola.definizione.length > 46) corpo * 0.88f else corpo, lineHeight = 1.25.em)
+    val testo = Stili.Corpo.copy(fontSize = if (definizione.length > 46) corpo * 0.88f else corpo, lineHeight = 1.25.em)
     val dueRighe = with(LocalDensity.current) { (corpo * 2.5f).toDp() + 18.sp.toDp() }
     val soglia = with(LocalDensity.current) { 24.dp.toPx() }
     var salita by remember { mutableFloatStateOf(0f) }
@@ -82,7 +88,11 @@ fun BarraDefinizione(partita: PartitaCrociate, corpo: TextUnit, onMossa: (Mossa)
                 Modifier
                     .weight(1f)
                     .background(if (premuta) Colori.Selezione else Color.Transparent)
-                    .clickable(tocco, indication = null, role = Role.Button, onClickLabel = "Cambia direzione") { onMossa(Mossa.CambiaVerso) }
+                    .combinedClickable(
+                        tocco, indication = null, role = Role.Button, onClickLabel = "Cambia direzione",
+                        onLongClickLabel = onSegnala?.let { "Segnala la definizione" }, onLongClick = onSegnala,
+                        hapticFeedbackEnabled = vibrazione,
+                    ) { onMossa(Mossa.CambiaVerso) }
                     .then(
                         if (onElenco == null) Modifier else Modifier.draggable(
                             rememberDraggableState { salita += it }, Orientation.Vertical, onDragStarted = { salita = 0f },
@@ -94,7 +104,7 @@ fun BarraDefinizione(partita: PartitaCrociate, corpo: TextUnit, onMossa: (Mossa)
                 Arrangement.Center,
             ) {
                 Etichetta("${parola.n} ${parola.dir.nome}", Modifier.padding(bottom = 2.dp))
-                Testo(parola.definizione, testo)
+                Testo(definizione, testo)
             }
             Freccia("›", "Parola successiva") { onMossa(Mossa.Successiva) }
         }
@@ -116,7 +126,7 @@ private fun Freccia(segno: String, descrizione: String, onClick: () -> Unit) {
     ) { Testo(segno, Stili.Tasto.copy(fontSize = 30.dp.fissi()), Modifier.offset(y = (-3).dp)) }
 }
 
-/** Le definizioni in un elenco che scorre fino alla parola corrente. Le complete sono barrate. */
+/** Le definizioni in un elenco che scorre fino alla parola corrente, anche quelle avute come aiuto. Le complete sono barrate. */
 @Composable
 fun ElencoDefinizioni(partita: PartitaCrociate, onParola: (Int) -> Unit, modifier: Modifier = Modifier) =
     Column(modifier.verticalScroll(rememberScrollState())) {
@@ -148,11 +158,14 @@ private fun TitoloElenco(verso: Verso) {
 @Composable
 private fun Definizioni(partita: PartitaCrociate, verso: Verso, onParola: (Int) -> Unit) =
     partita.schema.parole.forEachIndexed { i, parola ->
-        if (parola.dir == verso) Definizione(parola, partita.completa(i), i == partita.corrente) { onParola(i) }
+        if (parola.dir == verso) {
+            val testo = partita.definizioni(i).joinToString("\n", transform = parola::siLegge)
+            Definizione(parola.n, testo, partita.completa(i), i == partita.corrente) { onParola(i) }
+        }
     }
 
 @Composable
-private fun Definizione(parola: Parola, completa: Boolean, corrente: Boolean, onClick: () -> Unit) {
+private fun Definizione(numero: Int, testo: String, completa: Boolean, corrente: Boolean, onClick: () -> Unit) {
     val tocco = remember { MutableInteractionSource() }
     val premuta by tocco.collectIsPressedAsState()
     val inVista = remember { BringIntoViewRequester() }
@@ -174,11 +187,11 @@ private fun Definizione(parola: Parola, completa: Boolean, corrente: Boolean, on
             .padding(horizontal = 6.dp, vertical = 5.dp),
         Arrangement.spacedBy(9.dp), Alignment.CenterVertically,
     ) {
-        val numero = with(LocalDensity.current) { 21.sp.toDp() }
+        val largo = with(LocalDensity.current) { 21.sp.toDp() }
         Testo(
-            "${parola.n}", stile.copy(fontWeight = FontWeight.Bold, textAlign = TextAlign.End),
-            Modifier.widthIn(min = numero).alignByBaseline(), colore,
+            "$numero", stile.copy(fontWeight = FontWeight.Bold, textAlign = TextAlign.End),
+            Modifier.widthIn(min = largo).alignByBaseline(), colore,
         )
-        Testo(parola.definizione, stile, Modifier.weight(1f).alignByBaseline(), colore)
+        Testo(testo, stile, Modifier.weight(1f).alignByBaseline(), colore)
     }
 }

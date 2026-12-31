@@ -30,8 +30,10 @@ Il segno **◆** indica un dettaglio proposto in questa specifica e non ancora d
 | **Partite aperte** | Fino a 5 partite di un gioco: miniatura, formato, livello, percentuale. Riprendi o chiudi |
 | **Partita** | Griglia, comandi, tastiera o tastierino. Cambia con il gioco |
 | **Definizioni** | Solo telefono e solo parole crociate: elenco completo, sale dal basso |
+| **Come si gioca** | La guida del gioco in corso, dal pulsante (?) accanto al menu: regole, comandi e i tre o quattro livelli, con evidenziato quello della partita |
 | **Statistiche** | Una sezione per gioco |
 | **Impostazioni** | Vedi 2.3 |
+| **Definizioni segnalate** | Dalle impostazioni: risposta, definizione e "Riammetti" |
 | **Informazioni** | Versione, licenze dei caratteri, tempi delle ultime creazioni di schemi |
 
 Scelte di "Nuova partita": parole crociate = formato e livello; crucipuzzle = tema, misura e livello; sudoku = livello.
@@ -44,6 +46,8 @@ Scelte di "Nuova partita": parole crociate = formato e livello; crucipuzzle = te
 - A fine partita, sulla stessa schermata: timbro "Risolto", tempo, aiuti usati, "Nuova" (stesse scelte) e "Prima pagina".
 - "Partite aperte" mostra la griglia in piccolo con ciò che è già scritto. Se serve a fare posto a una partita nuova, dopo la chiusura si passa alle scelte.
 - Mentre lo schema si crea compare "Sto componendo lo schema", con "Annulla" se dura più di un secondo.
+
+- La guida si apre solo con il suo pulsante, mai da sola, e mentre la si legge il tempo è fermo. Sul telefono occupa quasi tutto lo schermo; sul tablet è a due colonne ([esempi](design/guida-crucipuzzle.jpg)).
 
 ### 2.2 Disposizione
 
@@ -59,7 +63,7 @@ Riferimenti visivi: [telefono](design/telefono.jpg), [tablet](design/tablet.jpg)
 - La disposizione dipende dallo spazio: sotto 600 dp di larghezza è "telefono"; sopra, conta se la finestra è più alta o più larga.
 - La prima pagina sta tutta nello schermo, anche con cinque partite per gioco e le barre di Android: "Altre due aperte" sta accanto alla figura e, se lo schermo è basso, le figure si stringono e sul telefono "Riprendi" e "Nuova" si affiancano. Scorre solo con il carattere di sistema ingrandito.
 - Il telefono resta in verticale ◆. Il tablet ruota liberamente e la partita resta identica: casella selezionata, zoom, pannelli.
-- **Comandi** (annulla, ripeti, verifica, aiuto): sul telefono stanno tra la griglia e la tastiera, vicini al pollice ([bozza](design/comandi.jpg)). Nella prima bozza quello spazio era vuoto e Aiuto stava in alto ◆.
+- **Comandi** (annulla, ripeti, verifica, aiuto): sul telefono stanno tra la griglia e la tastiera, vicini al pollice ([bozza](design/comandi.jpg)). Nella prima bozza quello spazio era vuoto e Aiuto stava in alto ◆. Nelle parole crociate sul telefono si aggiunge "Elenco"; sul tablet orizzontale stanno sotto i due elenchi.
 - **Penna o matita**, nel sudoku: due pulsanti affiancati sopra il tastierino, ognuno scritto con il suo strumento; quello attivo ha il bordo spesso. Nel tastierino il decimo tasto è "Canc".
 - **Fine partita**: la griglia resta ferma; timbro, tempo e pulsanti prendono il posto di comandi e tastierino.
 - **Se lo spazio non basta** (carattere di sistema ingrandito, definizione lunga) si riduce prima il vuoto, poi la griglia. Comandi e tasti restano alti 48 dp. Se nell'intestazione il livello non ci sta accanto al cronometro, non si vede.
@@ -68,7 +72,7 @@ Riferimenti visivi: [telefono](design/telefono.jpg), [tablet](design/tablet.jpg)
 
 ### 2.3 Impostazioni
 
-Colore della penna; mano destra o sinistra; cronometro visibile (spento); vibrazione (accesa); errori segnalati subito nelle parole crociate e nel sudoku (spento); zona evidenziata e cifre uguali nel sudoku (accese, separate); cerca aggiornamenti; esporta; importa; data dell'ultima esportazione; informazioni.
+Colore della penna; mano destra o sinistra; cronometro visibile (spento); vibrazione (accesa); errori segnalati subito nelle parole crociate e nel sudoku (spento); zona evidenziata e cifre uguali nel sudoku (accese, separate); definizioni segnalate; cerca aggiornamenti; esporta; importa; data dell'ultima esportazione; informazioni.
 
 Le impostazioni valgono per il dispositivo e non si esportano.
 
@@ -123,11 +127,14 @@ Se a una parola manca una definizione del livello scelto si usa la più vicina, 
 - Le frecce della barra passano alla parola precedente o successiva, prima tutte le orizzontali e poi le verticali.
 - Negli elenchi le parole complete sono barrate; toccare una definizione porta alla parola, alla sua prima casella vuota.
 - Sul telefono l'elenco si apre con "Elenco" o trascinando la barra verso l'alto.
-- 13×13 sul telefono: griglia intera, ingrandibile con due dita fino a caselle di 48 dp; con un dito si sposta e la vista segue la parola corrente. Il comando "Zoom" ingrandisce e "Intera" riporta alla vista intera. Compaiono solo se le caselle sono sotto i 30 dp.
+- 13×13 sul telefono: griglia intera, ingrandibile con due dita fino a caselle di 48 dp; con un dito si sposta e la vista segue la parola corrente. Nel menu ci sono anche "Ingrandisci la griglia" e "Griglia intera", solo se le caselle sono sotto i 30 dp.
 
-**Verifica**: casella, parola, tutto.
-**Aiuti**: altra definizione (la barra mostra la nuova, l'elenco le mostra tutte; disattivata se non ce ne sono), lettera, parola.
-**Segnala**: dal menu della barra. La definizione non esce più in nessuna partita; in quella corrente viene sostituita, se possibile. Le segnalazioni si vedono e si annullano dalle impostazioni ◆.
+**Verifica** e **Aiuto** trasformano la fila dei comandi nelle loro scelte, con "Chiudi": griglia e definizione restano in vista. Dopo la scelta, "Chiudi", Indietro o una lettera tornano i comandi. Le scelte che non cambierebbero niente sono spente.
+
+- **Verifica**: casella, parola, tutto. Poi una riga dice quante lettere sono sbagliate. Non conta come aiuto.
+- **Aiuti**: altra definizione (la barra mostra la nuova, l'elenco le mostra tutte; spenta se non ce ne sono), lettera, parola. Ognuno conta uno, la parola intera compresa.
+- **Segnala**: tenendo premuta la definizione, o dal menu; chiede conferma. La definizione non esce più nelle partite nuove; in quella corrente viene sostituita e, se non ce n'è un'altra, resta. Non conta come aiuto. Una parola con tutte le definizioni segnalate non esce più. Le segnalazioni si vedono e si annullano dalle impostazioni ◆.
+
 **Fine**: tutte le lettere giuste. Le lettere a matita diventano a penna.
 
 ## 5. Crucipuzzle
@@ -251,11 +258,11 @@ tocco → ViewModel → motori: nuovo stato = applica(stato, mossa) → schermo
 | `segnalazioni` | risposta, definizione, quando |
 | `uscite` | risposta, definizione, partita: le definizioni degli ultimi 20 cruciverba, per non ripeterle |
 
-`schema` non cambia mai dopo la creazione; `stato` cambia a ogni mossa. Le impostazioni stanno in DataStore. Ogni modifica alla struttura ha una migrazione con il suo test. La struttura è alla versione 2 dalla 0.6.0, con `uscite`; `segnalazioni` arriva con la tappa 8.
+`schema` non cambia mai dopo la creazione; `stato` cambia a ogni mossa. Le impostazioni stanno in DataStore. Ogni modifica alla struttura ha una migrazione con il suo test. La struttura è alla versione 3: la 2, dalla 0.6.0, ha aggiunto `uscite`; la 3, dalla 0.8.0, `segnalazioni`.
 
 ### 9.2 Formato degli schemi
 
-Ogni JSON porta il numero di versione `v`. Le versioni vecchie si leggono sempre. Lo stato del sudoku è alla 2 dalla 0.3.0 (aiuti, verifica, cifra attiva), quello del crucipuzzle dalla 0.5.0 (chiave scritta, aiuti).
+Ogni JSON porta il numero di versione `v`. Le versioni vecchie si leggono sempre. Lo stato del sudoku è alla 2 dalla 0.3.0 (aiuti, verifica, cifra attiva), quello del crucipuzzle dalla 0.5.0 (chiave scritta, aiuti), quello delle parole crociate dalla 0.8.0 (verifica, aiuti, definizioni viste e segnalate).
 
 ```json
 {"v":1,"gioco":"sudoku","livello":"MEDIO","date":"…81 caratteri, punto se vuota…","soluzione":"…81 cifre…"}

@@ -1,6 +1,7 @@
 package it.crucidiano.app.partita
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,9 +33,12 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import it.crucidiano.app.aspetto.Colori
@@ -41,6 +46,7 @@ import it.crucidiano.app.aspetto.Etichetta
 import it.crucidiano.app.aspetto.Intestazione
 import it.crucidiano.app.aspetto.Stili
 import it.crucidiano.app.aspetto.Testo
+import it.crucidiano.app.aspetto.fissi
 import it.crucidiano.app.impostazioni.Impostazioni
 import it.crucidiano.app.impostazioni.Pagina
 import it.crucidiano.motori.Partita
@@ -91,12 +97,13 @@ fun <P : Partita> SchermataPartita(
 /** L'intestazione di una partita: livello, cronometro se richiesto e, finché si gioca, il menu. */
 @Composable
 fun IntestazionePartita(
-    titolo: String, partita: Partita, inCorso: Boolean, tempo: (() -> Long)?, onIndietro: () -> Unit, onMenu: () -> Unit,
+    titolo: String, partita: Partita, inCorso: Boolean, tempo: (() -> Long)?, onIndietro: () -> Unit, onGuida: () -> Unit, onMenu: () -> Unit,
 ) = Column {
-    Intestazione(titolo, onIndietro) {
+    Intestazione(titolo, onIndietro, corpo = 22.sp) { // più grande, accanto a "Parole crociate" non ci starebbe il livello
         Etichetta(partita.livello.nome, Modifier.weight(1f).offset(y = 3.dp).seCiSta(primaDi = 12.dp))
         if (inCorso) {
             tempo?.let { Cronometro(it) }
+            Interrogativo(onGuida)
             TrePunti(onMenu)
         }
     }
@@ -123,6 +130,25 @@ private fun Cronometro(tempo: () -> Long) {
         }
     }
     Testo(orologio(ora), Stili.Tasto.copy(fontFeatureSettings = "tnum"), colore = Colori.Secondario)
+}
+
+/** Il pulsante della guida: un punto interrogativo cerchiato. */
+@Composable
+private fun Interrogativo(onClick: () -> Unit) {
+    val tocco = remember { MutableInteractionSource() }
+    val premuto by tocco.collectIsPressedAsState()
+    Box(
+        Modifier
+            .size(48.dp)
+            .background(if (premuto) Colori.Selezione else Color.Transparent)
+            .clickable(tocco, indication = null, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = "Come si gioca" },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.size(23.dp).border(1.5.dp, Colori.Inchiostro, CircleShape), contentAlignment = Alignment.Center) {
+            Testo("?", Stili.Tasto.copy(fontSize = 15.dp.fissi(), lineHeight = 1.em, fontWeight = FontWeight.Bold))
+        }
+    }
 }
 
 @Composable

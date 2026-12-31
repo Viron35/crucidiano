@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -30,6 +31,7 @@ import it.crucidiano.app.partita.Comandi
 import it.crucidiano.app.partita.Comando
 import it.crucidiano.app.partita.Domanda
 import it.crucidiano.app.partita.FinePartita
+import it.crucidiano.app.partita.Guida
 import it.crucidiano.app.partita.IntestazionePartita
 import it.crucidiano.app.partita.Menu
 import it.crucidiano.app.partita.PaginaDiGioco
@@ -37,6 +39,7 @@ import it.crucidiano.app.partita.PannelloAiuto
 import it.crucidiano.app.partita.PennaOMatita
 import it.crucidiano.app.partita.SchermataPartita
 import it.crucidiano.app.partita.StatoPartita
+import it.crucidiano.motori.Gioco
 import it.crucidiano.motori.Livello
 import it.crucidiano.motori.inLettere
 import it.crucidiano.motori.sudoku.Aiuto
@@ -50,11 +53,11 @@ fun SchermataSudoku(modello: SudokuViewModel, impostazioni: Impostazioni, onNuov
     SchermataPartita(modello, "Sudoku", impostazioni, onPrima) { stato, fallito ->
         SudokuAperto(
             stato, impostazioni, modello::gioca, modello::mostraSoluzione, { onNuova(stato.partita.livello) }, onPrima,
-            tempo = modello::tempo, salvataggioFallito = fallito,
+            tempo = modello::tempo, salvataggioFallito = fallito, onGuida = modello::leggeGuida,
         )
     }
 
-private enum class Foglio { MENU, SOLUZIONE }
+private enum class Foglio { MENU, SOLUZIONE, GUIDA }
 
 @Composable
 fun SudokuAperto(
@@ -66,11 +69,13 @@ fun SudokuAperto(
     onPrima: () -> Unit,
     tempo: () -> Long,
     salvataggioFallito: Boolean = false,
+    onGuida: (Boolean) -> Unit = {},
 ) {
     val (partita, fine) = stato
     val mano = impostazioni.mano
     val aiuto = partita.stato.aiuto?.takeIf { it.aperto && fine == null }
     var foglio by rememberSaveable { mutableStateOf<Foglio?>(null) }
+    LaunchedEffect(foglio == Foglio.GUIDA) { onGuida(foglio == Foglio.GUIDA) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val disposizione = Disposizione.per(maxWidth, maxHeight)
         val affiancato = disposizione == Disposizione.TABLET_ORIZZONTALE
@@ -90,6 +95,7 @@ fun SudokuAperto(
             intestazione = {
                 IntestazionePartita(
                     "Sudoku", partita, inCorso = fine == null, tempo.takeIf { impostazioni.cronometro }, onPrima,
+                    { foglio = Foglio.GUIDA },
                 ) { foglio = Foglio.MENU }
             },
             griglia = {
@@ -148,6 +154,7 @@ fun SudokuAperto(
                 "Mostrare la soluzione?", "La partita si chiude e non entra nelle statistiche.",
                 "Mostra soluzione", onSoluzione, onChiudi = { foglio = null },
             )
+            Foglio.GUIDA -> Guida(Gioco.SUDOKU, partita.livello, telefono) { foglio = null }
             null -> Unit
         }
     }

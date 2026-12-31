@@ -60,8 +60,9 @@ Dieci tappe, raggruppate nei cinque blocchi che hai indicato. Ogni tappa finisce
 - **Provi tu**: leggi il campione del primo lotto. Se il tono o la severità non vanno, correggo il metodo prima di fare gli altri. (W5, W7)
 
 **Tappa 8. Parole crociate complete**
-- Archivio completo, controllo della qualità degli schemi, riserva se serve.
+- Archivio completo, controllo della qualità degli schemi, riserva se serve (misurata: non serve).
 - Verifica, aiuti, "Segnala", disposizioni tablet con i due elenchi.
+- Guida "Come si gioca" nei tre giochi, chiesta dopo la tappa 7.
 - **Provi tu**: una partita per formato e livello. (W2, W3, W4)
 
 ### Blocco 5: funzioni comuni e rifinitura

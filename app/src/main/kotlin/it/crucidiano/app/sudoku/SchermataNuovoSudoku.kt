@@ -37,7 +37,7 @@ fun nuovoSudoku(
     annota = { livello, _, durata -> impostazioni.sudokuCreato(livello, durata) },
 )
 
-private val spiegazioni = mapOf(
+internal val spiegazioni = mapOf(
     Livello.FACILE to "Guarda un riquadro alla volta: la cifra giusta si trova sempre lì.",
     Livello.MEDIO to "Bisogna incrociare anche righe e colonne.",
     Livello.DIFFICILE to "Servono le note, per escludere cifre a coppie.",

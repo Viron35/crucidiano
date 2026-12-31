@@ -9,7 +9,7 @@ if sys.argv[1] == "leggi":
     riga, colonna = next(m for n in nodi if (m := re.match(r"Griglia, riga (\d+), colonna (\d+)", n.get("content-desc")))).groups()
     testi = " ".join(n.get("text") for n in nodi if n.get("text"))
     numero, verso, dopo = re.search(r"(\d+) (ORIZZONTALE|VERTICALE),? (.*)", testi).groups()
-    definizione = re.split(r" › | Annulla | \(\d+ parole\)", dopo)[0]
+    definizione = re.split(r" › | Annulla | \(\d+\sparole\)", dopo)[0]
     print(numero, verso[0], riga, colonna, definizione, sep="\t")
     sys.exit()
 

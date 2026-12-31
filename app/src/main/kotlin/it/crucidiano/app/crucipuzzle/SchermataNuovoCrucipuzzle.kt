@@ -54,7 +54,7 @@ fun nuovoCrucipuzzle(
     },
 )
 
-private val spiegazioni = mapOf(
+internal val spiegazioni = mapOf(
     Livello.FACILE to "Le parole si leggono verso destra o verso il basso.",
     Livello.MEDIO to "Anche in diagonale, sempre verso destra.",
     Livello.DIFFICILE to "In tutte le direzioni, anche al contrario.",

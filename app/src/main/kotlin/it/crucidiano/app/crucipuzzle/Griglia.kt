@@ -207,7 +207,7 @@ private fun parte(percorso: Path, quanto: Float) = Path().also {
 }
 
 /** L'ovale attorno a una parola: due lati dritti e due mezzi cerchi, chiuso. */
-private fun ovale(da: Offset, a: Offset, raggio: Float): Path {
+internal fun ovale(da: Offset, a: Offset, raggio: Float): Path {
     val asse = a - da
     val lato = Offset(-asse.y, asse.x) / asse.getDistance() * raggio
     val gradi = Math.toDegrees(atan2(asse.y, asse.x).toDouble()).toFloat()

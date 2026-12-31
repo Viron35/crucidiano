@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -73,6 +74,20 @@ class ArchivioPartite(
 
     /** Per ogni risposta, le definizioni uscite negli ultimi cruciverba. */
     suspend fun definizioniRecenti(): Map<String, List<String>> = dao.uscite().groupBy({ it.risposta }, { it.definizione })
+
+    /** Le definizioni segnalate, dall'ultima. */
+    val segnalazioni: Flow<List<Segnalazione>> = dao.segnalazioni()
+
+    /** Per ogni risposta, le definizioni che non devono più uscire. */
+    suspend fun definizioniSegnalate(): Map<String, Set<String>> =
+        segnalazioni.first().groupBy({ it.risposta }, { it.definizione }).mapValues { it.value.toSet() }
+
+    fun segnala(risposta: String, definizione: String) = prova { dao.segnala(Segnalazione(risposta, definizione, adesso())) }
+    fun riammetti(segnalazione: Segnalazione) = prova { dao.riammetti(segnalazione) }
+
+    private fun prova(scrittura: suspend () -> Unit) {
+        ambito.launch { try { scrittura() } catch (_: SQLException) { _fallito.value = true } }
+    }
 
     fun salva(id: String, partita: Partita, tempo: Long) = metti(id, Attesa(progresso(id, partita, tempo)))
 

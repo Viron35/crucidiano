@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -111,7 +111,7 @@ fun Voce(testo: String, onClick: () -> Unit, modifier: Modifier = Modifier, stil
 
 /** Intestazione delle schermate interne: ritorno, titolo e, se serve, altro a destra. */
 @Composable
-fun Intestazione(titolo: String, onIndietro: () -> Unit, altro: @Composable RowScope.() -> Unit = {}) {
+fun Intestazione(titolo: String, onIndietro: () -> Unit, corpo: TextUnit = 25.sp, altro: @Composable RowScope.() -> Unit = {}) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         val tocco = remember { MutableInteractionSource() }
         val premuto by tocco.collectIsPressedAsState()
@@ -123,7 +123,7 @@ fun Intestazione(titolo: String, onIndietro: () -> Unit, altro: @Composable RowS
                 .semantics { contentDescription = "Indietro" },
             contentAlignment = Alignment.CenterStart,
         ) { Testo("‹", Stili.Tasto.copy(fontSize = 30.dp.fissi()), Modifier.offset(y = (-3).dp)) }
-        Testo(titolo, Stili.Titolo.copy(fontSize = 25.sp), Modifier.offset(x = (-22).dp))
+        Testo(titolo, Stili.Titolo.copy(fontSize = corpo), Modifier.offset(x = (-22).dp))
         altro()
     }
     FilettoDoppio()

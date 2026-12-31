@@ -250,7 +250,7 @@ Dettagli proposti in questa tappa e confermati con l'approvazione, tranne il pri
 |---|---|---|
 | Parole solo inglesi | Una su dieci partecipa a ogni schema, estratta a caso | Senza, in un 13×13 erano una su sei. Così sono una o due |
 | Definizioni ripetute | Prima di ripetere una definizione se ne usa una del livello vicino, entro il 30% dello schema | Le ripetizioni nelle ultime 20 partite scendono dal 17% all'1-2%; l'85-90% resta del livello scelto |
-| Zoom | Oltre alle due dita c'è un comando "Zoom", che diventa "Intera"; solo per il 13×13 sul telefono | Si usa con una mano sola |
+| Zoom | Oltre alle due dita c'è un comando "Zoom", che diventa "Intera"; solo per il 13×13 sul telefono | Si usa con una mano sola. Dalla 0.8.0 sta nel menu |
 | Dopo l'ultima lettera | Il cursore torna alla prima casella vuota della stessa parola | Se si comincia una parola da metà non serve tornare indietro a mano |
 | Matita | Un tasto della tastiera, accanto alle lettere, con il bordo spesso quando è attiva | Si cambia spesso: sotto il pollice è più comoda che tra i comandi |
 | Elenchi sul tablet | Già i due elenchi affiancati, in verticale e in orizzontale | Lo spazio c'era. La disposizione definitiva del tablet orizzontale resta alla tappa 8 |
@@ -273,7 +273,7 @@ Dopo il campione del lotto 01 l'utente ha chiesto anche:
 | Abbreviazioni | Solo quelle italiane, e la definizione avvisa sempre | Danno parole corte e sono d'uso nei cruciverba. «ten.» non era chiaro perché la definizione non lo diceva. Toglierle, la prima scelta, è stato ritirato |
 | Quante | Le 17 che c'erano | Misurato su 200 schemi per caso: tolgono circa un punto di ripetizioni; aggiungerne altre 19 (mesi, giorni, titoli) non migliora |
 
-Dettagli proposti in questa tappa, da confermare con l'approvazione:
+Dettagli proposti in questa tappa e confermati con l'approvazione:
 
 | Tema | Scelta | Motivo |
 |---|---|---|
@@ -282,3 +282,23 @@ Dettagli proposti in questa tappa, da confermare con l'approvazione:
 | Nomi e titoli stranieri | Restano, senza le definizioni che ne chiedono la traduzione | REED è Carol Reed, il regista, non «Canna, in inglese» |
 | Parole del CSV | Solo nelle parole crociate | Nel crucipuzzle "Misto" porterebbero troppe parole di 3-5 lettere |
 | Lotti | Circa 600 parole, invece di 500 il primo | Bastano 3 o 4 lotti |
+
+### Tappa 8 (31 dicembre 2026)
+
+Decisioni dell'utente:
+
+| Tema | Scelta | Motivo |
+|---|---|---|
+| Guida | Un pulsante (?) accanto al menu apre "Come si gioca", con regole, varianti e livelli del gioco in corso | Certe possibilità, come le parole al contrario nel crucipuzzle, non si scoprono da sole. [Esempi approvati](design/guida-crucipuzzle.jpg) |
+| "Altre due aperte" | Accanto alla figura, per ora; da rivedere dopo la prova sull'S25 | In prima pagina non si scorre più |
+
+Dettagli proposti in questa tappa, da confermare con l'approvazione:
+
+| Tema | Scelta | Motivo |
+|---|---|---|
+| Scelte di Verifica e Aiuto | Prendono il posto della fila dei comandi | Due tocchi nello stesso punto, senza coprire griglia e definizione e senza una fila in più: sul telefono lo spazio in altezza è finito |
+| "Elenco" e "Zoom" sul telefono | "Elenco" resta come quinto comando; "Zoom" passa nel menu | Sei comandi non stanno in una fila. L'elenco serve spesso; per ingrandire bastano due dita |
+| Tablet orizzontale | Tastiera sotto la griglia, elenchi alti dall'altro lato, come nella bozza approvata | Nella 0.6.0 la tastiera era provvisoriamente sotto gli elenchi. Ora si vedono circa 11 definizioni per colonna invece di 6 o 7; la griglia è più piccola, con caselle di circa 35 dp nel 13×13 |
+| Segnala | Tenendo premuta la definizione, o dal menu, con conferma | Il gesto è comodo, ma da solo non si scoprirebbe |
+| Aiuti | Una lettera o una parola intera contano entrambe uno | Una regola sola, come nel sudoku. Si può cambiare prima delle statistiche, nella tappa 9 |
+| Riserva di schemi | Non si fa | Su 900 schemi il più lento ha richiesto 0,4 secondi, su un computer ([misure](research/parole-crociate.md), punto 12). Da confermare con i tempi in "Informazioni" sull'S24 |

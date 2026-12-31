@@ -39,6 +39,7 @@ import it.crucidiano.app.dati.ArchivioPartite
 import it.crucidiano.app.dati.Creazione
 import it.crucidiano.app.impostazioni.ImpostazioniViewModel
 import it.crucidiano.app.impostazioni.SchermataImpostazioni
+import it.crucidiano.app.impostazioni.SchermataSegnalate
 import it.crucidiano.app.informazioni.SchermataInformazioni
 import it.crucidiano.app.partita.PartiteViewModel
 import it.crucidiano.app.partita.SchermataAperte
@@ -55,6 +56,7 @@ import kotlinx.serialization.Serializable
 @Serializable internal data object Prima : NavKey
 @Serializable internal data object Scelte : NavKey
 @Serializable internal data object Informazioni : NavKey
+@Serializable internal data object Segnalate : NavKey
 
 /** Con [subito] la creazione parte senza chiedere nulla. */
 @Serializable internal data class NuoveCrociate(val subito: SceltaCrociate? = null) : NavKey
@@ -117,10 +119,16 @@ fun Crucidiano(app: CrucidianoApp, impostazioni: ImpostazioniViewModel, partite:
                         val modello = viewModel { AggiornamentoViewModel(app.aggiornatore) }
                         val aggiornamento by modello.stato.collectAsStateWithLifecycle()
                         ApriInstallatore(modello)
+                        val segnalate by partite.segnalate.collectAsStateWithLifecycle()
                         SchermataImpostazioni(
                             scelte, aggiornamento, impostazioni::cambia, modello::avanti,
+                            segnalate?.size ?: 0, onSegnalate = { percorso.vai(Segnalate) },
                             onInformazioni = { percorso.vai(Informazioni) }, onIndietro = indietro,
                         )
+                    }
+                    entry<Segnalate> {
+                        val segnalate by partite.segnalate.collectAsStateWithLifecycle()
+                        segnalate?.let { SchermataSegnalate(it, partite::riammetti, indietro) }
                     }
                     entry<Informazioni> {
                         val crociate by impostazioni.creazioniCrociate.collectAsStateWithLifecycle(emptyList())

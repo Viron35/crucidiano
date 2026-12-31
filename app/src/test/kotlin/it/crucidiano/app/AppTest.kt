@@ -8,12 +8,14 @@ import android.view.View
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasStateDescription
-import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -25,7 +27,7 @@ import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
-import it.crucidiano.app.crociate.definizione
+import it.crucidiano.app.crociate.siLegge
 import it.crucidiano.app.dati.PartitaAperta
 import it.crucidiano.motori.Livello
 import it.crucidiano.motori.crociate.PartitaCrociate
@@ -339,6 +341,59 @@ class AppTest {
         assertNotEquals(schema.chiave, altro.chiave)
     }
 
+    /** Dal menu si capisce se la griglia si vede tutta. */
+    private fun intera(si: Boolean) {
+        premi("Menu"); compare(if (si) "Ingrandisci la griglia" else "Griglia intera"); indietro(); regola.waitForIdle()
+    }
+
+    @Test fun `in un cruciverba si verifica, si chiede aiuto e si segnala una definizione`() {
+        premi("Parole crociate: nuova"); compare("Inizia"); tocca("9×9"); tocca("Facile"); tocca("Inizia")
+        regola.waitUntil(10_000) { runCatching { griglia.assertExists() }.isSuccess }
+        fun partita() = aperte().single().partita as PartitaCrociate
+        fun salvata(cosa: String, vero: (PartitaCrociate) -> Boolean) = regola.waitUntil(cosa, 5_000) { vero(partita()) }
+        val schema = partita().schema
+
+        // Finché non c'è niente da controllare le scelte sono spente; Indietro torna ai comandi senza uscire.
+        tocca("Verifica"); compare("Che cosa controllo?"); regola.onNodeWithContentDescription("Controlla tutto").assertIsNotEnabled()
+        indietro(); compare("Annulla")
+        val prima = schema.caselle[0]
+        regola.onNodeWithContentDescription("Lettera ${if (schema.griglia[prima[0]] == 'Z') 'Q' else 'Z'}").performClick()
+        tocca("Verifica"); premi("Controlla tutto"); compare("Una lettera sbagliata"); compare("Annulla")
+        salvata("segnata") { it.stato.sbagliate == setOf(prima[0]) }
+
+        // Gli aiuti: la parola è stampata, e finita la partita si contano.
+        tocca("Aiuto"); premi("Scrivi la parola"); salvata("parola scritta") { it.completa(0) && it.aiuti == 1 && it.stato.sbagliate.isEmpty() }
+
+        // Una definizione segnalata: tenendola premuta, con la domanda. Ne compare un'altra.
+        fun corrente() = partita().let { it.schema.parole[it.corrente] to it.definizioni(it.corrente).last() }
+        while (corrente().first.altre.isEmpty()) { val qui = partita().corrente; premi("Parola successiva"); salvata("parola dopo") { it.corrente != qui } }
+        val (parola, definizione) = corrente()
+        regola.onNodeWithText(parola.siLegge(definizione)).performTouchInput { longClick() }
+        compare("Segnalare la definizione?"); tocca("Segnala")
+        compare(parola.siLegge(parola.altre[0])); salvata("sostituita") { definizione !in it.definizioni(it.corrente) }
+        tocca("Aiuto"); if (parola.altre.size > 1) {
+            premi("Un’altra definizione"); salvata("altra definizione") { it.aiuti == 2 }; tocca("Elenco")
+            regola.onNodeWithText("${parola.siLegge(parola.altre[0])}\n${parola.siLegge(parola.altre[1])}").assertExists(); indietro()
+        } else { regola.onNodeWithContentDescription("Un’altra definizione").assertIsNotEnabled(); tocca("Chiudi") }
+
+        // Dalle impostazioni si rivede e si riammette.
+        regola.onNodeWithContentDescription("Indietro").performClick(); tocca("Impostazioni"); compare("Definizioni segnalate: 1")
+        tocca("Definizioni segnalate: 1"); compare(definizione); compare(parola.p)
+        premi("Riammetti $definizione"); regola.waitUntil(5_000) { regola.onAllNodesWithText(definizione).fetchSemanticsNodes().isEmpty() }
+        regola.onNodeWithContentDescription("Indietro").performClick(); compare("Definizioni segnalate")
+    }
+
+    @Test fun `la guida si apre in ogni gioco, e Indietro torna alla partita`() {
+        for ((gioco, parte) in listOf("Sudoku" to "Le tre zone", "Crucipuzzle" to "La chiave", "Parole crociate" to "Penna e matita")) {
+            premi("$gioco: nuova"); compare("Inizia"); tocca("Inizia")
+            regola.waitUntil(10_000) { regola.onAllNodesWithContentDescription("Come si gioca").fetchSemanticsNodes().isNotEmpty() }
+            regola.onNodeWithText("Come si gioca").assertDoesNotExist() // mai da sola
+            premi("Come si gioca"); compare("Come si gioca"); regola.onNodeWithText(parte).assertExists()
+            indietro(); regola.waitForIdle(); regola.onNodeWithText("Come si gioca").assertDoesNotExist()
+            regola.onNodeWithContentDescription("Indietro").performClick(); compare("CRUCIDIANO")
+        }
+    }
+
     @Test fun `un cruciverba si gioca con tastiera, frecce, elenco e zoom, e si ritrova dov'era`() {
         premi("Parole crociate: nuova"); compare("Inizia")
         tocca("13×13"); tocca("Medio"); compare("Qualche parola rara e definizioni meno scontate."); tocca("Inizia")
@@ -354,24 +409,25 @@ class AppTest {
         // Una casella dove si incrociano due parole: un secondo tocco cambia direzione, e così la definizione.
         val incrocio = schema.bianche.first { c -> Verso.entries.all { schema.parola(c, it) != null } && c > 40 }
         val (orizzontale, verticale) = Verso.entries.map { schema.parola(incrocio, it)!! }
-        punto(incrocio); casella(incrocio, "vuota"); compare(nome(orizzontale)); compare(schema.parole[orizzontale].definizione)
+        punto(incrocio); casella(incrocio, "vuota"); compare(nome(orizzontale)); compare(schema.parole[orizzontale].siLegge())
         punto(incrocio); compare(nome(verticale))
-        tocca(schema.parole[verticale].definizione); compare(nome(orizzontale))
+        tocca(schema.parole[verticale].siLegge()); compare(nome(orizzontale))
         premi("Parola successiva"); compare(nome(orizzontale + 1))
         premi("Parola precedente"); compare(nome(orizzontale))
         punto(schema.griglia.indexOf('#')); compare(nome(orizzontale)) // una casella nera non fa niente
 
         // L'elenco si apre dal comando o trascinando in su la definizione; Indietro chiude solo quello.
         tocca("Elenco"); compare("Definizioni"); indietro(); regola.onNodeWithText("Definizioni").assertDoesNotExist()
-        regola.onNodeWithText(schema.parole[orizzontale].definizione).performTouchInput { swipeUp(startY = centerY, endY = centerY - 200f) }
+        regola.onNodeWithText(schema.parole[orizzontale].siLegge()).performTouchInput { swipeUp(startY = centerY, endY = centerY - 200f) }
         compare("Definizioni"); compare("Orizzontali")
         val ultima = schema.parole.lastIndex
-        regola.onNodeWithText(schema.parole[ultima].definizione).performScrollTo().performClick()
+        regola.onNodeWithText(schema.parole[ultima].siLegge()).performScrollTo().performClick()
         regola.onNodeWithText("Definizioni").assertDoesNotExist(); compare(nome(ultima))
 
         // A matita, poi ingrandita: con un dito si sposta, e il tocco trova la casella che si vede.
         tocca("Matita"); schema.parole[ultima].p.forEach(::batti)
-        tocca("Zoom"); compare("Intera")
+        fun menu(voce: String) { premi("Menu"); compare(voce); tocca(voce) }
+        menu("Ingrandisci la griglia"); intera(false)
         val prima = schema.caselle[ultima].last()
         casella(prima, "${schema.griglia[prima]}")
         griglia.performTouchInput { swipe(center, center + Offset(width * 0.9f, height * 0.9f)) }
@@ -380,9 +436,9 @@ class AppTest {
         // Ora si vede l'angolo in alto a sinistra, con le caselle da 48 dp.
         val angolo = schema.bianche.first()
         griglia.performTouchInput { click(Offset((angolo + 0.5f) * 48.dp.toPx(), 24.dp.toPx())) }; casella(angolo, "vuota")
-        tocca("Intera"); compare("Zoom")
+        menu("Griglia intera"); intera(true)
         griglia.performTouchInput { pinch(center - Offset(50f, 0f), center - Offset(400f, 0f), center + Offset(50f, 0f), center + Offset(400f, 0f)) }
-        compare("Intera"); casella(angolo, "vuota"); tocca("Intera"); compare("Zoom")
+        intera(false); casella(angolo, "vuota"); menu("Griglia intera"); intera(true)
 
         regola.waitUntil(5_000) { partita().complete == 1 }
         assertEquals(true, partita().stato.matita)

@@ -37,7 +37,7 @@ import it.crucidiano.app.aspetto.trattoErrore
 import it.crucidiano.motori.crociate.PartitaCrociate
 
 /**
- * La griglia, con la parola corrente evidenziata. Con [soluzione] le caselle vuote o sbagliate mostrano la lettera
+ * La griglia, con la parola corrente evidenziata. Le lettere scritte dagli aiuti sono stampate. Con [soluzione] le caselle vuote o sbagliate mostrano la lettera
  * giusta, stampata. Se [massima] è più di 1 si ingrandisce con due dita e, ingrandita, si sposta con uno: [onVista] riceve
  * il cambiamento e non il risultato, perché tra un disegno e l'altro possono arrivarne più di uno.
  */
@@ -148,6 +148,7 @@ private fun Disegno(
                         when {
                             mostra && lettera != schema.griglia[c] ->
                                 scrivi(misura, schema.griglia[c], Lettura, 0.6f, Colori.Secondario, dove, interno, FontWeight.Normal)
+                            corrente.fissa(c) -> scrivi(misura, schema.griglia[c], Lettura, 0.6f, Colori.Secondario, dove, interno, FontWeight.Normal)
                             lettera != null -> scrivi(misura, lettera, AMano, 0.78f, if (corrente.aMatita(c)) Colori.Matita else penna.colore, dove, interno)
                         }
                         if (lettera != null && c in segnate) trattoErrore(penna.errore, origine(c), interno)

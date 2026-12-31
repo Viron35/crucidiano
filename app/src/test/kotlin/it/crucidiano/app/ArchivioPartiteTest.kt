@@ -118,11 +118,12 @@ class ArchivioPartiteTest {
         PartitaCrociate(generaCrociate(runBlocking { app.parole.await() }.voci, 9, Livello.MEDIO, Random(1))!!)
     }
 
-    /** Criterio C9: le partite cominciate con la 0.5.0 si ritrovano, e la nuova tabella funziona. */
-    @Test fun `la base dati della versione precedente si aggiorna senza perdere partite`() {
+    /** Criterio C9: le partite cominciate con le versioni precedenti si ritrovano, e le tabelle nuove funzionano. */
+    @Test fun `la base dati delle versioni precedenti si aggiorna senza perdere partite`() = listOf(1, 2).forEach { versione ->
         base.close(); contesto.deleteDatabase("prova.db")
         fun salvataggio(nome: String) = File("../motori/src/test/resources/$nome").readText()
-        val vecchia = JSONObject(File("database/it.crucidiano.app.dati.BaseDati/1.json").readText()).getJSONObject("database")
+        val vecchia = JSONObject(File("database/it.crucidiano.app.dati.BaseDati/$versione.json").readText()).getJSONObject("database")
+        val partite = listOf("SUDOKU" to 2, "CRUCIPUZZLE" to 2, "CROCIATE" to 1).take(versione + 1) // le parole crociate dalla 2
         contesto.openOrCreateDatabase("prova.db", Context.MODE_PRIVATE, null).use { db ->
             val tabelle = vecchia.getJSONArray("entities")
             for (i in 0 until tabelle.length()) tabelle.getJSONObject(i).run {
@@ -130,21 +131,24 @@ class ArchivioPartiteTest {
             }
             val altro = vecchia.getJSONArray("setupQueries")
             for (i in 0 until altro.length()) db.execSQL(altro.getString(i))
-            db.version = 1
-            for ((gioco, versione) in listOf("SUDOKU" to 2, "CRUCIPUZZLE" to 2)) db.execSQL(
+            db.version = versione
+            for ((gioco, stato) in partite) db.execSQL(
                 "INSERT INTO partite VALUES (?, ?, 'MEDIO', NULL, NULL, ?, ?, 10, 5000, 1, 1, 2)",
-                arrayOf(gioco, gioco, salvataggio("${gioco.lowercase()}-schema-v1.json"), salvataggio("${gioco.lowercase()}-stato-v$versione.json")),
+                arrayOf(gioco, gioco, salvataggio("${gioco.lowercase()}-schema-v1.json"), salvataggio("${gioco.lowercase()}-stato-v$stato.json")),
             )
             db.execSQL("INSERT INTO conclusioni VALUES ('finita', 'SUDOKU', 'FACILE', NULL, 'FINITA', 9000, 0, 3)")
         }
         base = apri()
         archivio = archivio(base.partite())
-        assertEquals(setOf("SUDOKU", "CRUCIPUZZLE"), aperte().filter { it.partita != null }.map { it.id }.toSet())
+        assertEquals(partite.map { it.first }.toSet(), aperte().filter { it.partita != null }.map { it.id }.toSet())
         assertEquals(9000L, runBlocking { base.partite().conclusioni() }.single().tempo)
-        assertTrue(runBlocking { archivio.definizioniRecenti() }.isEmpty())
+        assertTrue(runBlocking { archivio.definizioniRecenti() }.isEmpty() && runBlocking { archivio.definizioniSegnalate() }.isEmpty())
         val id = runBlocking { (archivio.crea(crociate) as Creazione.Riuscita).id }
         assertEquals(crociate, runBlocking { archivio.leggi(id)!! }.partita())
         assertEquals(crociate.schema.parole.map { it.p }.toSet(), runBlocking { archivio.definizioniRecenti() }.keys)
+        repeat(2) { archivio.segnala("NEPAL", "Patria degli sherpa") }; archivio.segnala("NEPAL", "Ha per capitale Katmandu")
+        finisciLavori()
+        assertEquals(mapOf("NEPAL" to setOf("Patria degli sherpa", "Ha per capitale Katmandu")), runBlocking { archivio.definizioniSegnalate() })
     }
 
     @Test fun `si ricordano le definizioni degli ultimi venti cruciverba`() {

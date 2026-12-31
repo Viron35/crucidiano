@@ -37,6 +37,8 @@ fun SchermataImpostazioni(
     aggiornamento: Aggiornamento,
     onCambia: ((Impostazioni) -> Impostazioni) -> Unit,
     onAggiorna: () -> Unit,
+    segnalate: Int,
+    onSegnalate: () -> Unit,
     onInformazioni: () -> Unit,
     onIndietro: () -> Unit,
 ) = Pagina("Impostazioni", onIndietro) {
@@ -85,6 +87,8 @@ fun SchermataImpostazioni(
     Sezione("Aggiornamenti")
     SezioneAggiornamenti(aggiornamento, onAggiorna)
     Spacer(Modifier.height(20.dp))
+    Filetto()
+    Voce(if (segnalate == 0) "Definizioni segnalate" else "Definizioni segnalate: $segnalate", onSegnalate, Modifier.fillMaxWidth())
     Filetto()
     Voce("Informazioni e licenze", onInformazioni, Modifier.fillMaxWidth())
     Filetto()

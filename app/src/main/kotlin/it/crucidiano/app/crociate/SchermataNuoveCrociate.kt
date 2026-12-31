@@ -33,14 +33,16 @@ fun nuoveCrociate(
     subito, archivio,
     ultima = { impostazioni.ultimeCrociate.first() },
     genera = { scelta, interrotto ->
-        generaCrociate(parole().voci, scelta.lato, scelta.livello, Random.Default, archivio.definizioniRecenti(), interrotto)
-            ?.let(::PartitaCrociate)
+        generaCrociate(
+            parole().voci, scelta.lato, scelta.livello, Random.Default,
+            archivio.definizioniRecenti(), archivio.definizioniSegnalate(), interrotto,
+        )?.let(::PartitaCrociate)
     },
     annota = { scelta, _, durata -> impostazioni.crociateCreate(scelta, durata) },
 )
 
 private val formati = mapOf(9 to "Una partita breve.", 11 to "Una partita media.", 13 to "Una partita lunga. Sul telefono la griglia si può ingrandire.")
-private val livelli = mapOf(
+internal val livelli = mapOf(
     Livello.FACILE to "Parole conosciute e definizioni dirette.",
     Livello.MEDIO to "Qualche parola rara e definizioni meno scontate.",
     Livello.DIFFICILE to "Anche parole rare, con le definizioni più astute.",

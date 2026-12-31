@@ -104,6 +104,27 @@ class CrociateViewModelTest : ConArchivio() {
         assertEquals("e non lascia tracce", uscite, runBlocking { archivio.definizioniRecenti() })
     }
 
+    @Test fun `una definizione segnalata non esce piu, finche non si riammette`() {
+        val modello = apri(crea(SceltaCrociate(9, Livello.FACILE)))
+        val parola = modello.aperta().partita.run { schema.parole[corrente] }
+        modello.segnala()
+        aspetta("segnalazione scritta") { runBlocking { archivio.definizioniSegnalate() } == mapOf(parola.p to setOf(parola.def)) }
+        assertEquals(parola.altre.firstOrNull() ?: parola.def, modello.aperta().partita.run { definizioni(corrente) }.last())
+        archivio.riammetti(runBlocking { archivio.segnalazioni.first() }.single())
+        aspetta("riammessa") { runBlocking { archivio.definizioniSegnalate() }.isEmpty() }
+    }
+
+    @Test fun `mentre si legge la guida il tempo e fermo`() {
+        var ora = 0L
+        val modello = CrociateViewModel(crea(SceltaCrociate(9, Livello.FACILE)), archivio) { ora }
+        aspetta("partita aperta") { modello.stato.value is StatoPartita.Aperta<*> }
+        modello.riprendi(); ora = 10_000; assertEquals(10_000, modello.tempo())
+        modello.leggeGuida(true); ora = 60_000; modello.tocco(); ora = 70_000; assertEquals(10_000, modello.tempo())
+        modello.ferma(); modello.riprendi(); ora = 80_000; assertEquals("anche uscendo e tornando", 10_000, modello.tempo())
+        modello.leggeGuida(false); ora = 85_000; assertEquals(15_000, modello.tempo())
+        modello.leggeGuida(false); ora = 86_000; assertEquals(16_000, modello.tempo())
+    }
+
     @Test fun `la prima volta propone il piu semplice`() {
         val modello = nuoveCrociate(null, archivio, impostazioni, parole::await)
         aspetta("proposta") { modello.stato.value.scelta == SceltaCrociate(9, Livello.FACILE) }

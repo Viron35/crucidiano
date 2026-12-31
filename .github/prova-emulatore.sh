@@ -54,6 +54,8 @@ bordi() {
   grep -oE "$1[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" "$USCITA/schermo.xml" | head -1 \
     | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1 \2 \3 \4/'
 }
+# scorri <testo>: scende nella pagina finché non compare
+scorri() { for _ in $(seq 6); do schermo && grep -q "$1" "$USCITA/schermo.xml" && return; adb shell input swipe 500 1500 500 600 300; sleep 1; done; fallisce "Non trovo: $1"; }
 # tocca <testo, oppure @inizio della descrizione> <cosa deve comparire dopo>
 tocca() {
   local COSA="text=\"$1\""
@@ -176,12 +178,15 @@ tocca 'Prima pagina' CRUCIDIANO
 # Android lascia proteggere dal gesto Indietro solo 200 dp di altezza, i più bassi: lì si prova.
 adb shell wm density 480; sleep 5; apri
 tocca '@Parole crociate: nuova' 'text="Inizia"'; tocca '13[^"]*13' 'text="Inizia"'; foto 6g-crociate-nuove
-tocca Inizia 'content-desc="Griglia, '; foto 6h-crociate-13; tocca Zoom 'text="Intera"'; foto 6i-crociate-ingrandite
+tocca Inizia 'content-desc="Griglia, '; foto 6h-crociate-13
+tocca '@Come si gioca' 'text="Penna e matita"'; foto 6i-guida; adb shell input keyevent BACK; aspetta 'text="Annulla"'
+tocca '@Menu' 'text="Ingrandisci la griglia"'; tocca 'Ingrandisci la griglia' 'text="Annulla"'; sleep 1; foto 6j-crociate-ingrandite
 read -r X1 Y1 X2 Y2 < <(bordi 'content-desc="Griglia, ')
 for Y in $((Y2 - 100)) $((Y2 - 300)) $((Y2 - 500)); do
   adb shell input swipe $((X2 - 4)) $Y $((X2 - 500)) $Y 200; adb shell input swipe $((X1 + 4)) $Y $((X1 + 500)) $Y 200
 done
-compare 'text="Intera"' 5 || fallisce "Trascinando la griglia ingrandita si esce dalla partita"
+compare 'content-desc="Griglia, ' 5 || fallisce "Trascinando la griglia ingrandita si esce dalla partita"
+tocca '@Menu' 'text="Griglia intera"'; adb shell input keyevent BACK; aspetta 'text="Annulla"'
 adb shell input keyevent BACK; aspetta CRUCIDIANO
 adb shell wm density reset; sleep 5; navigazione threebutton; apri
 
@@ -212,14 +217,20 @@ head -"$META" "$USCITA/soluzione.txt" | riempi; foto 7a-cruciverba-a-meta
 adb shell am force-stop "$APP"; apri; foto 7b-prima-pagina
 tocca '@Parole crociate: riprendi' 'content-desc="Griglia, '; tocca Elenco 'text="Definizioni"'; foto 7c-elenco
 adb shell input keyevent BACK; aspetta 'text="Annulla"'
+# Fin qui è tutto giusto. Poi un aiuto, e una definizione segnalata, che dopo si ritrova nelle impostazioni.
+tocca Verifica 'text="Che cosa controllo?"'; tocca '@Controlla tutto' 'text="Nessun errore"'; foto 7d-verifica
+tocca Aiuto 'content-desc="Scrivi la lettera"'; tocca '@Scrivi la lettera' 'text="Verifica"'
+tocca '@Menu' 'text="Segnala la definizione"'; tocca 'Segnala la definizione' 'text="Segnalare la definizione?"'; foto 7e-segnala
+tocca Segnala 'text="Verifica"'
 tail -n +$((META + 1)) "$USCITA/soluzione.txt" | riempi
-compare 'text="RISOLTO"' 5 || { echo "::warning::Qualche tocco perso: riscrivo il cruciverba."; foto 7d-incompleto; riempi < "$USCITA/soluzione.txt"; }
-aspetta 'text="RISOLTO"'; foto 7e-cruciverba-risolto
+compare 'text="RISOLTO"' 5 || { echo "::warning::Qualche tocco perso: riscrivo il cruciverba."; foto 7f-incompleto; riempi < "$USCITA/soluzione.txt"; }
+aspetta 'text="RISOLTO"'; aspetta 'Aiuti usati: 1'; foto 7g-cruciverba-risolto
 tocca 'Prima pagina' CRUCIDIANO
+tocca Impostazioni 'text="Rossa"'; scorri 'Definizioni segnalate: 1'
+tocca 'Definizioni segnalate: 1' 'text="Riammetti"'; foto 7h-segnalate
 
 # Aggiornamento dall'app: scarica davvero l'ultima versione pubblicata e la passa ad Android; senza rete deve dirlo.
 adb uninstall "$APP" > /dev/null; adb install vecchia.apk
-scorri() { for _ in $(seq 6); do schermo && grep -q "$1" "$USCITA/schermo.xml" && return; adb shell input swipe 500 1500 500 600 300; sleep 1; done; fallisce "Non trovo: $1"; }
 centro() { schermo; bordi "$1" | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'; }
 # installatore <pulsante>: lo tocca finché Android apre l'installazione
 installatore() {

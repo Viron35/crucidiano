@@ -49,6 +49,7 @@ abstract class PartitaViewModel<P : Partita>(
     private var salvata: PartitaSalvata? = null
     private var cronometro = Cronometro()
     private var inPrimoPiano = false
+    private var legge = false
     private var attesaPausa: Job? = null
 
     init {
@@ -95,7 +96,15 @@ abstract class PartitaViewModel<P : Partita>(
     fun riprendi() {
         inPrimoPiano = true
         if (salvata == null || _stato.value.let { it is StatoPartita.Aperta && it.fine != null }) return
-        cronometro = cronometro.riprendi(adesso())
+        if (!legge) cronometro = cronometro.riprendi(adesso())
+        aspettaPausa()
+    }
+
+    /** Mentre si legge la guida il tempo sta fermo. */
+    fun leggeGuida(si: Boolean) {
+        if (si == legge || inCorso == null) return
+        legge = si
+        cronometro = if (si) cronometro.ferma(adesso()) else if (inPrimoPiano) cronometro.riprendi(adesso()) else cronometro
         aspettaPausa()
     }
 

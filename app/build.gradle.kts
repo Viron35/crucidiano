@@ -15,8 +15,8 @@ android {
         applicationId = "it.crucidiano.app" // definitivo: cambiarlo fa perdere le partite
         minSdk = 36
         targetSdk = 37
-        versionCode = 704
-        versionName = "0.7.4"
+        versionCode = 800
+        versionName = "0.8.0"
         // Una copia che si crede vecchia, per provare l'aggiornamento sull'emulatore. Non si pubblica.
         providers.gradleProperty("versioneDiProva").orNull?.let { versionCode = 1; versionName = it }
         // Può solo leggere le versioni pubblicate (docs/CHIAVE.md). Nelle compilazioni locali è vuota.
@@ -47,8 +47,8 @@ android {
             isIncludeAndroidResources = true
             all {
                 it.systemProperty("roborazzi.test.record", "true") // le fotografie si rifanno a ogni esecuzione
-                it.maxHeapSize = "2g"
-                it.maxParallelForks = 2
+                it.maxHeapSize = "1536m"
+                it.maxParallelForks = 3
             }
         }
     }

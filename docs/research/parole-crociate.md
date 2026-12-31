@@ -190,6 +190,25 @@ Archivio della 0.7.3: 9.428 parole, di cui 2.041 dal CSV. Stessa prova del punto
 
 Il terzo lotto toglie da 1 a 4 punti: ogni lotto rende meno del precedente (circa 10, poi da 3 a 6). Dall'inizio della tappa 7 il 13×13 Facile è passato dal 54 al 36% e il 9×9 Difficile dal 25 al 12%. Il 13×13 Medio è più lento, 84 ms invece di 50: resta impercettibile. Le parole di 2 lettere sono tra il 9,3 e il 10,7%, le definizioni ripetute al massimo l'1,5%.
 
+## 12. Qualità degli schemi e tempi (31 dicembre 2026)
+
+Archivio della 0.8.0, uguale a quello della 0.7.3. 100 schemi per formato e livello, uno alla volta, su un computer.
+
+| Formato e livello | Tempo mediano | 95 su 100 entro | Il più lento | Nere | Parole di 2 lettere | Parole per schema |
+|---|---|---|---|---|---|---|
+| 9×9 Facile | 11 ms | 16 ms | 20 ms | 17,0% | 9,9% | 33 |
+| 9×9 Medio | 11 ms | 19 ms | 32 ms | 16,9% | 9,8% | 32 |
+| 9×9 Difficile | 10 ms | 16 ms | 18 ms | 16,9% | 9,8% | 32 |
+| 11×11 Facile | 17 ms | 48 ms | 77 ms | 17,0% | 10,8% | 47 |
+| 11×11 Medio | 19 ms | 82 ms | 119 ms | 16,8% | 9,3% | 46 |
+| 11×11 Difficile | 16 ms | 49 ms | 72 ms | 16,9% | 9,5% | 46 |
+| 13×13 Facile | 31 ms | 108 ms | 180 ms | 17,5% | 10,6% | 64 |
+| 13×13 Medio | 83 ms | 268 ms | 414 ms | 17,5% | 9,5% | 62 |
+| 13×13 Difficile | 39 ms | 126 ms | 230 ms | 17,5% | 9,7% | 62 |
+
+- La riserva di schemi non serve: anche un telefono dieci volte più lento resterebbe sotto i 5 secondi del criterio W6.
+- Quasi ogni parola uscita ha almeno una definizione di riserva: l'aiuto "altra definizione" è disponibile quasi sempre.
+
 ## Dubbi aperti
 
 1. Da dove viene il CSV e come vuoi usarlo: definizioni, solo parole, o niente?
