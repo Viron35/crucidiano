@@ -285,7 +285,10 @@ installatore() {
       adb shell dumpsys window | grep mCurrentFocus | grep packageinstaller && return
       sleep 1
     done
-    schermo; echo "::warning::Tentativo $T: l'installazione non si è aperta. Sullo schermo: $(grep -oE 'text="(Cerc|Scaric|GitHub|Il file|È già)[^"]*"' "$USCITA/schermo.xml" | tr '\n' ' ')"
+    schermo; FUOCO=$(adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" | tr -s '\n ' ' ' || true)
+    # A volte l'emulatore la mostra senza darle il fuoco: vale ciò che si vede.
+    if grep -q 'package="com.android.packageinstaller"' "$USCITA/schermo.xml"; then echo "::warning::Installazione aperta ma senza fuoco:$FUOCO"; return; fi
+    echo "::warning::Tentativo $T: l'installazione non si è aperta. Fuoco:$FUOCO Sullo schermo: $(grep -oE 'text="(Cerc|Scaric|GitHub|Il file|È già)[^"]*"' "$USCITA/schermo.xml" | tr '\n' ' ' || true)"
     # Una riga per ogni ricerca fallita: se non aumentano, si è perso il tocco.
     adb logcat -d -s Crucidiano | grep -E "Aggiornamento non riuscito|Exception" | tail -6 || true
   done
@@ -302,6 +305,7 @@ else
   scorri 'text="Installa la '; foto 10-scaricata
   installatore 'text="Installa la '; sleep 3; foto 11-installatore
   adb shell input keyevent BACK; sleep 2
+  adb shell am force-stop com.android.packageinstaller # senza fuoco, Indietro non la chiude
   adb shell am force-stop "$APP"; adb shell cmd connectivity airplane-mode enable; sleep 3
   apri; tocca '@Parole crociate: nuova' 'text="Inizia"'; tocca Inizia 'content-desc="Griglia, '; foto 11b-partita-senza-rete
   adb shell input keyevent BACK; aspetta CRUCIDIANO
