@@ -2,8 +2,6 @@
 
 Ripasso del 31 dicembre 2026 dei criteri in [SPEC.md](SPEC.md), punto 12. "Emulatore" è la prova su Android 17 che precede ogni pubblicazione (`.github/prova-emulatore.sh`). "Approvata" vuol dire che il criterio spetta alla tua prova e che hai approvato la tappa che lo contiene; se manca il risultato preciso, c'è scritto.
 
-**In attesa della prova della 1.0.0 sull'emulatore:** tablet girato (C3), partita in modalità aereo (C6), consumo a schermo fermo.
-
 ## Comuni
 
 | | Esito | Come è provato |
@@ -59,7 +57,7 @@ Ripasso del 31 dicembre 2026 dei criteri in [SPEC.md](SPEC.md), punto 12. "Emula
 
 | Controllo | Esito |
 |---|---|
-| Consumo a schermo fermo | Emulatore: in 8 secondi senza tocchi l'app disegna al massimo 3 fotogrammi, in prima pagina, nel sudoku e nel cruciverba |
+| Consumo a schermo fermo | Emulatore: 0 fotogrammi disegnati in 8 secondi senza tocchi, in prima pagina, nel sudoku e nel cruciverba. Con più di 3 la versione non si pubblica |
 | Fluidità | Misurata solo in parte: l'aiuto più lento del sudoku costa meno di 2 ms sul computer di prova. La scorrevolezza vera si giudica solo sui telefoni |
 | Animazioni | `AnimazioniTest`: lettera e timbro; scrivere in fretta non fa aspettare |
 | Schermo diviso | `FinestreTest`: sul tablet si gioca; su mezzo telefono la griglia è troppo piccola per giocare, ma non si perde nulla |
