@@ -33,13 +33,13 @@ if len(sys.argv) > 2:
     sys.exit()
 
 # In fondo all'elenco ci sono le parole fuori elenco e il tema: se si leggono nella griglia, coprirebbero la chiave.
-alto = lambda n: int(re.findall(r"\d+", n.get("bounds"))[1])
-basso = lambda n: int(re.findall(r"\d+", n.get("bounds"))[3])
+# Si guarda il centro: Android allarga i bordi delle voci che si toccano, e l'ultima riga finirebbe più in basso.
+alto, basso = (lambda n, i=i: int(re.findall(r"\d+", n.get("bounds"))[i]) for i in (1, 3))
 fine = min((alto(n) for n in nodi if n.get("text") in ("FUORI ELENCO", "Tocca una parola per un aiuto")), default=10**6)
 
 for n in nodi:
     parola = re.sub("[^A-Z]", "", unicodedata.normalize("NFD", n.get("text")))
-    if n.get("text").isupper() and len(parola) > 2 and alto(n) > y2 and basso(n) <= fine:
+    if n.get("text").isupper() and len(parola) > 2 and alto(n) > y2 and (alto(n) + basso(n)) / 2 < fine:
         dove = cerca(parola)
         if dove:
             print(dove, n.get("text"))
