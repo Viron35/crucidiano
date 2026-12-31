@@ -51,7 +51,7 @@ private fun parole(file: File, problemi: MutableList<String>): List<Voce> {
             fun controlla(vero: Boolean, difetto: String) { if (!vero) problemi += "${r.dove}: $difetto" }
             controlla(materia in materie, "materia sconosciuta: $materia")
             controlla(risposta.length >= 2 && risposta == lettere(testo), "$risposta non corrisponde a $testo")
-            controlla(testo == testo.uppercase() && '.' !in testo, "$testo: serve in maiuscolo e per esteso")
+            controlla(testo == testo.uppercase() && '.' !in testo, "$testo: serve in maiuscolo e senza punti")
             controlla(r.campi[1] == testo && r.campi[2] == notorieta, "testo o notorietà diversi dalle altre righe di $risposta")
             controlla(notorieta in listOf("1", "2", "3"), "notorietà $notorieta")
             controlla(r.campi[4] in listOf("1", "2", "3"), "livello ${r.campi[4]}")

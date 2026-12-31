@@ -18,12 +18,12 @@ class ContenutiTest {
         assertEquals(contenuti, Archivio.leggi(contenuti.inTesto()))
     }
 
-    /** Gli inglesismi sì, le parole che un italiano non usa no. Le parole stanno per esteso. */
+    /** Gli inglesismi e le abbreviazioni italiane sì, le parole che un italiano non usa e i pezzi di parola no. */
     @Test
-    fun leParoleSoloInglesiELeAbbreviazioniNonCiSono() {
+    fun leParoleSoloInglesiEIPezziDiParolaNonCiSono() {
         val risposte = contenuti.voci.map { it.risposta }.toSet()
-        for (p in listOf("LOST", "RAIN", "WHO", "CAR", "CUT", "OLD", "TEN", "RAG", "DOTT", "SIG", "ECC")) assertTrue(p, p !in risposte)
-        for (p in listOf("BUSINESS", "RELAX", "WEEKEND", "FILM", "BAR", "TENENTE", "DOTTORE", "OBLO")) assertTrue(p, p in risposte)
+        for (p in listOf("LOST", "RAIN", "WHO", "CAR", "CUT", "OLD", "OTO", "IPO", "ONE")) assertTrue(p, p !in risposte)
+        for (p in listOf("BUSINESS", "RELAX", "WEEKEND", "FILM", "BAR", "TENENTE", "TEN", "ECC", "OBLO")) assertTrue(p, p in risposte)
         assertTrue(contenuti.voci.none { it.materia == "inglese" })
     }
 
@@ -62,7 +62,7 @@ class ContenutiTest {
         cartella.root.resolve("vietate.tsv").writeText("parola\nano\n")
         val problemi = assertThrows(ContenutiNonValidi::class.java) { leggiContenuti(cartella.root) }.problemi
         val attesi = listOf(
-            "a.tsv:3: definizione doppia", "a.tsv:4: testo o notorietà", "a.tsv:5: materia sconosciuta: inglese", "a.tsv:6: ten.: serve in maiuscolo e per esteso", "a.tsv:7: CASA non corrisponde", "a.tsv:8: materia sconosciuta: stelle",
+            "a.tsv:3: definizione doppia", "a.tsv:4: testo o notorietà", "a.tsv:5: materia sconosciuta: inglese", "a.tsv:6: ten.: serve in maiuscolo e senza punti", "a.tsv:7: CASA non corrisponde", "a.tsv:8: materia sconosciuta: stelle",
             "a.tsv:9: notorietà 4", "a.tsv:9: livello 7", "a.tsv:10: servono 6 colonne", "a.tsv:11: carattere sbagliato",
             "chiavi.tsv:2: 11 lettere", "chiavi.tsv:3: manca", "chiavi.tsv:4: frase doppia", "vietate.tsv:2: servono almeno 4",
         )

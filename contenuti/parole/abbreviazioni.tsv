@@ -1,0 +1,52 @@
+risposta	testo	notorietà	materia	livello	definizione
+ART	ART	2		1	Precede il numero di una norma (abbr.)
+ART	ART	2		2	Il primo della Costituzione parla di lavoro (abbr.)
+ART	ART	2		3	Si divide in commi (abbr.)
+AVV	AVV	2		1	Difende in tribunale (abbr.)
+AVV	AVV	2		2	Titolo del legale, in breve
+AVV	AVV	2		3	Un principe del foro (abbr.)
+CFR	CFR	3		1	Abbreviazione di «confronta»
+CFR	CFR	3		2	Rimando nelle note di un saggio (abbr.)
+CFR	CFR	3		3	Invita a consultare un’altra fonte (abbr.)
+DOTT	DOTT	1		1	Titolo del laureato (abbr.)
+DOTT	DOTT	1		2	Medico, in breve
+DOTT	DOTT	1		3	Sulla targa dello studio, prima del cognome (abbr.)
+ECC	ECC	1		1	E così via (abbr.)
+ECC	ECC	1		2	Chiude un elenco, in breve
+ECC	ECC	1		3	Sta al posto di tanto altro (abbr.)
+ES	ES	2		1	Introduce un caso concreto (abbr.)
+ES	ES	2		2	«Per ___»: chiarisce la regola (abbr.)
+ES	ES	2		3	In Freud, la parte istintiva della psiche
+ETC	ETC	2		1	Eccetera, alla latina (abbr.)
+ETC	ETC	2		2	Et cetera, in breve
+ETC	ETC	2		3	Chiude la lista con un tocco di latino (abbr.)
+FIG	FIG	3		1	Illustrazione numerata di un libro (abbr.)
+FIG	FIG	3		2	Rimanda a un disegno, in breve
+FIG	FIG	3		3	«Vedi ___ 3», nei manuali (abbr.)
+ING	ING	2		1	Progetta ponti (abbr.)
+ING	ING	2		2	Laureato al Politecnico, in breve
+ING	ING	2		3	Titolo dello scrittore Gadda (abbr.)
+PAG	PAG	1		1	Facciata di un libro, in breve
+PAG	PAG	1		2	Nell’indice precede il numero (abbr.)
+PAG	PAG	1		3	«Vedi ___ 12», nei rimandi (abbr.)
+RAG	RAG	2		1	Esperto di contabilità (abbr.)
+RAG	RAG	2		2	Titolo di Fantozzi, in breve
+RAG	RAG	2		3	Tiene i conti dell’azienda (abbr.)
+SIG	SIG	1		1	Precede il cognome di un uomo (abbr.)
+SIG	SIG	1		2	Davanti a «Rossi», sulla busta (abbr.)
+SIG	SIG	1		3	Corrisponde a Mr (abbr.)
+SIGRA	SIGRA	2		1	Precede il cognome di una donna (abbr.)
+SIGRA	SIGRA	2		2	Titolo di cortesia per lei, in breve
+SIGRA	SIGRA	2		3	Corrisponde a Mrs (abbr.)
+SPETT	SPETT	3		1	Precede «Ditta» nelle lettere (abbr.)
+SPETT	SPETT	3		2	Apre una lettera commerciale (abbr.)
+SPETT	SPETT	3		3	Cortesia verso un’azienda, in breve
+TEL	TEL	1		1	Precede il numero da chiamare (abbr.)
+TEL	TEL	1		2	Sul biglietto da visita, prima delle cifre (abbr.)
+TEL	TEL	1		3	Si legge prima del prefisso (abbr.)
+TEN	TEN	2		1	Ufficiale dell’esercito, in breve
+TEN	TEN	2		2	Comanda il plotone (abbr.)
+TEN	TEN	2		3	Un giorno sarà capitano (abbr.)
+VOL	VOL	2		1	Tomo, in breve
+VOL	VOL	2		2	Sul dorso dell’enciclopedia, prima del numero (abbr.)
+VOL	VOL	2		3	Parte di un’opera in più libri (abbr.)

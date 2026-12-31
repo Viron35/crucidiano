@@ -270,7 +270,8 @@ Dopo il campione del lotto 01 l'utente ha chiesto anche:
 | Tema | Scelta | Motivo |
 |---|---|---|
 | Testo delle parole del CSV | Tutto maiuscolo, senza accenti | OBLO, come si legge nella griglia |
-| Abbreviazioni | Via, meglio la parola per esteso | TEN da solo non ha un significato preciso. Vale anche per l'archivio web: DOTT, SIG, PAG |
+| Abbreviazioni | Solo quelle italiane, e la definizione avvisa sempre | Danno parole corte e sono d'uso nei cruciverba. «ten.» non era chiaro perché la definizione non lo diceva. Toglierle, la prima scelta, è stato ritirato |
+| Quante | Le 17 che c'erano | Misurato su 200 schemi per caso: tolgono circa un punto di ripetizioni; aggiungerne altre 19 (mesi, giorni, titoli) non migliora |
 
 Dettagli proposti in questa tappa, da confermare con l'approvazione:
 

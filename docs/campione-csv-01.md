@@ -95,8 +95,8 @@ Già corrette: 48, 90 e 91. I numeri degli altri non cambiano.
 | 87 | STUFA | Mangia legna e pellet | Medio |
 | 88 | TATA | Cura i bebè | Medio |
 | 89 | TEA | Una varietà di rosa | Facile |
-| 90 | TENENTE | Comanda il plotone | Facile |
-| 91 | TENENTE | Aspira a diventare capitano | Difficile |
+| 90 | TEN | Ufficiale dell’esercito, in breve | Facile |
+| 91 | TEN | Un giorno sarà capitano (abbr.) | Difficile |
 | 92 | TIBET | L’altopiano con Lhasa | Medio |
 | 93 | TINA | Turner, regina del rock | Facile |
 | 94 | TORTA | Se è pasqualina è salata | Medio |

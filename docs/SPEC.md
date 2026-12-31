@@ -279,6 +279,7 @@ Sorgenti nella repo, in file di testo a colonne:
 |---|---|
 | `contenuti/parole/web.tsv` | risposta, testo in maiuscolo con spazi e accenti, notorietà 1-3, materia, livello, definizione |
 | `contenuti/parole/inglesismi.tsv` | le stesse, testo senza accenti; materia «generale» |
+| `contenuti/parole/abbreviazioni.tsv` | come i file del CSV |
 | `contenuti/parole/csv-01.tsv` … | le stesse, testo senza accenti; materia vuota: servono solo alle parole crociate; un file per lotto rivisto |
 | `contenuti/chiavi.tsv` | frase, indizio |
 | `contenuti/vietate.tsv` | parola |
@@ -287,7 +288,7 @@ Sorgenti nella repo, in file di testo a colonne:
 
 `strumenti` li controlla e produce un unico archivio compatto incluso nell'app. Un contenuto non valido blocca la compilazione.
 
-**Quali parole**: intere, non abbreviate (TENENTE e non TEN) e con un significato loro; niente prefissi, suffissi o parole solo inglesi.
+**Quali parole**: con un significato loro; niente prefissi, suffissi o parole solo inglesi. Le abbreviazioni sono ammesse se italiane (TEN, DOTT), e la definizione lo dice: «(abbr.)» o «in breve».
 
 **Regole di una definizione** (dalle tue): breve, al massimo 70 caratteri; senza punto finale; concorda con la risposta in genere, numero e tempo; non contiene la risposta né una parola che la contiene; fatti esatti e che non cambiano nel tempo; neutrale su politica e religione; nessun testo di canzoni.
 

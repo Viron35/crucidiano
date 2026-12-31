@@ -43,7 +43,7 @@ Da 160.071 righe corte ne restano 145.894.
 | Altre lingue | Le parole entrate in italiano e quelle note: OLÉ, POIS | RAT e AIN, che valgono solo in francese |
 | Nomi di persona | Se c'è almeno una persona nota: SEAN (Connery), LIZ (Taylor) | Se le persone sono poco note: ANN, ROD, ALEC |
 | Luoghi | Anche poco noti, con notorietà 3: ARONA, ETON | Se non c'è nessuna definizione chiara |
-| Forme accorciate | Le sigle che si dicono così: ABS, LSD. Le forme tronche che si usano parlando: BEN, FAR, SAN | Le abbreviazioni scritte: TEN, DOTT, SIG, PAG. Al loro posto c'è la parola intera: TENENTE, DOTTORE |
+| Forme accorciate | Le sigle che si dicono così: ABS, LSD. Le forme tronche che si usano parlando: BEN, FAR, SAN. Le abbreviazioni italiane: TEN, DOTT, PAG; la definizione avvisa sempre, con «(abbr.)» o «in breve» | Le abbreviazioni straniere che in italiano non si usano |
 | Pezzi di parola | Se la parola ha anche un significato suo: ANTE (dell'armadio) | Prefissi, suffissi e parole che vivono solo dentro un nome: OTO, IPO, TOR |
 | Parole antiche o da cruciverba | ALEA, EPA, REFE, con notorietà 3 | Se hanno solo significati oscuri: ANI, ARI |
 
@@ -65,6 +65,7 @@ Scrivi la parola e che cosa non va, per esempio «LOST: è inglese». Se è un c
 | `contenuti/originali/cruciverba.csv.xz` | il CSV come lo hai dato, mai modificato |
 | `contenuti/parole/csv-01.tsv` … | un file per lotto rivisto |
 | `contenuti/parole/inglesismi.tsv` | gli inglesismi con le definizioni scritte da me |
+| `contenuti/parole/abbreviazioni.tsv` | le abbreviazioni italiane, con le definizioni scritte da me |
 | `contenuti/scartate.tsv` | le parole scartate, con il motivo: non vengono riproposte |
 | `strumenti/csv/revisione.py` | filtri, graduatoria, schede, scrittura del lotto e campione |
 
@@ -72,9 +73,9 @@ Scrivi la parola e che cosa non va, per esempio «LOST: è inglese». Se è un c
 
 | Lotto | Schede lette | Entrate dal CSV | Definizioni | Scartate | Stato |
 |---|---|---|---|---|---|
-| 01 | 650 | 617 | 2.414 | 25 | 623 parole nella 0.7.0; 6 tolte dopo le prime correzioni sul [campione](campione-csv-01.md) |
+| 01 | 650 | 617 | 2.414 | 23 | 623 parole nella 0.7.0; 4 tolte dopo le prime correzioni sul [campione](campione-csv-01.md) |
 
-Le altre 8 schede del lotto 01 erano inglesismi, riscritti nel loro file. In `csv-01.tsv` ci sono anche 10 parole più lunghe, al posto delle abbreviazioni tolte: DOTTORE, ECCETERA, ESEMPIO, FIGURA, PAGINA, PROFESSORE, RAGIONIERE, SIGNORA, SIGNORE e TENENTE.
+Le altre 10 schede del lotto 01 erano 8 inglesismi e 2 abbreviazioni (TEN e RAG), riscritti nei loro file. In `csv-01.tsv` ci sono anche 10 parole più lunghe, le forme intere delle abbreviazioni: DOTTORE, ECCETERA, ESEMPIO, FIGURA, PAGINA, PROFESSORE, RAGIONIERE, SIGNORA, SIGNORE e TENENTE.
 
 ## Correzioni ricevute
 
@@ -82,4 +83,5 @@ Le altre 8 schede del lotto 01 erano inglesismi, riscritti nel loro file. In `cs
 |---|---|---|
 | 31 dicembre 2026 | LOST e RAIN sono solo inglesi | Tolta la materia inglese dall'archivio web |
 | 31 dicembre 2026 | «oblò» non è in maiuscolo | Testo in maiuscolo e senza accenti nei file del CSV e degli inglesismi; il maiuscolo è controllato a ogni compilazione |
-| 31 dicembre 2026 | «ten.» non ha un significato preciso | Tolte 17 abbreviazioni e 7 pezzi di parola, anche dall'archivio web: sono in `contenuti/scartate.tsv` |
+| 31 dicembre 2026 | «ten.» non ha un significato preciso | Tolti 7 pezzi di parola, anche dall'archivio web. Le 17 abbreviazioni, prima tolte e poi rimesse, hanno definizioni nuove che avvisano sempre |
+| 31 dicembre 2026 | Le abbreviazioni aiutano a incastrare: solo quelle italiane | Sono in `contenuti/parole/abbreviazioni.tsv`, e valgono solo per le parole crociate |
