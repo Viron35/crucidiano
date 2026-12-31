@@ -345,3 +345,11 @@ Dettagli scelti durante lo sviluppo, confermati con la prova:
 |---|---|---|---|
 | Lettera a penna | Compare da sinistra a destra in 150 ms | Sembra scritta, e con un solo carattere da disegnare | Seguire il tratto della penna: servirebbe disegnare a mano ogni lettera |
 | Mezzo schermo del telefono | Nessun adattamento | Griglia e tastiera insieme non ci stanno; a schermo intero la partita è dov'era | Pagina che scorre, con la griglia che si sposta mentre si scrive |
+
+### 1.1.0: richieste dopo la 1.0 (31 dicembre 2026)
+
+| Tema | Scelta | Motivo | Scartate |
+|---|---|---|---|
+| Spegnere le animazioni | Un interruttore solo, acceso, nelle impostazioni (richiesta dell'utente) | Chi non le vuole di solito non ne vuole nessuna, e l'elenco delle impostazioni resta corto | Uno per lettere, ovali e timbro |
+| Figure di crucipuzzle e sudoku in prima pagina | Di nuovo 90 dp sull'S25, fino a 110 dove c'è posto (richiesta dell'utente) | La 0.7.4 le aveva ridotte a 70 per far stare tutto nell'S25 | Farle più grandi e lasciare scorrere la pagina |
+| Livello del crucipuzzle in prima pagina | Accanto al tema, sopra il titolo | Libera la riga che serve alla figura, ed è scritto come nelle parole crociate | Toglierlo |

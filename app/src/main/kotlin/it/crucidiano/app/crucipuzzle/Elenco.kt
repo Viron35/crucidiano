@@ -7,12 +7,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
@@ -30,6 +30,7 @@ import it.crucidiano.app.aspetto.Colori
 import it.crucidiano.app.aspetto.LocalPenna
 import it.crucidiano.app.aspetto.Stili
 import it.crucidiano.app.aspetto.Testo
+import it.crucidiano.app.aspetto.durata
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
 import kotlin.math.roundToInt
 
@@ -50,7 +51,7 @@ private fun Parola(testo: String, trovata: Boolean, svelata: Boolean, scelta: Bo
     val penna = if (svelata) Colori.Secondario else LocalPenna.current.colore
     val tocco = remember { MutableInteractionSource() }
     val premuta by tocco.collectIsPressedAsState()
-    val barra by animateFloatAsState(if (trovata) 1f else 0f, tween(150))
+    val barra by animateFloatAsState(if (trovata) 1f else 0f, tween(durata(150)))
     Testo(
         testo, Stili.Corpo.copy(fontSize = corpo, lineHeight = 1.25.em),
         Modifier

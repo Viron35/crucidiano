@@ -71,7 +71,7 @@ private val fissi = mapOf(
     ),
     Gioco.CRUCIPUZZLE to Articolo(
         "Crucipuzzle",
-        "Parole nascoste in ogni direzione. Le lettere che restano formano una frase.",
+        "Parole nascoste in ogni direzione. Ciò che resta è una frase.",
         listOf("qzare", "lunat", "osrio", "tcive", "raman"), "Quindici temi",
     ),
     Gioco.SUDOKU to Articolo(
@@ -119,8 +119,8 @@ private fun articolo(gioco: Gioco, tutte: List<PartitaAperta>, uscite: Uscite): 
             occhiello = partita.livello.nome,
             testo = when (partita.vuote) {
                 0 -> "Griglia piena, ma c’è almeno un errore."
-                1 -> "Una sola casella ancora da riempire."
-                else -> "${inLettere(partita.vuote).replaceFirstChar(Char::uppercaseChar)} caselle ancora da riempire."
+                1 -> "Una sola casella da riempire."
+                else -> "${inLettere(partita.vuote).replaceFirstChar(Char::uppercaseChar)} caselle da riempire."
             },
             figura = List(3) { r ->
                 (0..2).joinToString("") { c ->
@@ -131,8 +131,8 @@ private fun articolo(gioco: Gioco, tutte: List<PartitaAperta>, uscite: Uscite): 
             },
         )
         is PartitaCrucipuzzle -> articolo.copy(
-            occhiello = partita.schema.tema.nome,
-            testo = "${partita.progresso()}. Livello ${partita.livello.nome.lowercase()}.",
+            occhiello = "${partita.schema.tema.nome} · ${partita.livello.nome}",
+            testo = "${partita.progresso()}.",
             figura = partita.schema.griglia.lowercase().chunked(partita.schema.lato).take(5).map { it.take(5) },
         )
         else -> articolo
@@ -158,6 +158,8 @@ fun PrimaPagina(aperte: List<PartitaAperta>, uscite: Uscite) {
         val carattere = LocalDensity.current.fontScale
         // Un tablet con le barre di Android può essere più basso di quanto chiede la pagina: si stringono le figure, mai i testi.
         val stretta = maxHeight < (if (disposizione == Disposizione.TABLET_VERTICALE) 1160.dp else 680.dp) * carattere
+        // Sul telefono, invece, le due figure piccole prendono quel che avanza: senza di loro la pagina è alta 600 dp.
+        val resto = maxHeight - 602.dp * carattere.coerceAtLeast(1f)
         Column(
             Modifier
                 .verticalScroll(rememberScrollState())
@@ -172,19 +174,20 @@ fun PrimaPagina(aperte: List<PartitaAperta>, uscite: Uscite) {
                     Apertura(articoli.getValue(Gioco.CROCIATE), titolo = 39.sp, casella = 23.dp, corpo = 15.sp, aria = 9.dp)
                     Filetto()
                     DueColonne(
-                        articoli, titolo = 25.sp, casella = 14.dp, corpo = 14.5.sp, spazio = 12.dp, aria = 9.dp,
+                        articoli, titolo = 25.sp, casella = (resto / 5).coerceIn(18.dp, 22.dp), corpo = 14.5.sp, spazio = 12.dp, aria = 9.dp,
                         affiancati = carattere <= 1.1f, // più grande, "Riprendi" non ci starebbe
+                        etichetta = 10.5.sp, // "Letteratura · Difficile" su una riga
                     )
                 }
                 Disposizione.TABLET_VERTICALE -> {
                     Testata(corpo = 78.dp, motto = 19.sp)
                     Apertura(articoli.getValue(Gioco.CROCIATE), titolo = 64.sp, casella = if (stretta) 56.dp else 62.dp, corpo = 21.sp)
                     Filetto()
-                    DueColonne(articoli, titolo = 40.sp, casella = if (stretta) 44.dp else 50.dp, corpo = 19.sp, spazio = 24.dp)
+                    DueColonne(articoli, titolo = 40.sp, casella = if (stretta) 49.dp else 52.dp, corpo = 19.sp, spazio = 24.dp)
                 }
                 Disposizione.TABLET_ORIZZONTALE -> {
                     Testata(corpo = 78.dp, motto = 19.sp)
-                    TreColonne(articoli, grande = if (stretta) 52.dp else 56.dp, casella = if (stretta) 28.dp else 34.dp)
+                    TreColonne(articoli, grande = if (stretta) 52.dp else 56.dp, casella = if (stretta) 34.dp else 38.dp)
                 }
             }
             Filetto()
@@ -240,17 +243,17 @@ private fun Apertura(articolo: Articolo, titolo: TextUnit, casella: Dp, corpo: T
 @Composable
 private fun ColumnScope.DueColonne(
     articoli: Map<Gioco, Articolo>, titolo: TextUnit, casella: Dp, corpo: TextUnit, spazio: Dp, aria: Dp = 14.dp,
-    affiancati: Boolean = false,
+    affiancati: Boolean = false, etichetta: TextUnit = Stili.Etichetta.fontSize,
 ) {
     Row(Modifier.fillMaxWidth().weight(1f)) {
         Colonna(
             articoli.getValue(Gioco.CRUCIPUZZLE), titolo, casella, corpo,
-            Modifier.weight(1f).padding(end = spazio, top = aria, bottom = aria), affiancati,
+            Modifier.weight(1f).padding(end = spazio, top = aria, bottom = aria), affiancati, etichetta = etichetta,
         )
         FilettoVerticale()
         Colonna(
             articoli.getValue(Gioco.SUDOKU), titolo, casella, corpo,
-            Modifier.weight(1f).padding(start = spazio, top = aria, bottom = aria), affiancati,
+            Modifier.weight(1f).padding(start = spazio, top = aria, bottom = aria), affiancati, etichetta = etichetta,
         )
     }
 }
@@ -277,11 +280,12 @@ private fun ColumnScope.TreColonne(articoli: Map<Gioco, Articolo>, grande: Dp, c
 @Composable
 private fun Colonna(
     articolo: Articolo, titolo: TextUnit, casella: Dp, corpo: TextUnit, modifier: Modifier, affiancati: Boolean = false, larga: Boolean = false,
+    etichetta: TextUnit = Stili.Etichetta.fontSize,
 ) = Column(modifier) {
     // Le figure hanno tutte la stessa larghezza, quale che sia il numero di caselle.
     val figura = @Composable { Miniatura(articolo.figura, casella * 5 / articolo.figura.size) }
     val testo = @Composable { Testo(articolo.testo, Stili.Corpo.copy(fontSize = corpo)) }
-    Etichetta(articolo.occhiello)
+    Etichetta(articolo.occhiello, corpo = etichetta)
     Testo(articolo.titolo, Stili.Titolo.copy(fontSize = titolo), Modifier.padding(top = 5.dp, bottom = 9.dp))
     if (larga) {
         Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) { figura(); testo() }

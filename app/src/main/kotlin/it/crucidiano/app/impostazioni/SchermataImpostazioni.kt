@@ -77,6 +77,11 @@ fun SchermataImpostazioni(
         "Il tempo si registra comunque e si legge a fine partita.", Stili.Corpo, Modifier.padding(start = 40.dp), Colori.Secondario,
     )
     Spunta("Vibrazione", stato.vibrazione) { si -> onCambia { it.copy(vibrazione = si) } }
+    Spunta("Animazioni", stato.animazioni) { si -> onCambia { it.copy(animazioni = si) } }
+    Testo(
+        "La penna che scrive, gli ovali, il timbro, il passaggio tra le pagine. Se sono spente in Android, qui non si accendono.",
+        Stili.Corpo, Modifier.padding(start = 40.dp), Colori.Secondario,
+    )
     Spunta("Errori segnati subito", stato.erroriSubito) { si -> onCambia { it.copy(erroriSubito = si) } }
     Testo(
         "Altrimenti li segna solo il comando Verifica.", Stili.Corpo, Modifier.padding(start = 40.dp), Colori.Secondario,

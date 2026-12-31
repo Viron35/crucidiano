@@ -32,6 +32,7 @@ data class Impostazioni(
     val mano: Mano = Mano.DESTRA,
     val cronometro: Boolean = false,
     val vibrazione: Boolean = true,
+    val animazioni: Boolean = true,
     /** Gli sbagli si segnano appena scritti, senza chiedere Verifica. */
     val erroriSubito: Boolean = false,
     /** Riga, colonna e riquadro della casella scelta. */
@@ -48,7 +49,7 @@ class ArchivioImpostazioni(private val dati: DataStore<Preferences>) {
     private fun Preferences.impostazioni() = Impostazioni().let { iniziali ->
         Impostazioni(
             this[PENNA].voce(iniziali.penna), this[MANO].voce(iniziali.mano), this[CRONOMETRO] ?: iniziali.cronometro,
-            this[VIBRAZIONE] ?: iniziali.vibrazione, this[ERRORI_SUBITO] ?: iniziali.erroriSubito,
+            this[VIBRAZIONE] ?: iniziali.vibrazione, this[ANIMAZIONI] ?: iniziali.animazioni, this[ERRORI_SUBITO] ?: iniziali.erroriSubito,
             this[ZONA] ?: iniziali.zona, this[CIFRE_UGUALI] ?: iniziali.cifreUguali,
         )
     }
@@ -101,6 +102,7 @@ class ArchivioImpostazioni(private val dati: DataStore<Preferences>) {
             p[MANO] = nuove.mano.name
             p[CRONOMETRO] = nuove.cronometro
             p[VIBRAZIONE] = nuove.vibrazione
+            p[ANIMAZIONI] = nuove.animazioni
             p[ERRORI_SUBITO] = nuove.erroriSubito
             p[ZONA] = nuove.zona
             p[CIFRE_UGUALI] = nuove.cifreUguali
@@ -142,6 +144,7 @@ class ArchivioImpostazioni(private val dati: DataStore<Preferences>) {
         val MANO = stringPreferencesKey("mano")
         val CRONOMETRO = booleanPreferencesKey("cronometro")
         val VIBRAZIONE = booleanPreferencesKey("vibrazione")
+        val ANIMAZIONI = booleanPreferencesKey("animazioni")
         val ERRORI_SUBITO = booleanPreferencesKey("errori_subito")
         val ZONA = booleanPreferencesKey("sudoku_zona")
         val CIFRE_UGUALI = booleanPreferencesKey("sudoku_cifre_uguali")

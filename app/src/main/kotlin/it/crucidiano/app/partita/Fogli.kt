@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import it.crucidiano.app.aspetto.Colori
 import it.crucidiano.app.aspetto.Filetto
+import it.crucidiano.app.aspetto.LocalAnimazioni
 import it.crucidiano.app.aspetto.Pulsante
 import it.crucidiano.app.aspetto.Stili
 import it.crucidiano.app.aspetto.Testo
@@ -74,7 +75,8 @@ fun Domanda(titolo: String, testo: String, conferma: String, onConferma: () -> U
 /** Un foglio che sale dal basso e lascia vedere un poco della pagina. */
 @Composable
 fun FoglioDalBasso(titolo: String, onChiudi: () -> Unit, intero: Boolean = true, contenuto: @Composable (Modifier) -> Unit) {
-    val salita = remember { MutableTransitionState(false).apply { targetState = true } }
+    val animate = LocalAnimazioni.current
+    val salita = remember { MutableTransitionState(!animate).apply { targetState = true } }
     Velo(onChiudi) {
         AnimatedVisibility(salita, Modifier.align(Alignment.BottomCenter), enter = slideInVertically(tween(180)) { it }) {
             Column(if (intero) foglio.fillMaxWidth().fillMaxHeight(0.93f) else Modifier.padding(top = 50.dp).then(foglio).fillMaxWidth()) {

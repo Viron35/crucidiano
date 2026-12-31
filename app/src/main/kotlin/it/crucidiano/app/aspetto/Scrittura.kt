@@ -26,11 +26,12 @@ class Scrittura internal constructor(private val nuovi: Set<Int>) {
 /** [segni] ha un elemento per posto, `null` se lì non c'è niente di scritto a mano. Quelli che c'erano all'apertura sono completi. */
 @Composable
 fun scrittura(segni: List<Any?>): Scrittura {
+    val animate = LocalAnimazioni.current
     val ultimi = remember { arrayOf(segni) }
     val scrittura = remember(segni) {
         val prima = ultimi[0]
         ultimi[0] = segni
-        Scrittura(segni.indices.filterTo(HashSet()) { segni[it] != null && segni[it] != prima[it] })
+        Scrittura(segni.indices.filterTo(HashSet()) { animate && segni[it] != null && segni[it] != prima[it] })
     }
     LaunchedEffect(scrittura) { scrittura.anima() }
     return scrittura

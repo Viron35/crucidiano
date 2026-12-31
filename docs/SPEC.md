@@ -65,7 +65,8 @@ Riferimenti visivi: [telefono](design/telefono.jpg), [tablet](design/tablet.jpg)
 | Sudoku | griglia, comandi, tastierino a due file | griglia, comandi, tastierino | griglia da un lato, comandi, tastierino 3×3 e spiegazione dell'aiuto dall'altro |
 
 - La disposizione dipende dallo spazio: sotto 600 dp di larghezza è "telefono"; sopra, conta se la finestra è più alta o più larga.
-- La prima pagina sta tutta nello schermo, anche con cinque partite per gioco e le barre di Android: sul telefono "Riprendi" e "Nuova" sono affiancati e un po' più bassi, sul tablet si stringono le figure se lo schermo è basso. Scorre solo con il carattere di sistema ingrandito.
+- La prima pagina sta tutta nello schermo, anche con cinque partite per gioco e le barre di Android: sul telefono "Riprendi" e "Nuova" sono affiancati e un po' più bassi, sul tablet si stringono le figure se lo schermo è basso. Scorre solo con il carattere di sistema ingrandito. Sul telefono le figure di crucipuzzle e sudoku prendono lo spazio che avanza: da 90 a 110 dp, poco meno di quella delle parole crociate.
+- Sopra il titolo di una partita aperta: formato e livello nelle parole crociate, tema e livello nel crucipuzzle, livello nel sudoku.
 - "Altre due aperte" sta sopra i pulsanti; nelle parole crociate, sul telefono, sotto il testo. È un collegamento: quando si tocca non mostra nessun riquadro.
 - Il telefono resta in verticale ◆. Il tablet ruota liberamente e la partita resta identica: casella selezionata, zoom, pannelli.
 - **Comandi** (annulla, ripeti, verifica, aiuto): sul telefono stanno tra la griglia e la tastiera, vicini al pollice ([bozza](design/comandi.jpg)). Nella prima bozza quello spazio era vuoto e Aiuto stava in alto ◆. Nelle parole crociate sul telefono si aggiunge "Elenco"; sul tablet orizzontale stanno sotto i due elenchi.
@@ -77,7 +78,7 @@ Riferimenti visivi: [telefono](design/telefono.jpg), [tablet](design/tablet.jpg)
 
 ### 2.3 Impostazioni
 
-Colore della penna; mano destra o sinistra; cronometro visibile (spento); vibrazione (accesa); errori segnalati subito nelle parole crociate e nel sudoku (spento); zona evidenziata e cifre uguali nel sudoku (accese, separate); definizioni segnalate; copia delle partite (salva in un file, condividi, importa da un file, data dell'ultimo file preparato); cerca aggiornamenti; informazioni.
+Colore della penna; mano destra o sinistra; cronometro visibile (spento); vibrazione (accesa); animazioni (accese); errori segnalati subito nelle parole crociate e nel sudoku (spento); zona evidenziata e cifre uguali nel sudoku (accese, separate); definizioni segnalate; copia delle partite (salva in un file, condividi, importa da un file, data dell'ultimo file preparato); cerca aggiornamenti; informazioni.
 
 Le impostazioni valgono per il dispositivo e non si esportano.
 
@@ -363,7 +364,7 @@ Tutti con licenza OFL, inclusi nell'app.
 - Tasti della tastiera alti 48 dp e larghi circa 32: con dieci tasti per riga su 360 dp non possono arrivare a 48.
 - Numero della casella in alto a sinistra, mai a contatto con la lettera.
 - Grana: piccola immagine ripetuta sulla carta, appena percepibile, mai nelle animazioni.
-- Animazioni: lettera a penna o a matita 150 ms, da sinistra a destra; ovale 250 ms; riga che barra 150 ms; timbro 300 ms, scende sulla carta una volta sola. Non bloccano i tocchi: chi scrive in fretta completa subito la lettera precedente. Le note e ciò che stampa l'app compaiono senza animazione. Disattivate se lo sono nel sistema.
+- Animazioni: lettera a penna o a matita 150 ms, da sinistra a destra; ovale 250 ms; riga che barra 150 ms; timbro 300 ms, scende sulla carta una volta sola. Non bloccano i tocchi: chi scrive in fretta completa subito la lettera precedente. Le note e ciò che stampa l'app compaiono senza animazione. Un solo interruttore nelle impostazioni le spegne tutte, compresi il passaggio tra le pagine, i fogli che salgono e lo spostamento della griglia ingrandita. Disattivate comunque se lo sono nel sistema.
 - Icona: due caselle di cruciverba, una nera e una con la C a penna.
 - Testi dell'interfaccia: brevi, tono da redazione, numeri in lettere negli articoli ("mancano ventitré parole").
 - Il tema scuro del telefono non modifica l'app.

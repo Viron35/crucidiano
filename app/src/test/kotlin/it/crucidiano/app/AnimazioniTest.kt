@@ -2,6 +2,7 @@ package it.crucidiano.app
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import it.crucidiano.app.aspetto.LocalAnimazioni
 import it.crucidiano.app.aspetto.Penna
 import it.crucidiano.app.aspetto.carta
 import it.crucidiano.app.dati.Esito
@@ -90,18 +92,51 @@ class AnimazioniTest {
         ripristino.setContent {
             Box(Modifier.fillMaxSize().carta()) { FinePartita(Fine(Esito.FINITA, 751_000, 0), {}, {}) }
         }
-        fun inchiostro() = regola.onNodeWithText("RISOLTO").captureToImage().asAndroidBitmap().let { foto ->
-            (0 until foto.width).sumOf { x -> (0 until foto.height).count { y -> foto.getPixel(x, y) == Penna.BLU.colore.toArgb() } }
-        }
         regola.mainClock.advanceTimeByFrame()
-        assertEquals(0, inchiostro())
+        assertEquals(0, timbro())
         regola.mainClock.advanceTimeBy(200)
         regola.onRoot().captureRoboImage("build/fotografie/animazione-timbro.png")
         regola.mainClock.advanceTimeBy(200)
-        val posato = inchiostro()
+        val posato = timbro()
         assertTrue(posato > 100)
         ripristino.emulateSavedInstanceStateRestore()
         regola.mainClock.advanceTimeByFrame()
-        assertEquals("Ruotando il tablet è già lì", posato, inchiostro())
+        assertEquals("Ruotando il tablet è già lì", posato, timbro())
+    }
+
+    @Test fun `spente nelle impostazioni, una cifra compare subito`() {
+        val partita = mutableStateOf(vuota.scrivi(0))
+        regola.mainClock.autoAdvance = false
+        regola.setContent {
+            CompositionLocalProvider(LocalAnimazioni provides false) {
+                Box(Modifier.fillMaxSize().carta()) { SudokuAperto(Aperta(partita.value), Impostazioni(), {}, {}, {}, {}, tempo = { 0 }) }
+            }
+        }
+        regola.mainClock.advanceTimeByFrame()
+        partita.value = partita.value.scrivi(1)
+        regola.mainClock.advanceTimeByFrame()
+        val subito = inchiostro(1)
+        assertTrue(subito > 100)
+        regola.mainClock.advanceTimeBy(300)
+        assertEquals("Niente cambia dopo", subito, inchiostro(1))
+    }
+
+    @Test fun `spente nelle impostazioni, il timbro e gia sulla carta`() {
+        regola.mainClock.autoAdvance = false
+        regola.setContent {
+            CompositionLocalProvider(LocalAnimazioni provides false) {
+                Box(Modifier.fillMaxSize().carta()) { FinePartita(Fine(Esito.FINITA, 751_000, 0), {}, {}) }
+            }
+        }
+        regola.mainClock.advanceTimeByFrame()
+        val subito = timbro()
+        assertTrue(subito > 100)
+        regola.mainClock.advanceTimeBy(400)
+        assertEquals("Niente cambia dopo", subito, timbro())
+    }
+
+    /** Quanti punti del timbro hanno il colore della penna. */
+    private fun timbro() = regola.onNodeWithText("RISOLTO").captureToImage().asAndroidBitmap().let { foto ->
+        (0 until foto.width).sumOf { x -> (0 until foto.height).count { y -> foto.getPixel(x, y) == Penna.BLU.colore.toArgb() } }
     }
 }

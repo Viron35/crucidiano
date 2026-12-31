@@ -1,5 +1,7 @@
 package it.crucidiano.app.navigazione
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -25,6 +27,7 @@ import it.crucidiano.app.BuildConfig
 import it.crucidiano.app.CrucidianoApp
 import it.crucidiano.app.aggiornamento.AggiornamentoViewModel
 import it.crucidiano.app.aggiornamento.ApriInstallatore
+import it.crucidiano.app.aspetto.LocalAnimazioni
 import it.crucidiano.app.aspetto.LocalPenna
 import it.crucidiano.app.aspetto.carta
 import it.crucidiano.app.copia.CopiaViewModel
@@ -97,10 +100,11 @@ fun Crucidiano(app: CrucidianoApp, impostazioni: ImpostazioniViewModel, partite:
     val stato by impostazioni.stato.collectAsStateWithLifecycle()
     Box(Modifier.fillMaxSize().carta()) {
         val scelte = stato ?: return@Box
-        CompositionLocalProvider(LocalPenna provides scelte.penna) {
+        CompositionLocalProvider(LocalPenna provides scelte.penna, LocalAnimazioni provides scelte.animazioni) {
             val percorso = rememberNavBackStack(Prima)
             val indietro: () -> Unit = { if (percorso.size > 1) percorso.removeAt(percorso.lastIndex) }
-            val dissolvenza = fadeIn(tween(150)) togetherWith fadeOut(tween(150))
+            val dissolvenza =
+                if (scelte.animazioni) fadeIn(tween(150)) togetherWith fadeOut(tween(150)) else EnterTransition.None togetherWith ExitTransition.None
             NavDisplay(
                 backStack = percorso,
                 onBack = indietro,

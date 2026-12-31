@@ -408,7 +408,7 @@ class AppTest {
         regola.activityRule.scenario.recreate(); compare("Due parole su $totale")
         regola.onNodeWithText(nuova).assertExists()
         regola.onNodeWithContentDescription("Indietro").performClick()
-        compare("Due parole su $totale. Livello medio.")
+        compare("Due parole su $totale."); compare("STORIA · MEDIO")
         premi("Crucipuzzle: riprendi"); compare("Due parole su $totale")
 
         // Un aiuto in due gradini sulla terza parola, e la seconda metà delle parole con trascinamenti veloci.
@@ -426,7 +426,7 @@ class AppTest {
         casella(0).performClick(); chiave.dropLast(1).forEach(::batti)
         batti(if (chiave.last() == 'X') 'Y' else 'X'); compare("La chiave non è giusta")
         indietro(); compare(terza) // chiude la tastiera
-        regola.onNodeWithContentDescription("Indietro").performClick(); compare("Manca solo la chiave. Livello medio.")
+        regola.onNodeWithContentDescription("Indietro").performClick(); compare("Manca solo la chiave.")
         premi("Crucipuzzle: riprendi"); compare("La chiave non è giusta")
         casella(chiave.lastIndex).performClick(); premi("Cancella"); compare("Trovate tutte: ora scrivi la chiave")
         batti(chiave.last()); compare("RISOLTO"); compare("Aiuti usati: 1"); compare("Parole fuori elenco: 1")

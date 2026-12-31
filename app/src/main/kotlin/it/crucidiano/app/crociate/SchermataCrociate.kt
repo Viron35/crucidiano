@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import it.crucidiano.app.aspetto.Disposizione
+import it.crucidiano.app.aspetto.durata
 import it.crucidiano.app.dati.Esito
 import it.crucidiano.app.impostazioni.Impostazioni
 import it.crucidiano.app.partita.Avviso
@@ -87,9 +88,10 @@ fun CrociateAperte(
     BackHandler(scelta != null && fine == null) { scelta = null }
     var vista by remember { mutableStateOf(Vista(schema.lato)) }
     val ambito = rememberCoroutineScope()
+    val durata = durata(180)
     suspend fun vai(dove: Vista) {
         val da = vista
-        if (dove != da) animate(0f, 1f, animationSpec = tween(180)) { quanto, _ -> vista = da.verso(dove, quanto) }
+        if (dove != da) animate(0f, 1f, animationSpec = tween(durata)) { quanto, _ -> vista = da.verso(dove, quanto) }
     }
     LaunchedEffect(partita.corrente, partita.stato.casella) {
         if (!vista.intera) vai(vista.segui(schema.caselle[partita.corrente], partita.stato.casella))

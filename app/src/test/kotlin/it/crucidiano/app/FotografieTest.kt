@@ -177,14 +177,19 @@ abstract class FotografieTest(private val formato: Formato, private val caratter
 
     @Test fun primaPaginaInCorso() = fotografa("prima-in-corso") { PrimaPagina(esempi.take(3) + crucipuzzleAperti + crociateAperte, Uscite()) }
 
-    /** Con cinque partite per gioco, i testi più lunghi e le barre di Android, la pagina sta tutta nello schermo. */
+    /** Con cinque partite per gioco o nessuna, i testi più lunghi e le barre di Android, la pagina sta tutta nello schermo. */
     @Test fun primaPaginaPiena() {
+        val aperte = mutableStateOf(cinquePerGioco)
         fotografa("prima-piena") {
-            Box(Modifier.padding(top = 40.dp, bottom = 48.dp)) { PrimaPagina(cinquePerGioco, Uscite()) }
+            Box(Modifier.padding(top = 40.dp, bottom = 48.dp)) { PrimaPagina(aperte.value, Uscite()) }
         }
-        val scorre = regola.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
-            .fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].maxValue()
-        if (carattere == 1f) assertEquals("La prima pagina scorre", 0f, scorre)
+        if (carattere == 1f) for (giochi in listOf(Gioco.entries, emptyList()) + Gioco.entries.map(::listOf)) {
+            aperte.value = cinquePerGioco.filter { it.gioco in giochi }
+            regola.waitForIdle()
+            val scorre = regola.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+                .fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].maxValue()
+            assertEquals("La prima pagina scorre con partite aperte in $giochi", 0f, scorre)
+        }
     }
 
     @Test fun nuovoSudoku() = fotografa("nuovo") { SchermataNuovoSudoku(NuovaPartita(Livello.MEDIO), {}, {}, {}, {}) }
@@ -607,7 +612,7 @@ abstract class FotografieTest(private val formato: Formato, private val caratter
 
         /** Per ogni gioco la partita con il testo più lungo, e altre quattro. */
         private val cinquePerGioco by lazy {
-            val prime = listOf(crociate(13, Livello.DIFFICILE, 12), crucipuzzle(Tema.TECNOLOGIA, 12, Livello.DIFFICILE, 17), nuova(Livello.ESPERTO, 4))
+            val prime = listOf(crociate(13, Livello.DIFFICILE, 12), crucipuzzle(Tema.LETTERATURA, 12, Livello.DIFFICILE, 17), nuova(Livello.ESPERTO, 4))
             prime.zip(Gioco.entries).flatMap { (p, gioco) -> List(5) { PartitaAperta("$gioco$it", gioco, p.livello, p.percentuale, p) } }
         }
 

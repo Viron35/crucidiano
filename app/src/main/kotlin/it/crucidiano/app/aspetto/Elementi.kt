@@ -48,8 +48,8 @@ fun Testo(testo: String, stile: TextStyle, modifier: Modifier = Modifier, colore
 }
 
 @Composable
-fun Etichetta(testo: String, modifier: Modifier = Modifier) {
-    Testo(testo.uppercase(), Stili.Etichetta, modifier, Colori.Secondario)
+fun Etichetta(testo: String, modifier: Modifier = Modifier, corpo: TextUnit = Stili.Etichetta.fontSize) {
+    Testo(testo.uppercase(), Stili.Etichetta.copy(fontSize = corpo), modifier, Colori.Secondario)
 }
 
 @Composable

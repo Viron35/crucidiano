@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import it.crucidiano.app.aspetto.Colori
 import it.crucidiano.app.aspetto.Lettura
 import it.crucidiano.app.aspetto.LocalPenna
+import it.crucidiano.app.aspetto.durata
 import it.crucidiano.app.aspetto.scrivi
 import it.crucidiano.motori.crucipuzzle.Mossa
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
@@ -69,9 +70,10 @@ fun GrigliaCrucipuzzle(
     /** L'ultima selezione, che si dissolve: se era giusta la copre l'ovale. */
     var lasciate by remember { mutableStateOf(emptyList<Int>()) }
     val presenza = remember { Animatable(0f) }
+    val svanisce = durata(SVANISCE)
     fun lascia(caselle: List<Int>) {
         lasciate = caselle
-        ambito.launch { presenza.snapTo(1f); presenza.animateTo(0f, tween(SVANISCE)) }
+        ambito.launch { presenza.snapTo(1f); presenza.animateTo(0f, tween(svanisce)) }
     }
 
     val tracciato = tracciato(partita.stato.trovate.size)
@@ -124,8 +126,9 @@ fun GrigliaCrucipuzzle(
 @Composable
 private fun tracciato(quanti: Int): Animatable<Float, AnimationVector1D> {
     val iniziali = remember { quanti }
-    val tracciato = remember(quanti) { Animatable(if (quanti == iniziali) 1f else 0f) }
-    LaunchedEffect(tracciato) { tracciato.animateTo(1f, tween(OVALE, easing = LinearEasing)) }
+    val durata = durata(OVALE)
+    val tracciato = remember(quanti) { Animatable(if (quanti == iniziali || durata == 0) 1f else 0f) }
+    LaunchedEffect(tracciato) { tracciato.animateTo(1f, tween(durata, easing = LinearEasing)) }
     return tracciato
 }
 

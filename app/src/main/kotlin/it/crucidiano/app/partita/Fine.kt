@@ -29,6 +29,7 @@ import it.crucidiano.app.aspetto.LocalPenna
 import it.crucidiano.app.aspetto.Pulsante
 import it.crucidiano.app.aspetto.Stili
 import it.crucidiano.app.aspetto.Testo
+import it.crucidiano.app.aspetto.durata
 import it.crucidiano.app.dati.Esito
 import it.crucidiano.motori.durata
 
@@ -65,9 +66,10 @@ private fun Timbro(testo: String, modifier: Modifier) {
     val penna = LocalPenna.current.colore
     // Scende sulla carta una volta sola: ruotando il tablet è già lì.
     var battuto by rememberSaveable { mutableStateOf(false) }
-    val discesa = remember { Animatable(if (battuto) 1f else 0f) }
+    val durata = durata(TIMBRO)
+    val discesa = remember { Animatable(if (battuto || durata == 0) 1f else 0f) }
     LaunchedEffect(Unit) {
-        discesa.animateTo(1f, tween(TIMBRO, easing = FastOutLinearInEasing))
+        discesa.animateTo(1f, tween(durata, easing = FastOutLinearInEasing))
         battuto = true
     }
     // Il margine lascia posto agli angoli, che ruotando escono dal riquadro.

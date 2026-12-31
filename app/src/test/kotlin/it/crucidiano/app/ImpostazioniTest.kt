@@ -36,7 +36,8 @@ class ImpostazioniTest {
 
     @Test fun `le scelte restano dopo la chiusura`() {
         val scelte = Impostazioni(
-            Penna.ROSSA, Mano.SINISTRA, cronometro = true, vibrazione = false, erroriSubito = true, zona = false, cifreUguali = false,
+            Penna.ROSSA, Mano.SINISTRA, cronometro = true, vibrazione = false, animazioni = false, erroriSubito = true, zona = false,
+            cifreUguali = false,
         )
         avvio { it.cambia { scelte } }
         assertEquals(scelte, avvio { it.impostazioni.first() })
