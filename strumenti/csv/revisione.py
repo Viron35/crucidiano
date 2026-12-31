@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Prepara la revisione del CSV. Il metodo e i criteri sono in docs/REVISIONE-CSV.md. Si lancia dalla radice della repo.
 
+revisione.py dapulire <cartella> <file>    altrettanti file da cento parole, da far pulire a qualcun altro con docs/PULIZIA-PAROLE.md
 revisione.py schede <quante>          le prossime parole da rivedere, una per riga: PAROLA 1definizione | 2definizione ...
 revisione.py lotto <file> <numero>    dalle scelte scrive contenuti/parole/csv-<numero>.tsv e allunga contenuti/scartate.tsv
 revisione.py campione <numero>        cento definizioni a caso di quel lotto, in Markdown
@@ -12,6 +13,7 @@ PAROLA X motivo per cui è scartata
 import collections, csv, glob, io, lzma, random, re, sys, unicodedata
 
 LUNGHEZZE = range(3, 6)
+DA_PULIRE = range(4, 11)  # nel crucipuzzle le parole nascoste ne hanno almeno 4
 LIVELLI = {"a": "1", "b": "2", "c": "3"}
 SERVIZIO = re.compile(r"soluzion|scrivi|letter[ae]\b.*(parola|rispost)|parola di \d|maiuscol|\brispost|cruciverba|\b\d+ lettere|\(\d+\)|^\d+[ .)]", re.I)
 GIOCO_DI_LETTERE = re.compile(
@@ -29,7 +31,7 @@ def colonna(file, n=0):
     return {r.split("\t")[n] for r in open(file, encoding="utf8").read().split("\n")[1:] if r}
 
 
-def buone():
+def buone(lunghezze=LUNGHEZZE):
     """Per ogni risposta le definizioni che passano i filtri automatici, e quante volte ognuna è nel CSV."""
     righe = list(csv.reader(io.TextIOWrapper(lzma.open("contenuti/originali/cruciverba.csv.xz"), "utf8")))[1:]
     volte = collections.Counter((a.strip(), lettere(c)) for c, a, _ in righe)
@@ -37,7 +39,7 @@ def buone():
     for definizione, risposta, _ in righe:
         a = risposta.strip()
         c = " ".join(definizione.split()).strip(" .;:,").replace("…", "...")
-        if not re.fullmatch("[A-Z]+", a) or len(a) not in LUNGHEZZE or not 3 <= len(c) <= 70: continue
+        if not re.fullmatch("[A-Z]+", a) or len(a) not in lunghezze or not 3 <= len(c) <= 70: continue
         if SERVIZIO.search(c) or "\ufffd" in c or re.search(r"[<>{}|\\#=]|http|www", c): continue
         if any(a in lettere(p) for p in re.split(r"[^\w]+", c)): continue
         tutte[a].setdefault(lettere(c), c)
@@ -91,11 +93,24 @@ def difetto(a, c):
     if len(a) > 2 and any(a in lettere(p) for p in re.split(r"[^\w]+", c)): return "contiene la risposta"
 
 
+def da_fare(tutte):
+    """Le parole che mancano, prima quelle con più definizioni diverse."""
+    note = set().union(*(colonna(f) for f in glob.glob("contenuti/parole/*.tsv"))) | colonna("contenuti/scartate.tsv")
+    return [a for a, v in sorted(tutte.items(), key=lambda t: -len(t[1])) if a not in note]
+
+
+def dapulire(cartella, quanti):
+    tutte, volte = buone(DA_PULIRE)
+    parole = da_fare(tutte)
+    for n in range(quanti):
+        with open(f"{cartella}/da-pulire-{n + 1:02}.txt", "w", encoding="utf8") as f:
+            for a in parole[n * 100:n * 100 + 100]:
+                f.write("\n".join([a] + [f"- {aggiusta(c)}" for c in scheda(a, tutte, volte)]) + "\n\n")
+
+
 def schede(quante):
     tutte, volte = buone()
-    note = set().union(*(colonna(f) for f in glob.glob("contenuti/parole/*.tsv"))) | colonna("contenuti/scartate.tsv")
-    da_fare = [a for a, v in sorted(tutte.items(), key=lambda t: -len(t[1])) if a not in note]
-    for a in da_fare[:quante]:
+    for a in da_fare(tutte)[:quante]:
         print(a, " | ".join(f"{i}{c}" for i, c in enumerate(scheda(a, tutte, volte), 1)))
 
 
@@ -132,6 +147,6 @@ def campione(numero):
     for i, r in enumerate(sorted(random.Random(int(numero)).sample(righe, 100)), 1): print(f"| {i} | {r[1]} | {r[5]} | {livelli[r[4]]} |")
 
 
-comandi = {"schede": lambda n: schede(int(n)), "lotto": lotto, "campione": campione}
+comandi = {"dapulire": lambda c, n: dapulire(c, int(n)), "schede": lambda n: schede(int(n)), "lotto": lotto, "campione": campione}
 if len(sys.argv) < 3 or sys.argv[1] not in comandi: sys.exit(__doc__)
 comandi[sys.argv[1]](*sys.argv[2:])

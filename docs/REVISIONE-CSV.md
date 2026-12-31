@@ -2,6 +2,8 @@
 
 Il CSV ha 447.163 righe con definizione, risposta e lunghezza. Non dice quanto è difficile una definizione, quanto è nota una parola, né se si scrive con spazi o accenti. Contiene righe di servizio, doppioni ed errori. Per questo nessuna parola entra nell'app senza una rilettura.
 
+Dal lotto 04 la pulizia la può fare qualcun altro, a file di cento parole, con la guida [PULIZIA-PAROLE.md](PULIZIA-PAROLE.md). I primi tre lotti li ho fatti io, con il metodo che segue.
+
 Il lavoro va a lotti di circa 600 parole. Di ogni lotto ricevi i numeri e 100 definizioni a caso da leggere; il lotto dopo parte solo quando dici che va bene.
 
 ## I passi
@@ -37,18 +39,7 @@ Da 160.071 righe corte ne restano 145.894.
 
 ## Quali parole entrano
 
-| | Entra | Resta fuori |
-|---|---|---|
-| Inglese | Le parole che si usano in italiano: WEEKEND, LEADER, SHOPPING, TOAST. La definizione parla dell'uso italiano | Quelle che si capiscono solo sapendo l'inglese: LOST, RAIN, WHO, CAR |
-| Altre lingue | Le parole entrate in italiano e quelle note: OLÉ, POIS | RAT, AIN e OUI, solo francesi; NEIN, solo tedesco; SALAM, solo arabo; IAM, solo latino |
-| Nomi di persona | Se c'è almeno una persona nota: SEAN (Connery), LIZ (Taylor) | Se le persone sono poco note: ANN, ROD, ALEC |
-| Luoghi | Anche poco noti, con notorietà 3: ARONA, ETON | Se non c'è nessuna definizione chiara |
-| Forme accorciate | Le sigle che si dicono così: ABS, LSD. Le forme tronche che si usano parlando: BEN, FAR, SAN. Le abbreviazioni italiane: TEN, DOTT, PAG; la definizione avvisa sempre, con «(abbr.)» o «in breve» | Le abbreviazioni straniere che in italiano non si usano |
-| Pezzi di parola | Se la parola ha anche un significato suo: ANTE (dell'armadio) | Prefissi, suffissi e parole che vivono solo dentro un nome: OTO, IPO, TOR |
-| Parole antiche o da cruciverba | ALEA, EPA, REFE, con notorietà 3 | Se hanno solo significati oscuri: ANI, ARI |
-| Parole offensive | | Quelle che oggi offendono: NEGRI, anche se è un cognome |
-
-Le regole di scrittura delle definizioni sono in [SPEC.md](SPEC.md), punto 9.3.
+I criteri per le parole, i livelli, la notorietà e gli esempi stanno in [PULIZIA-PAROLE.md](PULIZIA-PAROLE.md): è la guida per chi pulisce le parole al posto mio, e vale anche per me. Le regole di scrittura delle definizioni sono in [SPEC.md](SPEC.md), punto 9.3.
 
 ## Cosa la revisione non garantisce
 
@@ -69,7 +60,7 @@ Scrivi la parola e che cosa non va, per esempio «LOST: è inglese». Se è un c
 | `contenuti/parole/abbreviazioni.tsv` | le abbreviazioni italiane, con le definizioni scritte da me |
 | `contenuti/parole/richieste.tsv` | le parole mancanti trovate giocando, con le definizioni scritte da me |
 | `contenuti/scartate.tsv` | le parole scartate, con il motivo: non vengono riproposte |
-| `strumenti/csv/revisione.py` | filtri, graduatoria, schede, scrittura del lotto e campione |
+| `strumenti/csv/revisione.py` | filtri, graduatoria, schede, file da far pulire, scrittura del lotto e campione |
 
 ## Lotti
 

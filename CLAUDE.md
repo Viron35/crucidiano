@@ -12,6 +12,7 @@ Fase 4 conclusa: tutte le 10 tappe approvate, versione 1.0.0 del 31 dicembre 202
 - `docs/PIANO.md`: all'inizio di ogni tappa, per contenuto, prove e criteri.
 - `docs/decisioni.md`: quando stai per proporre un'alternativa; forse è già stata scartata, con il motivo.
 - `docs/REVISIONE-CSV.md`: prima di aggiungere, togliere o correggere parole e definizioni.
+- `docs/PULIZIA-PAROLE.md`: criteri per parole e definizioni; quando l'utente manda un file `pulito-NN.txt`, formato e controlli da fare.
 - `docs/research/`: dati e misure dietro le scelte.
 
 ## Regole
