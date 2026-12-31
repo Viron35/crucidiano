@@ -11,12 +11,14 @@ import it.crucidiano.app.dati.Esito
 import it.crucidiano.app.dati.PartiteDao
 import it.crucidiano.app.dati.Progresso
 import it.crucidiano.app.dati.partita
+import it.crucidiano.motori.Formato
 import it.crucidiano.motori.Gioco
 import it.crucidiano.motori.Livello
 import it.crucidiano.motori.crociate.PartitaCrociate
 import it.crucidiano.motori.crociate.generaCrociate
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
 import it.crucidiano.motori.crucipuzzle.Tema
+import it.crucidiano.motori.crucipuzzle.conosciute
 import it.crucidiano.motori.crucipuzzle.generaCrucipuzzle
 import it.crucidiano.motori.sudoku.Mossa
 import it.crucidiano.motori.sudoku.PartitaSudoku
@@ -119,11 +121,11 @@ class ArchivioPartiteTest {
     }
 
     /** Criterio C9: le partite cominciate con le versioni precedenti si ritrovano, e le tabelle nuove funzionano. */
-    @Test fun `la base dati delle versioni precedenti si aggiorna senza perdere partite`() = listOf(1, 2).forEach { versione ->
+    @Test fun `la base dati delle versioni precedenti si aggiorna senza perdere partite`() = listOf(1, 2, 3).forEach { versione ->
         base.close(); contesto.deleteDatabase("prova.db")
         fun salvataggio(nome: String) = File("../motori/src/test/resources/$nome").readText()
         val vecchia = JSONObject(File("database/it.crucidiano.app.dati.BaseDati/$versione.json").readText()).getJSONObject("database")
-        val partite = listOf("SUDOKU" to 2, "CRUCIPUZZLE" to 2, "CROCIATE" to 1).take(versione + 1) // le parole crociate dalla 2
+        val partite = listOf("SUDOKU" to 2, "CRUCIPUZZLE" to 2, "CROCIATE" to versione.coerceAtMost(2)).take(versione + 1) // le parole crociate dalla 2
         contesto.openOrCreateDatabase("prova.db", Context.MODE_PRIVATE, null).use { db ->
             val tabelle = vecchia.getJSONArray("entities")
             for (i in 0 until tabelle.length()) tabelle.getJSONObject(i).run {
@@ -141,7 +143,8 @@ class ArchivioPartiteTest {
         base = apri()
         archivio = archivio(base.partite())
         assertEquals(partite.map { it.first }.toSet(), aperte().filter { it.partita != null }.map { it.id }.toSet())
-        assertEquals(9000L, runBlocking { base.partite().conclusioni() }.single().tempo)
+        val finita = runBlocking { base.partite().conclusioni() }.single()
+        assertEquals(9000L, finita.tempo); assertEquals(0, finita.fuori); assertNull(finita.schema)
         assertTrue(runBlocking { archivio.definizioniRecenti() }.isEmpty() && runBlocking { archivio.definizioniSegnalate() }.isEmpty())
         val id = runBlocking { (archivio.crea(crociate) as Creazione.Riuscita).id }
         assertEquals(crociate, runBlocking { archivio.leggi(id)!! }.partita())
@@ -179,6 +182,21 @@ class ArchivioPartiteTest {
         assertNull(runBlocking { archivio.leggi(id) })
         val registro = runBlocking { base.partite().conclusioni() }.single()
         assertEquals(listOf(id, Esito.FINITA, 5000L, 2), listOf(registro.id, registro.esito, registro.tempo, registro.aiuti))
+    }
+
+    @Test fun `una partita finita si conserva da rivedere, una chiusa no`() {
+        val app = ApplicationProvider.getApplicationContext<CrucidianoApp>()
+        val note = runBlocking { app.parole.await() }.conosciute()
+        val giocata = crucipuzzle.nascoste(note).values.take(2).fold(crucipuzzle) { p, m -> p.applica(m, note) }
+        for (esito in Esito.entries) {
+            val id = runBlocking { (archivio.crea(crucipuzzle) as Creazione.Riuscita).id }
+            archivio.concludi(runBlocking { archivio.leggi(id)!! }, giocata, 8000, esito)
+        }
+        finisciLavori()
+        val (finita, chiusa) = runBlocking { base.partite().conclusioni() }.sortedBy { it.esito }
+        assertEquals(listOf("ARTE", 2), listOf(finita.tema, finita.fuori))
+        assertEquals(giocata, Formato.leggi(Gioco.CRUCIPUZZLE, finita.schema!!, finita.stato!!))
+        assertEquals(listOf(null, null), listOf(chiusa.schema, chiusa.stato))
     }
 
     @Test fun `chiusa dall'elenco - il registro dice chiusa`() {

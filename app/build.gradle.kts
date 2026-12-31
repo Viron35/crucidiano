@@ -15,8 +15,8 @@ android {
         applicationId = "it.crucidiano.app" // definitivo: cambiarlo fa perdere le partite
         minSdk = 36
         targetSdk = 37
-        versionCode = 801
-        versionName = "0.8.1"
+        versionCode = 802
+        versionName = "0.8.2"
         // Una copia che si crede vecchia, per provare l'aggiornamento sull'emulatore. Non si pubblica.
         providers.gradleProperty("versioneDiProva").orNull?.let { versionCode = 1; versionName = it }
         // Può solo leggere le versioni pubblicate (docs/CHIAVE.md). Nelle compilazioni locali è vuota.

@@ -1,6 +1,7 @@
 package it.crucidiano.app.dati
 
 import androidx.room.AutoMigration
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Delete
@@ -40,7 +41,10 @@ data class Progresso(
 
 enum class Esito { FINITA, CHIUSA }
 
-/** Una partita che non è più aperta. Solo quelle [Esito.FINITA] entrano nelle statistiche. */
+/**
+ * Una partita che non è più aperta. Solo quelle [Esito.FINITA] entrano nelle statistiche, e conservano [schema] e [stato]
+ * per rivederle. Quelle finite prima della 0.8.2 non li hanno, e nemmeno il [tema].
+ */
 @Entity(tableName = "conclusioni")
 data class Conclusione(
     @PrimaryKey val id: String,
@@ -51,6 +55,11 @@ data class Conclusione(
     val tempo: Long,
     val aiuti: Int,
     val quando: Long,
+    val tema: String? = null,
+    /** Le parole trovate fuori elenco, in un crucipuzzle. */
+    @ColumnInfo(defaultValue = "0") val fuori: Int = 0,
+    val schema: String? = null,
+    val stato: String? = null,
 )
 
 /** Una definizione già vista in un cruciverba. Restano solo quelle delle ultime partite, per non ripeterle subito. */
@@ -122,10 +131,10 @@ interface PartiteDao {
     }
 }
 
-/** Versioni: 1 dalla 0.2.0; 2 dalla 0.6.0, con la tabella `uscite`; 3 dalla 0.8.0, con `segnalazioni`. */
+/** Versioni: 1 dalla 0.2.0; 2 dalla 0.6.0, con la tabella `uscite`; 3 dalla 0.8.0, con `segnalazioni`; 4 dalla 0.8.2, con le partite finite da rivedere. */
 @Database(
-    entities = [PartitaSalvata::class, Conclusione::class, Uscita::class, Segnalazione::class], version = 3,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    entities = [PartitaSalvata::class, Conclusione::class, Uscita::class, Segnalazione::class], version = 4,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
 )
 abstract class BaseDati : RoomDatabase() {
     abstract fun partite(): PartiteDao

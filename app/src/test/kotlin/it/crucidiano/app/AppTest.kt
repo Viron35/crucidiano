@@ -34,6 +34,7 @@ import it.crucidiano.motori.crociate.PartitaCrociate
 import it.crucidiano.motori.crociate.Verso
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
 import it.crucidiano.motori.crucipuzzle.Tema
+import it.crucidiano.motori.crucipuzzle.conosciute
 import it.crucidiano.motori.inLettere
 import it.crucidiano.motori.lettere
 import it.crucidiano.motori.sudoku.PartitaSudoku
@@ -125,6 +126,7 @@ class AppTest {
     }
 
     private val archivio get() = (regola.activity.application as CrucidianoApp).partite
+    private val conosciute get() = runBlocking { (regola.activity.application as CrucidianoApp).parole.await() }.conosciute()
     /** Il gesto o il tasto di Android, non la freccia della pagina. */
     private fun indietro() = regola.runOnUiThread { regola.activity.onBackPressedDispatcher.onBackPressed() }
     private fun aperte() = runBlocking { archivio.aperte.first() }
@@ -312,7 +314,14 @@ class AppTest {
         griglia.performTouchInput { click(Offset((seconda.last() % 10 + 0.5f) * width / 10, (seconda.last() / 10 + 0.5f) * height / 10)) }
         compare("Due parole su $totale")
 
+        // Una parola che non è in elenco si annuncia, si aggiunge sotto e non conta.
+        val (nuova, mossa) = (aperte().single().partita as PartitaCrucipuzzle).nascoste(conosciute).entries.first()
+        trascina(mossa.da, mossa.a, 10); compare("$nuova: non era in elenco"); compare("FUORI ELENCO")
+        regola.onNodeWithText(nuova).assertExists()
+        trascina(mossa.da, mossa.a, 10); compare("Due parole su $totale")
+
         regola.activityRule.scenario.recreate(); compare("Due parole su $totale")
+        regola.onNodeWithText(nuova).assertExists()
         regola.onNodeWithContentDescription("Indietro").performClick()
         compare("Due parole su $totale. Livello medio.")
         premi("Crucipuzzle: riprendi"); compare("Due parole su $totale")
@@ -335,7 +344,7 @@ class AppTest {
         regola.onNodeWithContentDescription("Indietro").performClick(); compare("Manca solo la chiave. Livello medio.")
         premi("Crucipuzzle: riprendi"); compare("La chiave non è giusta")
         casella(chiave.lastIndex).performClick(); premi("Cancella"); compare("Trovate tutte: ora scrivi la chiave")
-        batti(chiave.last()); compare("RISOLTO"); compare("Aiuti usati: 1")
+        batti(chiave.last()); compare("RISOLTO"); compare("Aiuti usati: 1"); compare("Parole fuori elenco: 1")
         regola.onNodeWithText(schema.chiave.testo).assertExists()
         regola.waitUntil(5_000) { aperte().isEmpty() }
         tocca("Nuova"); compare("Trascina dalla prima all’ultima lettera")

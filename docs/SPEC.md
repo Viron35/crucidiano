@@ -157,8 +157,10 @@ Se a una parola manca una definizione del livello scelto si usa la più vicina, 
 
 **Gioco**
 - Trascinamento dalla prima all'ultima lettera o viceversa, agganciato alla direzione più vicina; oppure due tocchi. La parola in corso si legge sopra la griglia; da fermo, lì c'è a che punto si è.
+- **Fuori elenco**: una parola di almeno 4 lettere che l'app conosce ma che non è in elenco si segna con un ovale verde, un po' più stretto; sopra la griglia si legge "CANOA: non era in elenco" fino al tocco successivo, e la parola si aggiunge in fondo all'elenco, dopo "Fuori elenco". Non vale una parola contenuta in una dell'elenco. Se si legge nei due versi (ROMA, AMOR) vale quello del dito. Non serve per finire, non è un aiuto, e l'app non dice quante ne restano ([esempio approvato](design/bozza-fuori-elenco.jpg)).
+- Le parole conosciute sono tutte quelle dell'archivio, anche delle parole crociate, senza quelle con spazi o apostrofi.
 - Le parole dell'elenco sono in maiuscolo, con accenti e spazi, in ordine alfabetico e su più colonne che scorrono se non ci stanno.
-- Annulla e Ripeti non ci sono: sulla griglia restano solo parole giuste.
+- Annulla e Ripeti non ci sono: sulla griglia restano solo parole vere.
 - Parola giusta: ovale regolare del colore della penna, vibrazione, voce barrata. Selezione sbagliata: il tratto svanisce, senza penalità.
 - **Chiave**: caselle vuote raggruppate per parola, su una o due righe. Toccandole compare la tastiera al posto dell'elenco; sul tablet orizzontale stanno insieme. Si può scrivere in qualsiasi momento. "Elenco" o Indietro chiudono la tastiera.
 - Dopo una lettera si passa alla prossima casella vuota; se più avanti sono tutte piene, a quella accanto. Canc svuota la casella; se è già vuota, torna indietro e svuota la precedente.
@@ -255,15 +257,15 @@ tocco → ViewModel → motori: nuovo stato = applica(stato, mossa) → schermo
 | Tabella | Campi |
 |---|---|
 | `partite` | id (UUID), gioco, livello, formato, tema, schema (JSON), stato (JSON), percentuale, tempo, aiuti, creata, aggiornata |
-| `conclusioni` | id della partita, gioco, livello, formato, esito (finita o chiusa), tempo, aiuti, quando |
+| `conclusioni` | id della partita, gioco, livello, formato, tema, esito (finita o chiusa), tempo, aiuti, parole fuori elenco, quando; di quelle finite anche schema e stato, per rivederle |
 | `segnalazioni` | risposta, definizione, quando |
 | `uscite` | risposta, definizione, partita: le definizioni degli ultimi 20 cruciverba, per non ripeterle |
 
-`schema` non cambia mai dopo la creazione; `stato` cambia a ogni mossa. Le impostazioni stanno in DataStore. Ogni modifica alla struttura ha una migrazione con il suo test. La struttura è alla versione 3: la 2, dalla 0.6.0, ha aggiunto `uscite`; la 3, dalla 0.8.0, `segnalazioni`.
+`schema` non cambia mai dopo la creazione; `stato` cambia a ogni mossa. Le impostazioni stanno in DataStore. Ogni modifica alla struttura ha una migrazione con il suo test. La struttura è alla versione 4: la 2, dalla 0.6.0, ha aggiunto `uscite`; la 3, dalla 0.8.0, `segnalazioni`; la 4, dalla 0.8.2, tema, parole fuori elenco, schema e stato delle partite finite.
 
 ### 9.2 Formato degli schemi
 
-Ogni JSON porta il numero di versione `v`. Le versioni vecchie si leggono sempre. Lo stato del sudoku è alla 2 dalla 0.3.0 (aiuti, verifica, cifra attiva), quello del crucipuzzle dalla 0.5.0 (chiave scritta, aiuti), quello delle parole crociate dalla 0.8.0 (verifica, aiuti, definizioni viste e segnalate).
+Ogni JSON porta il numero di versione `v`. Le versioni vecchie si leggono sempre. Lo stato del sudoku è alla 2 dalla 0.3.0 (aiuti, verifica, cifra attiva), quello del crucipuzzle dalla 0.5.0 (chiave scritta, aiuti) e alla 3 dalla 0.8.2 (parole fuori elenco), quello delle parole crociate dalla 0.8.0 (verifica, aiuti, definizioni viste e segnalate).
 
 ```json
 {"v":1,"gioco":"sudoku","livello":"MEDIO","date":"…81 caratteri, punto se vuota…","soluzione":"…81 cifre…"}
@@ -289,6 +291,7 @@ Sorgenti nella repo, in file di testo a colonne:
 | `contenuti/parole/web.tsv` | risposta, testo in maiuscolo con spazi e accenti, notorietà 1-3, materia, livello, definizione |
 | `contenuti/parole/inglesismi.tsv` | le stesse, testo senza accenti; materia «generale» |
 | `contenuti/parole/abbreviazioni.tsv` | come i file del CSV |
+| `contenuti/parole/richieste.tsv` | come i file del CSV: parole mancanti trovate giocando |
 | `contenuti/parole/csv-01.tsv` … | le stesse, testo senza accenti; materia vuota: servono solo alle parole crociate; un file per lotto rivisto |
 | `contenuti/chiavi.tsv` | frase, indizio |
 | `contenuti/vietate.tsv` | parola |
@@ -316,6 +319,7 @@ Sorgenti nella repo, in file di testo a colonne:
 | Inchiostro | `#1A1A19` | 11,6 |
 | Testo secondario | `#5A5955` | 4,7 |
 | Matita | `#595957` | 4,7 |
+| Fuori elenco | `#24603B` | 5,0 |
 
 **Penna**, a scelta nelle impostazioni ([bozza](design/penne.jpg)); il cambio vale subito, anche per le partite già iniziate:
 

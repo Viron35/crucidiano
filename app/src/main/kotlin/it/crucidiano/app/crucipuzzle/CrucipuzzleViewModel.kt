@@ -1,25 +1,35 @@
 package it.crucidiano.app.crucipuzzle
 
 import android.os.SystemClock
+import androidx.lifecycle.viewModelScope
 import it.crucidiano.app.dati.ArchivioPartite
 import it.crucidiano.app.dati.Esito
 import it.crucidiano.app.partita.PartitaViewModel
 import it.crucidiano.app.partita.Vibrazione
+import it.crucidiano.motori.Archivio
 import it.crucidiano.motori.crucipuzzle.Mossa
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
+import it.crucidiano.motori.crucipuzzle.conosciute
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-class CrucipuzzleViewModel(id: String, archivio: ArchivioPartite, adesso: () -> Long = SystemClock::elapsedRealtime) :
-    PartitaViewModel<PartitaCrucipuzzle>(id, archivio, adesso) {
+class CrucipuzzleViewModel(
+    id: String, archivio: ArchivioPartite, parole: suspend () -> Archivio, adesso: () -> Long = SystemClock::elapsedRealtime,
+) : PartitaViewModel<PartitaCrucipuzzle>(id, archivio, adesso) {
+    private var conosciute = emptySet<String>()
+
+    init { viewModelScope.launch { conosciute = withContext(Dispatchers.Default) { parole().conosciute() } } }
 
     fun gioca(mossa: Mossa) {
         val prima = inCorso ?: return
-        val dopo = prima.applica(mossa)
+        val dopo = prima.applica(mossa, conosciute)
         if (dopo == prima) return
         if (dopo.finita) {
             vibrazioni.trySend(Vibrazione.FINE)
             return concludi(dopo.ferma(), Esito.FINITA)
         }
-        if (dopo.stato.trovate != prima.stato.trovate) vibrazioni.trySend(Vibrazione.TROVATA)
+        if (dopo.stato.trovate != prima.stato.trovate || dopo.stato.fuori != prima.stato.fuori) vibrazioni.trySend(Vibrazione.TROVATA)
         cambia(dopo)
     }
 

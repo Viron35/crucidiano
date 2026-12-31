@@ -302,3 +302,14 @@ Dettagli proposti in questa tappa e confermati con l'approvazione:
 | Segnala | Tenendo premuta la definizione, o dal menu, con conferma | Il gesto è comodo, ma da solo non si scoprirebbe |
 | Aiuti | Una lettera o una parola intera contano entrambe uno | Una regola sola, come nel sudoku. Si può cambiare prima delle statistiche, nella tappa 9 |
 | Riserva di schemi | Non si fa | Su 900 schemi il più lento ha richiesto 0,4 secondi, su un computer ([misure](research/parole-crociate.md), punto 12). Da confermare con i tempi in "Informazioni" sull'S24 |
+
+### Parole fuori elenco (0.8.2, 31 dicembre 2026)
+
+Chieste dall'utente dopo aver trovato in un crucipuzzle RENNA, RUTTO, NEO, RING, PIENO e SACCO.
+
+| Tema | Scelta | Motivo | Scartate |
+|---|---|---|---|
+| Quali parole valgono | Quelle dell'archivio dell'app | Ci sono anche i nomi propri, niente file nuovi. Se ne manca una si aggiunge in `contenuti/parole/richieste.tsv`: la prima è RUTTO | Dizionario ortografico: accetta GIOE e SOPE, non ROMA. Segnare liberamente: restano anche gli errori. [Misure](research/crucipuzzle.md), punto 5 |
+| Lunghezza minima | 4 lettere | Circa 7, 14 e 21 parole per griglia. Con 3 lettere un 12×12 ne ha più di 100 | 3 lettere |
+| Aspetto | Ovale verde, avviso, riga "Fuori elenco" | Il verde è diverso dalle tre penne | - |
+| Peso | Nessuno: non servono per finire e non si dice quante ne restano | Resta una sorpresa, non un compito | - |

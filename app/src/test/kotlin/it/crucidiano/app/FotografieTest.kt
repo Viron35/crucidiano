@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
@@ -63,6 +66,7 @@ import it.crucidiano.motori.crociate.PartitaCrociate
 import it.crucidiano.motori.crociate.generaCrociate
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
 import it.crucidiano.motori.crucipuzzle.Tema
+import it.crucidiano.motori.crucipuzzle.conosciute
 import it.crucidiano.motori.crucipuzzle.generaCrucipuzzle
 import it.crucidiano.motori.sudoku.Gradino
 import it.crucidiano.motori.sudoku.Mossa
@@ -250,6 +254,17 @@ abstract class FotografieTest(private val formato: Formato, private val caratter
     /** L'elenco più lungo. */
     @Test fun crucipuzzleDodici() = fotografa("crucipuzzle-12", Penna.ROSSA) {
         Crucipuzzle(Aperta(crucipuzzle(Tema.MISTO, 12, Livello.MEDIO, 12)), Impostazioni(mano = Mano.SINISTRA))
+    }
+
+    /** Le parole fuori elenco: l'ultima è appena stata segnata. */
+    @Test fun crucipuzzleFuoriElenco() {
+        val partita = crucipuzzle(Tema.MISTO, 12, Livello.DIFFICILE, 11).conFuori(4)
+        var stato by mutableStateOf(partita.copy(stato = partita.stato.copy(fuori = partita.stato.fuori.dropLast(1))))
+        fotografa("crucipuzzle-fuori", prima = { stato = partita; waitForIdle() }) { Crucipuzzle(Aperta(stato)) }
+    }
+
+    @Test fun crucipuzzleRisoltoConFuori() = fotografa("crucipuzzle-risolto-fuori", Penna.ROSSA) {
+        Crucipuzzle(Aperta(crucipuzzle(Tema.NATURA, 10, Livello.MEDIO, 99).conFuori(3), Fine(Esito.FINITA, 252_000, 1)))
     }
 
     @Test fun crucipuzzleTutteTrovate() = fotografa("crucipuzzle-trovate") {
@@ -459,6 +474,11 @@ abstract class FotografieTest(private val formato: Formato, private val caratter
                 nuova.schema.parole.take(trovate).map { it.caselle(lato) }
                     .fold(nuova) { p, c -> p.applica(MossaCrucipuzzle.Traccia(c.first(), c.last())) }
             }
+
+        /** Con le [quante] parole fuori elenco più lunghe. */
+        private fun PartitaCrucipuzzle.conFuori(quante: Int) = parole.conosciute().let { note ->
+            nascoste(note).entries.sortedByDescending { it.key.length }.take(quante).fold(this) { p, (_, mossa) -> p.applica(mossa, note) }
+        }
 
         /** Tra molte griglie, quella con la chiave che occupa più spazio. */
         private val frasePiuLunga by lazy {

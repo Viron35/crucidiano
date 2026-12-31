@@ -38,7 +38,7 @@ class CrucipuzzleViewModelTest : ConArchivio() {
 
     @Suppress("UNCHECKED_CAST")
     private fun CrucipuzzleViewModel.aperta() = stato.value as StatoPartita.Aperta<PartitaCrucipuzzle>
-    private fun apri(id: String) = CrucipuzzleViewModel(id, archivio) { 0 }.also { m ->
+    private fun apri(id: String) = CrucipuzzleViewModel(id, archivio, parole::await) { 0 }.also { m ->
         aspetta("partita aperta") { m.stato.value is StatoPartita.Aperta<*> }
     }
 

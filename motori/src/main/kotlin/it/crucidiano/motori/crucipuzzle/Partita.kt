@@ -1,5 +1,6 @@
 package it.crucidiano.motori.crucipuzzle
 
+import it.crucidiano.motori.Archivio
 import it.crucidiano.motori.Formato
 import it.crucidiano.motori.Gioco
 import it.crucidiano.motori.Partita
@@ -10,10 +11,14 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.roundToInt
 
+/** Da che lettera a che lettera si legge una parola nella griglia. */
+@Serializable
+data class Tratto(val da: Int, val a: Int)
+
 /** Le parole sono indicate dal loro posto nell'elenco. Quelle [trovate] sono nell'ordine in cui sono state trovate. */
 @Serializable
 data class StatoCrucipuzzle(
-    val v: Int = 2,
+    val v: Int = 3,
     val trovate: Set<Int> = emptySet(),
     /** La prima lettera toccata, quando si segna una parola con due tocchi. */
     val prima: Int? = null,
@@ -27,7 +32,16 @@ data class StatoCrucipuzzle(
     val aiutate: Set<Int> = emptySet(),
     /** Quelle, tra le [aiutate], che l'app ha segnato per intero. */
     val svelate: Set<Int> = emptySet(),
+    /** Le parole trovate che in elenco non ci sono, nell'ordine in cui sono state trovate. Per finire non servono. */
+    val fuori: List<Tratto> = emptyList(),
 )
+
+/** Sotto questa lunghezza una parola fuori elenco non vale: di tre lettere, una griglia grande ne ha più di cento. */
+const val MINIMA_FUORI = 4
+
+/** Le parole che valgono anche se non sono in elenco. Quelle con spazi e apostrofi restano fuori. */
+fun Archivio.conosciute(): Set<String> =
+    voci.filter { it.risposta.length == it.testo.length && it.risposta.length >= MINIMA_FUORI }.mapTo(HashSet()) { it.risposta }
 
 sealed interface Mossa {
     /** Il primo tocco sceglie una lettera, il secondo chiude la parola. */
@@ -59,6 +73,10 @@ data class PartitaCrucipuzzle(
     override fun schemaInTesto() = Formato.scrivi(schema)
     override fun statoInTesto() = Formato.scrivi(stato)
 
+    /** Le parole trovate che in elenco non ci sono. */
+    val fuori: List<String> get() = stato.fuori.map { letta(tratto(lato, it.da, it.a).orEmpty()) }
+    private fun letta(caselle: List<Int>) = caselle.map { schema.griglia[it] }.joinToString("")
+
     val trovateTutte get() = stato.trovate.size == schema.parole.size
 
     /** La lettera scritta in una casella della chiave, o null se è vuota. */
@@ -72,10 +90,11 @@ data class PartitaCrucipuzzle(
     override val percentuale
         get() = (stato.trovate.size + if (chiaveGiusta) 1 else 0) * 100 / (schema.parole.size + 1)
 
-    fun applica(mossa: Mossa): PartitaCrucipuzzle = when (mossa) {
+    /** Una parola segnata che non è in elenco vale solo se è tra le [conosciute]. */
+    fun applica(mossa: Mossa, conosciute: Set<String> = emptySet()): PartitaCrucipuzzle = when (mossa) {
         // Toccare la griglia toglie l'aiuto: serve per andare a cercare la parola.
-        is Mossa.Traccia -> con(aiuto = null).traccia(mossa.da, mossa.a)
-        is Mossa.Tocca -> con(aiuto = null).tocca(mossa.casella)
+        is Mossa.Traccia -> con(aiuto = null).traccia(mossa.da, mossa.a, conosciute)
+        is Mossa.Tocca -> con(aiuto = null).tocca(mossa.casella, conosciute)
         is Mossa.ScegliChiave -> con(cursore = mossa.posto, aiuto = null)
         is Mossa.Lettera -> stato.cursore?.let { scrivi(it, mossa.lettera).con(cursore = dopo(it)) } ?: this
         Mossa.Cancella -> when (val qui = stato.cursore) {
@@ -109,19 +128,30 @@ data class PartitaCrucipuzzle(
         return (posto + 1..ultima).firstOrNull { scritta(it) == null } ?: (posto + 1).coerceAtMost(ultima)
     }
 
-    private fun tocca(casella: Int): PartitaCrucipuzzle {
+    private fun tocca(casella: Int, conosciute: Set<String>): PartitaCrucipuzzle {
         val prima = stato.prima
         return when {
             prima == casella -> copy(stato = stato.copy(prima = null))
             prima == null || tratto(schema.lato, prima, casella) == null -> copy(stato = stato.copy(prima = casella))
-            else -> traccia(prima, casella)
+            else -> traccia(prima, casella, conosciute)
         }
     }
 
-    private fun traccia(da: Int, a: Int): PartitaCrucipuzzle {
+    private fun traccia(da: Int, a: Int, conosciute: Set<String>): PartitaCrucipuzzle {
         val segnate = tratto(schema.lato, da, a).orEmpty()
+        val libera = copy(stato = stato.copy(prima = null))
         val trovata = schema.parole.indexOfFirst { n -> n.caselle(schema.lato).let { it == segnate || it == segnate.reversed() } }
-        return copy(stato = stato.copy(trovate = if (trovata < 0) stato.trovate else stato.trovate + trovata, prima = null))
+        if (trovata >= 0) return libera.copy(stato = libera.stato.copy(trovate = stato.trovate + trovata))
+        // Un pezzo di una parola dell'elenco non è una scoperta, come ARTE dentro PARTENZA.
+        if (segnate.size < MINIMA_FUORI || schema.parole.any { it.caselle(schema.lato).containsAll(segnate) }) return libera
+        // Se si legge nei due versi, come ROMA e AMOR, vale il verso del dito.
+        val letta = letta(segnate)
+        val nuova = when {
+            letta in conosciute -> if (letta in fuori) null else Tratto(da, a)
+            letta.reversed() in conosciute -> if (letta.reversed() in fuori) null else Tratto(a, da)
+            else -> null
+        }
+        return libera.copy(stato = libera.stato.copy(fuori = stato.fuori + listOfNotNull(nuova)))
     }
 }
 

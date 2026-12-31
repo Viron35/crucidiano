@@ -130,6 +130,26 @@ class PartitaTest {
         assertEquals(1, finita.aiuti)
     }
 
+    /** Le parole conosciute qui sono inventate: contano solo le lettere che si leggono nella riga 3, TCICLVUR. */
+    @Test
+    fun unaParolaFuoriElencoSiSegnaSenzaContare() {
+        val note = setOf("TCIC", "CICT", "LVUR", "TCI", "VIALE")
+        fun PartitaCrucipuzzle.segna(da: Int, a: Int) = applica(Mossa.Traccia(da, a), note)
+        val una = nuova.segna(24, 27)
+        assertEquals(listOf("TCIC"), una.fuori)
+        assertEquals("due tocchi valgono un trascinamento", una, nuova.applica(Mossa.Tocca(24), note).applica(Mossa.Tocca(27), note))
+        assertEquals("una seconda volta non cambia nulla", una, una.segna(24, 27))
+        assertEquals("al contrario è un'altra parola", listOf("TCIC", "CICT"), una.segna(27, 24).fuori)
+        assertEquals("letta partendo dalla fine", listOf(Tratto(28, 31)), nuova.segna(31, 28).stato.fuori)
+        assertEquals("tre lettere sono poche", nuova, nuova.segna(24, 26))
+        assertEquals("è un pezzo di CAVIALE", nuova, nuova.segna(19, 23))
+        assertEquals("sconosciuta", nuova, nuova.applica(Mossa.Traccia(24, 27)))
+        assertEquals("non conta per finire", listOf(0, 0), una.run { listOf(percentuale, aiuti) })
+        val finita = una.trovaTutte().applica(Mossa.ScegliChiave(0)).scrivi("BAGEL")
+        assertTrue(finita.finita)
+        assertEquals(listOf("TCIC"), finita.fuori)
+    }
+
     @Test
     fun laChiaveSiDivideInParole() {
         assertEquals(listOf(5), nuova.schema.chiave.gruppi)
@@ -181,13 +201,24 @@ class PartitaTest {
         val letta = leggi(stato = testo)
         assertEquals(listOf("CHITARRA", "NOCE"), letta.nomi())
         assertEquals(listOf(null, 'A', null, 'E', null), (0..4).map(letta::scritta))
-        assertEquals(StatoCrucipuzzle(2, setOf(5, 9), 49, " A E", null, 0, setOf(9, 0), setOf(9)), letta.stato)
-        assertEquals(testo, letta.statoInTesto())
+        assertEquals(StatoCrucipuzzle(3, setOf(5, 9), 49, " A E", null, 0, setOf(9, 0), setOf(9)), letta.stato)
         for ((da, a) in listOf(
             "\" A E\"" to "\" A E  \"", "\" A E\"" to "\" a E\"", "\"cursore\":null" to "\"cursore\":5", "\"aiuto\":0" to "\"aiuto\":14",
             "\"svelate\":[9]" to "\"svelate\":[5]", "\"aiutate\":[9,0]" to "\"aiutate\":[9,-1]",
         )) {
             check(da in testo)
+            assertThrows("$da $a", PartitaIlleggibile::class.java) { leggi(stato = testo.replace(da, a)) }
+        }
+    }
+
+    /** Lo stato scritto dalla 0.8.2, con due parole fuori elenco. Non si modifica mai. */
+    @Test
+    fun siLeggeLaVersione3() {
+        val testo = file("crucipuzzle-stato-v3.json")
+        val letta = leggi(stato = testo)
+        assertEquals(listOf("TCIC", "AADL"), letta.fuori)
+        assertEquals(testo, letta.statoInTesto())
+        for ((da, a) in listOf("\"a\":27" to "\"a\":64", "\"da\":24" to "\"da\":-1", "\"a\":27" to "\"a\":37")) {
             assertThrows("$da $a", PartitaIlleggibile::class.java) { leggi(stato = testo.replace(da, a)) }
         }
     }

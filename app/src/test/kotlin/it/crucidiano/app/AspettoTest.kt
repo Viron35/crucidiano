@@ -20,7 +20,7 @@ class AspettoTest {
     /** Criterio C8. */
     @Test fun `ogni colore di testo si legge su ogni fondo con tutte le penne`() {
         val fondi = listOf(Colori.Carta, Colori.Casella, Colori.Selezione, Colori.Zona)
-        val testi = listOf(Colori.Inchiostro, Colori.Secondario, Colori.Matita) + Penna.entries.map { it.colore }
+        val testi = listOf(Colori.Inchiostro, Colori.Secondario, Colori.Matita, Colori.Verde) + Penna.entries.map { it.colore }
         for (fondo in fondi) for (testo in testi) {
             val c = contrasto(testo, fondo)
             assertTrue("$testo su $fondo: $c", c >= 4.5f)

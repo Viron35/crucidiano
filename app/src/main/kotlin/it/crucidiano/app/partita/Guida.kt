@@ -78,6 +78,11 @@ private val guide = mapOf(
             ),
             Parte("I livelli", "Cambiano le direzioni in cui sono scritte le parole.", livelli = true),
             Parte("Se ti blocchi", "Tocca una parola dell’elenco: prima si cerchia la sua lettera iniziale, poi, se vuoi, si segna tutta."),
+            Parte(
+                "Fuori elenco",
+                "Se trovi una parola di almeno quattro lettere che non è in elenco, si cerchia in verde e si aggiunge sotto. " +
+                    "È un di più: per finire non serve.",
+            ),
             Parte("La fine", "Servono tutte le parole e la chiave giusta."),
         ),
     ),

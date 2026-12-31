@@ -185,7 +185,7 @@ fun Crucidiano(app: CrucidianoApp, impostazioni: ImpostazioniViewModel, partite:
                     }
                     entry<Crucipuzzle> { chiave ->
                         SchermataCrucipuzzle(
-                            viewModel { CrucipuzzleViewModel(chiave.id, app.partite) }, scelte,
+                            viewModel { CrucipuzzleViewModel(chiave.id, app.partite, app.parole::await) }, scelte,
                             onNuova = { percorso.dallaPrima(NuovoCrucipuzzle(subito = it)) }, onPrima = { percorso.dallaPrima() },
                         )
                     }

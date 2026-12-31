@@ -26,10 +26,10 @@ import it.crucidiano.motori.durata
 /** Com'è andata. [tempo] in millisecondi. */
 data class Fine(val esito: Esito, val tempo: Long, val aiuti: Int)
 
-/** Prende il posto della tastiera quando la partita è finita o chiusa. */
+/** Prende il posto della tastiera quando la partita è finita o chiusa. [fuori] sono le parole trovate fuori elenco. */
 @Composable
 fun FinePartita(
-    fine: Fine, onNuova: () -> Unit, onPrima: () -> Unit, modifier: Modifier = Modifier,
+    fine: Fine, onNuova: () -> Unit, onPrima: () -> Unit, modifier: Modifier = Modifier, fuori: Int = 0,
 ) = Column(modifier, verticalArrangement = Arrangement.SpaceEvenly) {
     val risolto = fine.esito == Esito.FINITA
     Timbro(if (risolto) "Risolto" else "Soluzione", Modifier.align(Alignment.CenterHorizontally))
@@ -38,6 +38,7 @@ fun FinePartita(
         if (risolto) {
             Testo("In ${durata(fine.tempo)}", centrato)
             Testo(if (fine.aiuti == 0) "Senza aiuti" else "Aiuti usati: ${fine.aiuti}", centrato, colore = Colori.Secondario)
+            if (fuori > 0) Testo("Parole fuori elenco: $fuori", centrato, colore = Colori.Verde)
         } else {
             Testo("Partita chiusa. Non entra nelle statistiche.", centrato)
         }

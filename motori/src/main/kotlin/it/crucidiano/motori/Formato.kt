@@ -6,6 +6,7 @@ import it.crucidiano.motori.crociate.StatoCrociate
 import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
 import it.crucidiano.motori.crucipuzzle.SchemaCrucipuzzle
 import it.crucidiano.motori.crucipuzzle.StatoCrucipuzzle
+import it.crucidiano.motori.crucipuzzle.tratto
 import it.crucidiano.motori.sudoku.PartitaSudoku
 import it.crucidiano.motori.sudoku.SchemaSudoku
 import it.crucidiano.motori.sudoku.StatoSudoku
@@ -51,14 +52,15 @@ object Formato {
     private fun crucipuzzle(testoSchema: String, testoStato: String): PartitaCrucipuzzle {
         val schema = json.decodeFromString<SchemaCrucipuzzle>(testoSchema)
         val stato = json.decodeFromString<StatoCrucipuzzle>(testoStato)
-        // La versione 1 (0.4.0) non aveva la chiave da scrivere e gli aiuti: valgono quelli iniziali.
-        require(schema.v == 1 && schema.gioco == "crucipuzzle" && stato.v in 1..2)
+        // La versione 1 (0.4.0) non aveva la chiave da scrivere e gli aiuti, la 2 le parole fuori elenco: valgono quelli iniziali.
+        require(schema.v == 1 && schema.gioco == "crucipuzzle" && stato.v in 1..3)
         val parole = stato.trovate + stato.aiutate + listOfNotNull(stato.aiuto)
         require(parole.all { it in schema.parole.indices } && (stato.prima ?: 0) in schema.griglia.indices)
         require(stato.svelate.all { it in stato.aiutate && it in stato.trovate })
         require(stato.chiave.length <= schema.rimaste.size && stato.chiave.all { it in 'A'..'Z' || it == ' ' })
         require((stato.cursore ?: 0) in schema.rimaste.indices)
-        return PartitaCrucipuzzle(schema, stato.copy(v = 2, chiave = stato.chiave.trimEnd()))
+        require(stato.fuori.all { it.da in schema.griglia.indices && it.a in schema.griglia.indices && tratto(schema.lato, it.da, it.a) != null })
+        return PartitaCrucipuzzle(schema, stato.copy(v = 3, chiave = stato.chiave.trimEnd()))
     }
 
     fun leggiSchemaSudoku(testo: String): SchemaSudoku =

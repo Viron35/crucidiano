@@ -115,6 +115,10 @@ fun CrucipuzzleAperto(
     var foglio by rememberSaveable { mutableStateOf<Foglio?>(null) }
     LaunchedEffect(foglio == Foglio.GUIDA) { onGuida(foglio == Foglio.GUIDA) }
     var segnate by remember { mutableStateOf(emptyList<Int>()) }
+    // L'ultima parola fuori elenco si annuncia finché non si tocca di nuovo la griglia.
+    val fuori = partita.fuori
+    val iniziali = remember { fuori.size }
+    var annunciata by remember(fuori.size) { mutableStateOf(fuori.size == iniziali) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val disposizione = Disposizione.per(maxWidth, maxHeight)
         val telefono = disposizione == Disposizione.TELEFONO
@@ -135,17 +139,17 @@ fun CrucipuzzleAperto(
                     { foglio = Foglio.GUIDA },
                 ) { foglio = Foglio.MENU }
             },
-            sopra = { ParolaInCorso(partita, segnate, finita = fine != null, salvataggioFallito) },
+            sopra = { ParolaInCorso(partita, segnate, fuori.lastOrNull().takeIf { !annunciata }, finita = fine != null, salvataggioFallito) },
             griglia = {
                 GrigliaCrucipuzzle(
-                    partita, soluzione = fine != null, giocabile = fine == null, onSegna = { segnate = it }, onMossa = onMossa,
+                    partita, soluzione = fine != null, giocabile = fine == null, onSegna = { segnate = it; if (it.isNotEmpty()) annunciata = true }, onMossa = onMossa,
                 )
             },
             comandi = {
                 if (fine != null) {
                     Column(Modifier.padding(top = 10.dp)) {
                         ChiaveSvelata(partita.schema.chiave, corpo)
-                        FinePartita(fine, onNuova, onPrima, Modifier.weight(1f))
+                        FinePartita(fine, onNuova, onPrima, Modifier.weight(1f), fuori.size)
                     }
                 } else {
                     val scrive = partita.stato.cursore != null
@@ -186,7 +190,7 @@ fun CrucipuzzleAperto(
 
 /** Mentre si segna, le lettere sotto il dito; altrimenti a che punto si è. Alta sempre uguale. */
 @Composable
-private fun ParolaInCorso(partita: PartitaCrucipuzzle, segnate: List<Int>, finita: Boolean, salvataggioFallito: Boolean) {
+private fun ParolaInCorso(partita: PartitaCrucipuzzle, segnate: List<Int>, fuori: String?, finita: Boolean, salvataggioFallito: Boolean) {
     Box(Modifier.fillMaxWidth().heightIn(min = 34.dp), contentAlignment = Alignment.Center) {
         if (segnate.isNotEmpty()) {
             Testo(
@@ -198,6 +202,7 @@ private fun ParolaInCorso(partita: PartitaCrucipuzzle, segnate: List<Int>, finit
                 when {
                     salvataggioFallito -> "Mossa non salvata: memoria piena?"
                     finita -> null
+                    fuori != null -> "$fuori: non era in elenco"
                     partita.stato.prima != null -> "Ora tocca l’ultima lettera della parola"
                     partita.chiavePiena && !partita.chiaveGiusta -> "La chiave non è giusta"
                     partita.trovateTutte -> "Trovate tutte: ora scrivi la chiave"
@@ -248,6 +253,10 @@ private fun ParoleDaTrovare(partita: PartitaCrucipuzzle, corpo: TextUnit, onAiut
     Filetto()
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 5.dp)) {
         Elenco(partita, corpo, onAiuto)
+        if (partita.stato.fuori.isNotEmpty()) Row(Modifier.padding(top = 8.dp), Arrangement.spacedBy(10.dp)) {
+            Etichetta("Fuori elenco", Modifier.alignByBaseline())
+            Testo(partita.fuori.joinToString("  "), Stili.Corpo.copy(fontSize = corpo), Modifier.alignByBaseline().weight(1f), Colori.Verde)
+        }
         // In fondo, perché con molte parole lo spazio in vista deve andare tutto a loro.
         Row(Modifier.padding(top = 5.dp), Arrangement.spacedBy(12.dp)) {
             Etichetta(partita.schema.tema.nome, Modifier.alignByBaseline())

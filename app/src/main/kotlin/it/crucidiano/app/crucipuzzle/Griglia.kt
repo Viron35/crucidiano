@@ -1,6 +1,7 @@
 package it.crucidiano.app.crucipuzzle
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -73,15 +74,12 @@ fun GrigliaCrucipuzzle(
         ambito.launch { presenza.snapTo(1f); presenza.animateTo(0f, tween(SVANISCE)) }
     }
 
-    // Quanta parte dell'ultimo ovale è già disegnata. Quelli che c'erano all'apertura sono completi.
-    val quante = partita.stato.trovate.size
-    val iniziali = remember { quante }
-    val tracciato = remember(quante) { Animatable(if (quante == iniziali) 1f else 0f) }
-    LaunchedEffect(tracciato) { tracciato.animateTo(1f, tween(OVALE, easing = LinearEasing)) }
+    val tracciato = tracciato(partita.stato.trovate.size)
+    val tracciatoFuori = tracciato(partita.stato.fuori.size)
 
     Disegno(
         partita, soluzione, piccola = false, { segnate.ifEmpty { listOfNotNull(corrente.stato.prima) } },
-        { lasciate to presenza.value }, { tracciato.value },
+        { lasciate to presenza.value }, { tracciato.value }, { tracciatoFuori.value },
         modifier
             .semantics { contentDescription = "Griglia. " + partita.schema.griglia.chunked(lato).joinToString(", ") }
             .systemGestureExclusion()
@@ -122,16 +120,25 @@ fun GrigliaCrucipuzzle(
     )
 }
 
+/** Quanta parte dell'ultimo ovale è già disegnata. Quelli che c'erano all'apertura sono completi. */
+@Composable
+private fun tracciato(quanti: Int): Animatable<Float, AnimationVector1D> {
+    val iniziali = remember { quanti }
+    val tracciato = remember(quanti) { Animatable(if (quanti == iniziali) 1f else 0f) }
+    LaunchedEffect(tracciato) { tracciato.animateTo(1f, tween(OVALE, easing = LinearEasing)) }
+    return tracciato
+}
+
 /** La stessa griglia, piccola: lettere e parole trovate. */
 @Composable
 fun MiniaturaCrucipuzzle(partita: PartitaCrucipuzzle, modifier: Modifier = Modifier) =
-    Disegno(partita, soluzione = false, piccola = true, { emptyList() }, { emptyList<Int>() to 0f }, { 1f }, modifier)
+    Disegno(partita, soluzione = false, piccola = true, { emptyList() }, { emptyList<Int>() to 0f }, { 1f }, { 1f }, modifier)
 
 /** Le funzioni si leggono solo mentre si disegna: il dito che si muove ridisegna, ma non rifà la pagina. */
 @Composable
 private fun Disegno(
     partita: PartitaCrucipuzzle, soluzione: Boolean, piccola: Boolean, segnate: () -> List<Int>,
-    lasciate: () -> Pair<List<Int>, Float>, tracciato: () -> Float, modifier: Modifier,
+    lasciate: () -> Pair<List<Int>, Float>, tracciato: () -> Float, tracciatoFuori: () -> Float, modifier: Modifier,
 ) {
     val penna = LocalPenna.current
     val misura = rememberTextMeasurer(cacheSize = 128)
@@ -189,11 +196,16 @@ private fun Disegno(
                     drawLayer(chiave)
                 }
                 if (mostra) ovali.forEachIndexed { i, o -> if (i !in corrente.stato.trovate) drawPath(o, Colori.FiloTenue, style = tratto) }
+                fun disegna(ovale: Path, quanto: Float, colore: Color) =
+                    drawPath(if (quanto < 1f) parte(ovale, quanto) else ovale, colore, style = tratto)
+                // Un po' più stretti, così si vedono anche quando si sovrappongono a una parola dell'elenco.
+                corrente.stato.fuori.forEachIndexed { i, t ->
+                    disegna(ovale(centro(t.da), centro(t.a), passo * 0.34f), if (i == corrente.stato.fuori.lastIndex) tracciatoFuori() else 1f, Colori.Verde)
+                }
                 val ultima = corrente.stato.trovate.lastOrNull()
                 for (i in corrente.stato.trovate) {
-                    val quanto = if (i == ultima) tracciato() else 1f
                     val colore = if (i in corrente.stato.svelate) Colori.Secondario else penna.colore // a penna scrive solo chi gioca
-                    drawPath(if (quanto < 1f) parte(ovali[i], quanto) else ovali[i], colore, style = tratto)
+                    disegna(ovali[i], if (i == ultima) tracciato() else 1f, colore)
                 }
                 drawRect(Colori.Inchiostro, Offset(bordo / 2, bordo / 2), Size(size.width - bordo, size.height - bordo), style = Stroke(bordo))
             }

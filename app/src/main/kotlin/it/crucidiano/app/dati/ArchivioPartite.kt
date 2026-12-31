@@ -7,6 +7,7 @@ import it.crucidiano.motori.Livello
 import it.crucidiano.motori.Partita
 import it.crucidiano.motori.PartitaIlleggibile
 import it.crucidiano.motori.crociate.PartitaCrociate
+import it.crucidiano.motori.crucipuzzle.PartitaCrucipuzzle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -43,7 +44,7 @@ class ArchivioPartite(
     private val ambito: CoroutineScope,
     private val adesso: () -> Long = System::currentTimeMillis,
 ) {
-    private class Attesa(val progresso: () -> Progresso, val conclusione: Conclusione? = null)
+    private class Attesa(val progresso: () -> Progresso, val conclusione: (() -> Conclusione)? = null)
 
     private val attese = ConcurrentHashMap<String, Attesa>()
     private val turno = Mutex()
@@ -91,13 +92,14 @@ class ArchivioPartite(
 
     fun salva(id: String, partita: Partita, tempo: Long) = metti(id, Attesa(progresso(id, partita, tempo)))
 
-    fun concludi(salvata: PartitaSalvata, partita: Partita, tempo: Long, esito: Esito) = metti(
-        salvata.id,
-        Attesa(
-            progresso(salvata.id, partita, tempo),
-            salvata.conclusione(esito).copy(tempo = tempo, aiuti = partita.aiuti),
-        ),
-    )
+    /** Di una partita finita restano anche lo schema e lo stato, per rivederla. */
+    fun concludi(salvata: PartitaSalvata, partita: Partita, tempo: Long, esito: Esito) {
+        val conclusione = salvata.conclusione(esito)
+            .copy(tempo = tempo, aiuti = partita.aiuti, fuori = (partita as? PartitaCrucipuzzle)?.stato?.fuori.orEmpty().size)
+        metti(salvata.id, Attesa(progresso(salvata.id, partita, tempo)) {
+            if (esito == Esito.FINITA) conclusione.copy(schema = salvata.schema, stato = partita.statoInTesto()) else conclusione
+        })
+    }
 
     /** Chiude una partita dall'elenco, senza averla finita. */
     suspend fun chiudi(id: String) {
@@ -136,7 +138,7 @@ class ArchivioPartite(
     private suspend fun scrivi(id: String) = turno.withLock {
         val attesa = attese.remove(id) ?: return@withLock
         _fallito.value = try {
-            if (attesa.conclusione != null) dao.concludi(attesa.conclusione) else dao.aggiorna(attesa.progresso())
+            if (attesa.conclusione != null) dao.concludi(attesa.conclusione()) else dao.aggiorna(attesa.progresso())
             false
         } catch (_: SQLException) {
             attese.putIfAbsent(id, attesa) // se intanto è arrivato uno stato più nuovo, vale quello
@@ -145,7 +147,7 @@ class ArchivioPartite(
     }
 
     private fun PartitaSalvata.conclusione(esito: Esito) =
-        Conclusione(id, gioco, livello, formato, esito, tempo, aiuti, adesso())
+        Conclusione(id, gioco, livello, formato, esito, tempo, aiuti, adesso(), tema)
 
     private fun PartitaSalvata.partitaONull() = try { partita() } catch (_: PartitaIlleggibile) { null }
 

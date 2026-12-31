@@ -12,6 +12,8 @@ object Colori {
     val Secondario = Color(0xFF5A5955)
     val Matita = Color(0xFF595957)
     val FiloTenue = Color(0xFFAEADA8)
+    /** Le parole che nel crucipuzzle non sono in elenco. Diverso dalle tre penne. */
+    val Verde = Color(0xFF24603B)
 }
 
 private val Blu = Color(0xFF1B2F6B)

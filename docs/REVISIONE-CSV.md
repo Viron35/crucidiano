@@ -67,6 +67,7 @@ Scrivi la parola e che cosa non va, per esempio «LOST: è inglese». Se è un c
 | `contenuti/parole/csv-01.tsv` … | un file per lotto rivisto |
 | `contenuti/parole/inglesismi.tsv` | gli inglesismi con le definizioni scritte da me |
 | `contenuti/parole/abbreviazioni.tsv` | le abbreviazioni italiane, con le definizioni scritte da me |
+| `contenuti/parole/richieste.tsv` | le parole mancanti trovate giocando, con le definizioni scritte da me |
 | `contenuti/scartate.tsv` | le parole scartate, con il motivo: non vengono riproposte |
 | `strumenti/csv/revisione.py` | filtri, graduatoria, schede, scrittura del lotto e campione |
 
