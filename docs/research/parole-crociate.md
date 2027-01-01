@@ -227,8 +227,8 @@ Archivio della 1.3.0: 58.960 parole, 110.275 definizioni. 60 schemi per formato 
 
 - Nessuno dei 540 schemi supera il 30% di definizioni di un altro livello.
 - Nel Facile le parole note a tutti sono il 56-67%, prima il 51-55%.
-- Una parola su cinque non ha una definizione di riserva; prima ne avevano tutte. Le definizioni ripetute sono l'1-3%.
-- Le definizioni d'ingegno sono il 2-4% di quelle del Difficile: nelle parole nuove ce ne sono solo 635 circa.
+- Negli schemi una parola su cinque non ha una definizione di riserva (19-25%); prima ne avevano tutte. Nell'archivio ne hanno una sola 36.990 parole su 58.960, soprattutto le lunghe: il 40% di quelle di 3 lettere, l'80% di quelle di 10. Le definizioni ripetute sono l'1-3%.
+- Le definizioni d'ingegno sono il 2-4% di quelle del Difficile: nelle parole nuove ce ne sono solo 637.
 
 **Crucipuzzle.** 128 griglie per misura e livello. Le parole rare sono il 14-17%, prima il 18-20%. Le parole diverse in 128 griglie 12×12 sono il 90%, prima il 73%. Il tempo mediano resta sotto i 12 ms.
 

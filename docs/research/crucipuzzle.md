@@ -68,6 +68,8 @@ Il generatore del tuo progetto web usa una terza variante, più flessibile: riem
 - L'archivio ha 9.428 parole. Di sei trovate dall'utente ne conosce cinque: RENNA, NEO, RING, PIENO, SACCO. Manca RUTTO.
 - Il [dizionario ortografico](https://www.npmjs.com/package/dictionary-it) (GPL 3) le conosce tutte e sei, ma accetta anche forme come GIOE, SOPE, PACAI e non ha i nomi propri che l'archivio ha: ROMA, ATENE, ORIONE.
 
+Con le parole della 1.3.0 le misure sono rifatte in [parole-crociate.md](parole-crociate.md), punto 13.
+
 ## Conclusioni pratiche
 
 1. Riscrivere in Kotlin il metodo del progetto web: è provato e veloce.

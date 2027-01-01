@@ -139,7 +139,7 @@ Il secondo livello serve quando la parola non ha una definizione del primo, o l'
 **Verifica** e **Aiuto** trasformano la fila dei comandi nelle loro scelte, con "Chiudi": griglia e definizione restano in vista. Dopo la scelta, "Chiudi", Indietro o una lettera tornano i comandi. Le scelte che non cambierebbero niente sono spente.
 
 - **Verifica**: casella, parola, tutto. Poi una riga dice quante lettere sono sbagliate. Non conta come aiuto.
-- **Aiuti**: altra definizione (la barra mostra la nuova, l'elenco le mostra tutte; spenta se non ce ne sono: una parola su cinque ne ha una sola), lettera, parola. Ognuno conta uno, la parola intera compresa.
+- **Aiuti**: altra definizione (la barra mostra la nuova, l'elenco le mostra tutte; spenta se non ce ne sono: negli schemi capita a una parola su cinque), lettera, parola. Ognuno conta uno, la parola intera compresa.
 - **Segnala**: tenendo premuta la definizione, o dal menu; chiede conferma. La definizione non esce più nelle partite nuove; in quella corrente viene sostituita e, se non ce n'è un'altra, resta. Non conta come aiuto. Una parola con tutte le definizioni segnalate non esce più. Le segnalazioni si vedono e si annullano dalle impostazioni ◆.
 
 **Fine**: tutte le lettere giuste. Le lettere a matita diventano a penna.
