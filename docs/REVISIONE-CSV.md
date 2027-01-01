@@ -2,7 +2,7 @@
 
 Il CSV ha 447.163 righe con definizione, risposta e lunghezza. Non dice quanto è difficile una definizione, quanto è nota una parola, né se si scrive con spazi o accenti. Contiene righe di servizio, doppioni ed errori. Per questo nessuna parola entra nell'app senza una rilettura.
 
-Dal lotto 04 la pulizia la può fare qualcun altro, a file di cento parole, con la guida [PULIZIA-PAROLE.md](PULIZIA-PAROLE.md). I primi tre lotti li ho fatti io, con il metodo che segue.
+I primi tre lotti li ho fatti io, con il metodo che segue. Il resto del CSV lo ha fatto pulire l'utente, tutto insieme, ed è nell'app dalla 1.3.0. Per le parole che si aggiungeranno la guida è [PULIZIA-PAROLE.md](PULIZIA-PAROLE.md).
 
 Il lavoro va a lotti di circa 600 parole. Di ogni lotto ricevi i numeri e 100 definizioni a caso da leggere; il lotto dopo parte solo quando dici che va bene.
 
@@ -55,7 +55,9 @@ Scrivi la parola e che cosa non va, per esempio «LOST: è inglese». Se è un c
 | File | Contenuto |
 |---|---|
 | `contenuti/originali/cruciverba.csv.xz` | il CSV come lo hai dato, mai modificato |
+| `contenuti/originali/parole-tutte.tsv.xz` | il CSV pulito dall'utente, come lo ha dato |
 | `contenuti/parole/csv-01.tsv` … | un file per lotto rivisto |
+| `contenuti/parole/pulite.tsv` | le parole nuove del CSV pulito dall'utente |
 | `contenuti/parole/inglesismi.tsv` | gli inglesismi con le definizioni scritte da me |
 | `contenuti/parole/abbreviazioni.tsv` | le abbreviazioni italiane, con le definizioni scritte da me |
 | `contenuti/parole/richieste.tsv` | le parole mancanti trovate giocando, con le definizioni scritte da me |
@@ -73,6 +75,20 @@ Scrivi la parola e che cosa non va, per esempio «LOST: è inglese». Se è un c
 Le parole corte dal CSV sono 2.031, con 7.033 definizioni: il traguardo delle 2.000 è raggiunto.
 
 Le altre 10 schede del lotto 01 erano 8 inglesismi e 2 abbreviazioni (TEN e RAG), riscritti nei loro file. In `csv-01.tsv` ci sono anche 10 parole più lunghe, le forme intere delle abbreviazioni: DOTTORE, ECCETERA, ESEMPIO, FIGURA, PAGINA, PROFESSORE, RAGIONIERE, SIGNORA, SIGNORE e TENENTE.
+
+## Il file pulito dall'utente (1.3.0)
+
+Erano 58.183 parole e 88.992 definizioni, senza righe rotte. Ne sono entrate 49.531, con 66.591 definizioni. Le altre:
+
+| Quante | Perché non sono entrate come nuove |
+|---|---|
+| 8.190 | L'app le aveva già: restano le definizioni di prima, con la notorietà del file e, per 1.629, la materia che mancava |
+| 59 | Erano già in `scartate.tsv` |
+| 163 | Sono solo inglesi: fanno parte di un'espressione, come «… Airways» per BRITISH. Rilette una per una tra circa 480 sospette |
+| 235 | Sigle di notorietà 3 |
+| 5 | Numeri romani |
+
+Uno script ha corretto apostrofi, virgolette e punti in una trentina di definizioni. Ne ho lette circa 160 prese a caso, senza trovare fatti sbagliati; le altre non le ho rilette.
 
 ## Correzioni ricevute
 

@@ -83,6 +83,9 @@ class CrociateTest {
         assertEquals("$dove: definizioni uguali", s.parole.size, s.parole.map { it.def }.toSet().size)
         val delLivello = s.parole.count { p -> perRisposta.getValue(p.p).any { p.def in it.definizioni[s.livello].orEmpty() } }
         assertTrue("$dove: $delLivello definizioni del livello su ${s.parole.size}", delLivello * 10 >= s.parole.size * 7)
+        // Nessuno legge una definizione lontana dal suo livello: difficile nel Facile o nel Medio, facile nel Difficile.
+        val lontano = if (s.livello == Livello.DIFFICILE) Livello.FACILE else Livello.DIFFICILE
+        for (p in s.parole) assertTrue("$dove: ${p.p}, ${p.def}", perRisposta.getValue(p.p).any { v -> (v.definizioni - lontano).values.any { p.def in it } })
         // Le parole rare: nessuna nel Facile, poche nel Medio, mai due che si incrociano.
         val rareQui = s.parole.filter { it.p in rare }
         assertTrue("$dove: ${rareQui.size} rare", rareQui.size <= when (s.livello) { Livello.FACILE -> 0; Livello.MEDIO -> s.parole.size / 10; else -> s.parole.size })
@@ -120,6 +123,25 @@ class CrociateTest {
         IntStream.range(0, 200).parallel().forEach { seme ->
             val s = genera(listOf(9, 11, 13)[seme % 3], Livello.entries[seme % 2], seme, segnalate = segnalate)
             for (p in s.parole) assertTrue("${p.p}, seme $seme", p.p !in senza && (p.altre + p.def).none { it in segnalate[p.p].orEmpty() })
+        }
+    }
+
+    /** Nel Difficile, se una parola ha definizioni dei due tipi, esce prima quella d'ingegno. */
+    @Test
+    fun lIngegnoVienePrima() {
+        val parole = (0 until 100).flatMap { genera(11, Livello.DIFFICILE, it).parole }
+        val conEntrambe = parole.filter { p -> perRisposta.getValue(p.p).any { it.ingegno.isNotEmpty() && it.definizioni.getValue(Livello.DIFFICILE).size > it.ingegno.size } }
+        assertTrue("${conEntrambe.size}", conEntrambe.size >= 5)
+        for (p in conEntrambe) assertTrue("${p.p}: ${p.def}", perRisposta.getValue(p.p).any { p.def in it.ingegno })
+    }
+
+    /** Con una definizione sola a testa, due parole con la stessa non possono stare insieme. */
+    @Test
+    fun dueDefinizioniUgualiNonStannoInsieme() {
+        val poche = voci.map { v -> v.copy(definizioni = mapOf(Livello.FACILE to listOf("Definizione ${v.risposta.hashCode().mod(600)}"))) }
+        repeat(10) { seme ->
+            val definizioni = generaCrociate(poche, 9, Livello.FACILE, Random(seme))!!.parole.map { it.def }
+            assertEquals(definizioni.size, definizioni.toSet().size)
         }
     }
 

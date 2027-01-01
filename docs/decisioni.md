@@ -367,3 +367,18 @@ Richiesta dell'utente: niente elenco, più parole si trovano e meglio è, la chi
 | Aiuto | Solo la prima lettera, senza dire di quale parola | Dire la parola è dare l'elenco | I due gradini degli altri livelli |
 | Mostra soluzione | Non c'è | Svelerebbe la chiave, contro la regola del livello; per le parole basta consegnare | Lasciarla, con la chiave nascosta: sarebbe uguale a "Consegna" |
 | Statistiche | Tabella a parte, con le parole invece dei tempi | Chi consegna subito avrebbe il tempo migliore | Mescolarle con gli altri livelli |
+
+### 1.3.0: il CSV pulito dall'utente (1° gennaio 2027)
+
+L'utente ha fatto pulire tutto il CSV: 58.183 parole e 88.992 definizioni, con livello e tipo. Proposta approvata dopo le [misure](research/parole-crociate.md), punto 13.
+
+| Tema | Scelta | Motivo | Scartate |
+|---|---|---|---|
+| Archivio | Le parole nuove si aggiungono | Il file non ha 1.239 parole che l'app aveva già, tra cui quelle di 2 lettere e RUTTO | Sostituire tutto: nelle parole in comune le definizioni passerebbero da 4,6 a 2,7 |
+| Parole in comune | Definizioni di prima; notorietà dal file nuovo, e materia dove mancava | La notorietà nuova è più uniforme: NUCA ed EPPURE da noi erano rare | Unire le definizioni: molte direbbero la stessa cosa |
+| Quante definizioni | Anche una sola, e non per tutti i livelli | Scriverne tre per 58.000 parole non è alla portata | Almeno una per livello, la regola di prima |
+| Crociate: livelli | Solo definizioni del livello o di quello accanto; di più le parole che ne hanno una del livello | Senza, nel Difficile quattro definizioni su dieci erano di un altro livello, metà delle quali facili | Escludere le parole senza la definizione giusta: si ripeterebbero |
+| Facile | Di più le parole di notorietà 1, senza escludere la 2 | Con la sola 1 le parole già viste di recente salgono al 30-40% | Solo notorietà 1, come proponeva il file |
+| Crucipuzzle | Tra due parole possibili la più conosciuta, a tutti i livelli | Nell'Estremo si cercano senza elenco: senza questa scelta quelle note a tutti scenderebbero dal 68 al 44% | Nessuna preferenza |
+| Parole escluse | 403 in più: 163 solo inglesi, 235 sigle poco note, 5 numeri romani | Regole già decise; il file dichiarava di averle tolte, ma ne restavano | Tenerle perché hanno una definizione |
+| Parole mancanti nell'Estremo | Bastano quelle del file | In una 12×12 le riconosciute in più passano da 22 a 42 | L'elenco di sole parole da un dizionario, proposto prima: accetta forme che nessuno usa |

@@ -15,7 +15,7 @@ Il segno **◆** indica un dettaglio proposto in questa specifica e non ancora d
 - Penna blu, nera o rossa. Inversione per mancini.
 - Aggiornamento dall'app, a richiesta.
 
-**Fuori dalla prima versione, possibili dopo**: scrittura a mano con S Pen, sudoku diagonale, parole crociate per materia, parole del CSV oltre le prime 10.000.
+**Fuori dalla prima versione, possibili dopo**: scrittura a mano con S Pen, sudoku diagonale, parole crociate per materia.
 
 **Esclusi**: rete per giocare, controlli automatici degli aggiornamenti, account, pubblicità, acquisti, raccolta dati, notifiche, suoni, tema scuro, contenuti legati alla data, livelli da sbloccare, altri dispositivi oltre ai cinque indicati, uso completo con lettore di schermo.
 
@@ -119,13 +119,13 @@ Le impostazioni valgono per il dispositivo e non si esportano.
 
 | Livello | Parole | Definizioni |
 |---|---|---|
-| Facile | comuni e abbastanza note | facili |
-| Medio | comuni e abbastanza note, poche rare | medie |
-| Difficile | tutte | difficili |
+| Facile | comuni e abbastanza note, di più quelle che conoscono tutti | facili, o medie |
+| Medio | comuni e abbastanza note, poche rare | medie, o facili |
+| Difficile | tutte | difficili, o medie; prima quelle d'ingegno |
 
-Se a una parola manca una definizione del livello scelto si usa la più vicina, per non più del 30% dello schema. Si fa lo stesso quando quelle del livello sono già uscite di recente.
+Il secondo livello serve quando la parola non ha una definizione del primo, o l'ha già mostrata di recente: al massimo per il 30% dello schema. Una parola senza né l'una né l'altra non entra. Le definizioni d'ingegno giocano con le parole; le altre difficili chiedono una conoscenza.
 
-**Definizioni**: una per parola; si evitano quelle uscite nelle ultime 20 partite finché ce ne sono altre; mai quelle segnalate. Se la risposta ha più parole si aggiunge "(2 parole)".
+**Definizioni**: una per parola, mai due uguali nello stesso schema; si evitano quelle uscite nelle ultime 20 partite finché ce ne sono altre; mai quelle segnalate. Se la risposta ha più parole si aggiunge "(2 parole)".
 
 **Gioco**
 - Tocco su una casella: la seleziona. Secondo tocco, o tocco sulla barra: cambia direzione, se la casella ha due parole.
@@ -139,7 +139,7 @@ Se a una parola manca una definizione del livello scelto si usa la più vicina, 
 **Verifica** e **Aiuto** trasformano la fila dei comandi nelle loro scelte, con "Chiudi": griglia e definizione restano in vista. Dopo la scelta, "Chiudi", Indietro o una lettera tornano i comandi. Le scelte che non cambierebbero niente sono spente.
 
 - **Verifica**: casella, parola, tutto. Poi una riga dice quante lettere sono sbagliate. Non conta come aiuto.
-- **Aiuti**: altra definizione (la barra mostra la nuova, l'elenco le mostra tutte; spenta se non ce ne sono), lettera, parola. Ognuno conta uno, la parola intera compresa.
+- **Aiuti**: altra definizione (la barra mostra la nuova, l'elenco le mostra tutte; spenta se non ce ne sono: una parola su cinque ne ha una sola), lettera, parola. Ognuno conta uno, la parola intera compresa.
 - **Segnala**: tenendo premuta la definizione, o dal menu; chiede conferma. La definizione non esce più nelle partite nuove; in quella corrente viene sostituita e, se non ce n'è un'altra, resta. Non conta come aiuto. Una parola con tutte le definizioni segnalate non esce più. Le segnalazioni si vedono e si annullano dalle impostazioni ◆.
 
 **Fine**: tutte le lettere giuste. Le lettere a matita diventano a penna.
@@ -148,8 +148,8 @@ Se a una parola manca una definizione del livello scelto si usa la più vicina, 
 
 **Schema**
 - Misure 8×8, 10×10, 12×12: circa 12, 15 e 23 parole.
-- Temi: Arte, Cinema, Civica, Cucina, Cultura, Geografia, Letteratura, Matematica, Mitologia, Musica, Natura, Scienze, Sport, Storia, Tecnologia. In più "Misto" (tutte le materie, senza le parole del CSV) e "A sorpresa" (uno dei quindici, a caso).
-- Parole di almeno 3 lettere, dall'archivio web. Nessuna è contenuta in un'altra; ognuna compare una sola volta, contando tutte le 8 direzioni. Palindrome escluse.
+- Temi: Arte, Cinema, Civica, Cucina, Cultura, Geografia, Letteratura, Matematica, Mitologia, Musica, Natura, Scienze, Sport, Storia, Tecnologia. In più "Misto" (tutte le parole con una materia, anche «generale») e "A sorpresa" (uno dei quindici, a caso).
+- Parole di almeno 3 lettere, con una materia. Tra due che entrano nello stesso posto vince quasi sempre la più conosciuta. Nessuna è contenuta in un'altra; ognuna compare una sola volta, contando tutte le 8 direzioni. Palindrome escluse.
 - Le lettere non coperte, lette da sinistra a destra e dall'alto in basso, formano la chiave.
 - Chiave: una parola di 4-10 lettere con la sua definizione nella 8×8; una frase di 12-25 lettere con un indizio ("Proverbio", "Titolo di romanzo") nelle altre.
 - Se in una direzione qualsiasi si legge una parola dell'elenco vietato, lo schema si scarta. Fa eccezione quella chiusa dentro una parola da trovare, come "pene" in PENELOPE.
@@ -310,23 +310,21 @@ Sorgenti nella repo, in file di testo a colonne:
 
 | File | Colonne |
 |---|---|
-| `contenuti/parole/web.tsv` | risposta, testo in maiuscolo con spazi e accenti, notorietà 1-3, materia, livello, definizione |
-| `contenuti/parole/inglesismi.tsv` | le stesse, testo senza accenti; materia «generale» |
-| `contenuti/parole/abbreviazioni.tsv` | come i file del CSV |
-| `contenuti/parole/richieste.tsv` | come i file del CSV: parole mancanti trovate giocando |
-| `contenuti/parole/csv-01.tsv` … | le stesse, testo senza accenti; materia vuota: servono solo alle parole crociate; un file per lotto rivisto |
+| `contenuti/parole/*.tsv` | risposta, testo in maiuscolo con spazi, notorietà 1-3, materia, livello, tipo, definizione |
 | `contenuti/chiavi.tsv` | frase, indizio |
 | `contenuti/vietate.tsv` | parola |
 | `contenuti/scartate.tsv` | parola scartata, motivo |
-| `contenuti/originali/` | CSV originale compresso (circa 5 MB) e archivio web ◆ |
+| `contenuti/originali/` | CSV originale e file pulito, compressi, e archivio web ◆ |
+
+Una riga per definizione. Il **tipo** c'è solo nelle definizioni difficili: `ingegno`, `conoscenza`, o vuoto se non si sa. Chi non ha **materia** (verbi, aggettivi, abbreviazioni) serve alle parole crociate e, nel crucipuzzle, vale come parola fuori elenco. Che cosa c'è in ogni file: [PULIZIA-PAROLE.md](PULIZIA-PAROLE.md), punto 1.
 
 `strumenti` li controlla e produce un unico archivio compatto incluso nell'app. Un contenuto non valido blocca la compilazione.
 
-**Quali parole**: con un significato loro; niente prefissi, suffissi o parole solo inglesi. Le abbreviazioni sono ammesse se italiane (TEN, DOTT), e la definizione lo dice: «(abbr.)» o «in breve».
+**Quali parole**: con un significato loro; niente prefissi, suffissi, numeri romani, sigle poco note o parole solo inglesi. Quelle in `scartate.tsv` non possono rientrare: un test lo controlla. Le abbreviazioni sono ammesse se italiane (TEN, DOTT), e la definizione lo dice: «(abbr.)» o «in breve».
 
 **Regole di una definizione** (dalle tue): breve, al massimo 70 caratteri; senza punto finale; concorda con la risposta in genere, numero e tempo; non contiene la risposta né una parola che la contiene; fatti esatti e che non cambiano nel tempo; neutrale su politica e religione; nessun testo di canzoni.
 
-**Revisione del CSV**: si comincia da 2.000 parole di 3-5 lettere, fino a 4 definizioni ciascuna, a lotti di circa 600. Filtri automatici, poi rilettura una per una. Alla fine di ogni lotto ricevi i numeri e un campione da controllare. Metodo e criteri: [REVISIONE-CSV.md](REVISIONE-CSV.md).
+**Da dove vengono**: 7.400 parole dall'archivio web, 2.031 dal CSV riviste a lotti ([REVISIONE-CSV.md](REVISIONE-CSV.md)) e 49.531 dal CSV pulito dall'utente, nella 1.3.0. In tutto 58.960.
 
 ## 10. Aspetto
 

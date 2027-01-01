@@ -209,6 +209,39 @@ Archivio della 0.8.0, uguale a quello della 0.7.3. 100 schemi per formato e live
 - La riserva di schemi non serve: anche un telefono dieci volte più lento resterebbe sotto i 5 secondi del criterio W6.
 - Quasi ogni parola uscita ha almeno una definizione di riserva: l'aiuto "altra definizione" è disponibile quasi sempre.
 
+## 13. Con il CSV pulito dall'utente (1° gennaio 2027)
+
+Archivio della 1.3.0: 58.960 parole, 110.275 definizioni. 60 schemi per formato e livello, ognuno con i 20 precedenti come "recenti"; tempi su questo computer, con tre prove in parallelo. Prima = 1.2.0.
+
+| Formato e livello | Parole già uscite nei 20 precedenti | Definizioni di un altro livello | Tempo mediano | 95 su 100 entro |
+|---|---|---|---|---|
+| 9×9 Facile | 17% → 10% | 8% → 10% | 8 → 58 ms | 15 → 146 ms |
+| 9×9 Medio | 15% → 6% | 6% → 11% | 11 → 52 ms | 28 → 170 ms |
+| 9×9 Difficile | 12% → 6% | 7% → 12% | 8 → 47 ms | 21 → 140 ms |
+| 11×11 Facile | 24% → 11% | 11% → 11% | 55 → 90 ms | 133 → 296 ms |
+| 11×11 Medio | 20% → 8% | 9% → 14% | 40 → 74 ms | 188 → 253 ms |
+| 11×11 Difficile | 16% → 7% | 10% → 18% | 30 → 67 ms | 78 → 186 ms |
+| 13×13 Facile | 32% → 15% | 14% → 14% | 55 → 96 ms | 141 → 311 ms |
+| 13×13 Medio | 26% → 11% | 11% → 17% | 72 → 110 ms | 299 → 482 ms |
+| 13×13 Difficile | 22% → 11% | 13% → 20% | 36 → 63 ms | 153 → 276 ms |
+
+- Nessuno dei 540 schemi supera il 30% di definizioni di un altro livello.
+- Nel Facile le parole note a tutti sono il 56-67%, prima il 51-55%.
+- Una parola su cinque non ha una definizione di riserva; prima ne avevano tutte. Le definizioni ripetute sono l'1-3%.
+- Le definizioni d'ingegno sono il 2-4% di quelle del Difficile: nelle parole nuove ce ne sono solo 635 circa.
+
+**Crucipuzzle.** 128 griglie per misura e livello. Le parole rare sono il 14-17%, prima il 18-20%. Le parole diverse in 128 griglie 12×12 sono il 90%, prima il 73%. Il tempo mediano resta sotto i 12 ms.
+
+| Estremo | Parole in più riconosciute | Parole comuni non riconosciute |
+|---|---|---|
+| 8×8 | 6,8 → 13,1 | 2,1 → 0,7 |
+| 10×10 | 13,6 → 26,0 | 3,8 → 1,6 |
+| 12×12 | 22,1 → 42,1 | 6,3 → 2,7 |
+
+Quelle che mancano ancora sono quasi tutte verbi coniugati: APRE, SONO, TRAE, CADE.
+
+**Archivio.** Il testo passa da 1,4 a 4,2 MB, la lettura da 12 a 37 ms su questo computer. In memoria occupa 36 MB.
+
 ## Dubbi aperti
 
 1. Da dove viene il CSV e come vuoi usarlo: definizioni, solo parole, o niente?

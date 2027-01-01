@@ -16,7 +16,7 @@ class ArchivioTest {
     fun andataERitorno() {
         val archivio = Archivio(
             listOf(
-                Voce("cucina", "TÈ", 1, mapOf(Livello.FACILE to listOf("Infuso", "Bevanda delle cinque"), Livello.DIFFICILE to listOf("3 lettere? No, 2"))),
+                Voce("cucina", "TÈ", 1, mapOf(Livello.FACILE to listOf("Infuso", "Bevanda delle cinque"), Livello.DIFFICILE to listOf("3 lettere? No, 2", "Si fa in tre")), setOf("Si fa in tre")),
                 Voce("", "VIA LATTEA", 3, emptyMap()),
             ),
             listOf(Frase("Chi va piano va sano", "Proverbio")), listOf("ABCD", "EFGH"),

@@ -7,7 +7,7 @@ import kotlinx.serialization.Transient
 
 /**
  * Da dove vengono le parole. [MISTO] le prende da tutte le materie dell'archivio, anche da quelle che non sono un tema.
- * Le parole senza materia sono corte e servono solo alle parole crociate.
+ * Le parole senza materia servono alle parole crociate; qui valgono solo come parole fuori elenco.
  */
 enum class Tema(val nome: String) {
     ARTE("Arte"), CINEMA("Cinema"), CIVICA("Civica"), CUCINA("Cucina"), CULTURA("Cultura"), GEOGRAFIA("Geografia"),

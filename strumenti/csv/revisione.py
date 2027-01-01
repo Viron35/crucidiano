@@ -131,10 +131,10 @@ def lotto(file, numero):
         if testo and lettere(testo) != a: print(f"{a}: testo diverso, {testo}")
         for _, c in voci:
             if d := difetto(a, c): print(f"{a}: {d}: {c}")
-        righe += ["\t".join((a, testo or a, notorieta, "", l, c)) for l, c in sorted(voci, key=lambda v: v[0])]
+        righe += ["\t".join((a, testo or a, notorieta, "", l, "", c)) for l, c in sorted(voci, key=lambda v: v[0])]
     righe.sort(key=lambda r: r.split("\t")[0])
     with open(f"contenuti/parole/csv-{numero}.tsv", "w", encoding="utf8") as f:
-        f.write("\n".join(["risposta\ttesto\tnotorietà\tmateria\tlivello\tdefinizione"] + righe) + "\n")
+        f.write("\n".join(["risposta\ttesto\tnotorietà\tmateria\tlivello\ttipo\tdefinizione"] + righe) + "\n")
     gia = colonna("contenuti/scartate.tsv")
     with open("contenuti/scartate.tsv", "a", encoding="utf8") as f: f.writelines(s + "\n" for s in scartate if s.split("\t")[0] not in gia)
     print(len({r.split("\t")[0] for r in righe}), "parole,", len(righe), "definizioni,", len(scartate), "scartate")
@@ -144,7 +144,7 @@ def campione(numero):
     righe = [r.split("\t") for r in open(f"contenuti/parole/csv-{numero}.tsv", encoding="utf8").read().split("\n")[1:] if r]
     livelli = dict(zip("123", ("Facile", "Medio", "Difficile")))
     print("| N. | Parola | Definizione | Livello |\n|---|---|---|---|")
-    for i, r in enumerate(sorted(random.Random(int(numero)).sample(righe, 100)), 1): print(f"| {i} | {r[1]} | {r[5]} | {livelli[r[4]]} |")
+    for i, r in enumerate(sorted(random.Random(int(numero)).sample(righe, 100)), 1): print(f"| {i} | {r[1]} | {r[6]} | {livelli[r[4]]} |")
 
 
 comandi = {"dapulire": lambda c, n: dapulire(c, int(n)), "schede": lambda n: schede(int(n)), "lotto": lotto, "campione": campione}

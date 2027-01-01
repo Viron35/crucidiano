@@ -64,6 +64,9 @@ private class Raccolta(val voci: List<Voce>) {
     }
 }
 
+/** Tra due parole a caso la più conosciuta: le rare escono ancora, ma meno. */
+private fun List<Voce>.unaNota(caso: Random): Voce = minOf(random(caso), random(caso), compareBy { it.notorieta })
+
 private const val LIBERA = ' '
 
 private class Tentativo(
@@ -86,10 +89,11 @@ private class Tentativo(
 
     /** Le prime parole vanno dove incrociano di più quelle già scritte. */
     private fun parolePrincipali() {
-        for (voce in raccolta.voci.shuffled(caso).take(400)) {
+        repeat(400) {
             if (parole.size >= lato * 9 / 10) return
+            val voce = raccolta.voci.unaNota(caso)
             val p = voce.risposta
-            if (legata(p)) continue
+            if (legata(p)) return@repeat
             posti(p.length)
                 .filter { (r, c, dir) -> entra(p, r, c, dir) }
                 .maxByOrNull { (r, c, dir) ->
@@ -122,7 +126,7 @@ private class Tentativo(
             if (!dentro(r, c) || !dentro(r + dir.dr * (n - 1), c + dir.dc * (n - 1))) continue
             val spazio = spazio(n, r, c, dir)
             val adatte = raccolta.adatte(spazio)
-            val voce = (0 until minOf(6, adatte.size)).firstNotNullOfOrNull { adatte.random(caso).takeIf { !legata(it.risposta) } }
+            val voce = (0 until minOf(6, adatte.size)).firstNotNullOfOrNull { adatte.unaNota(caso).takeIf { !legata(it.risposta) } }
                 ?: continue
             trovate += Proposta(voce, r, c, dir, spazio.count { it == LIBERA } + caso.nextDouble() + vantaggio(dir))
         }
