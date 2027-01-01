@@ -8,11 +8,11 @@ Il CSV dei cruciverba è già pulito: l'ha fatto l'utente, ed è nell'app dalla 
 
 ## 1. Come sono organizzati i file
 
-Tutte le parole dell'app, 58.960, stanno in `contenuti/parole/`, in file di testo a colonne. A ogni compilazione un programma li controlla tutti e ne fa un archivio unico, che finisce nell'app. Un errore ferma la compilazione e dice file e riga.
+Tutte le parole dell'app, 58.855, stanno in `contenuti/parole/`, in file di testo a colonne. A ogni compilazione un programma li controlla tutti e ne fa un archivio unico, che finisce nell'app. Un errore ferma la compilazione e dice file e riga.
 
 | File | Cosa contiene |
 |---|---|
-| `pulite.tsv` | 49.531 parole di 3-10 lettere dal CSV pulito dall'utente |
+| `pulite.tsv` | 49.428 parole di 3-10 lettere dal CSV pulito dall'utente |
 | `web.tsv` | Le parole del progetto web, comprese quelle di 2 lettere e quelle più lunghe di 10 |
 | `csv-01.tsv`, `csv-02.tsv`, `csv-03.tsv` | 2.031 parole corte del CSV, riviste prima delle altre |
 | `inglesismi.tsv`, `abbreviazioni.tsv` | Parole inglesi usate in italiano; abbreviazioni italiane |
@@ -41,7 +41,7 @@ Le parole possono arrivare da un elenco qualsiasi. Se servono altri spunti dal C
 |---|---|---|
 | Parole italiane | Anche plurali, femminili e verbi coniugati: OPERAI, BELLA, APRE | |
 | Inglese | Le parole che si usano in italiano: WEEKEND, LEADER, SHOPPING, TOAST. La definizione parla dell'uso italiano | Quelle che si capiscono solo sapendo l'inglese: LOST, RAIN, WHO, CAR |
-| Altre lingue | Le parole entrate in italiano e quelle note a tutti: OLÉ, POIS | RAT e OUI, solo francesi; NEIN, solo tedesco; SALAM, solo arabo; IAM, solo latino |
+| Altre lingue | Le parole che si usano da sole in italiano: OLÉ, POIS, CROCHET. Il latino con un senso suo: LEX, PAX | RAT e AMOUR, solo francesi; FRAU, solo tedesco. I pezzi di un nome o di una locuzione: NOTRE, KAMPF, DULCIS |
 | Nomi di persona | Se almeno una persona è nota: SEAN (Connery), LIZ (Taylor) | Se sono tutte poco note: ROD, ALEC |
 | Luoghi | Anche poco noti, con notorietà 3: ARONA, ETON | Se nessuna definizione è chiara |
 | Sigle e forme brevi | Quelle note: ABS, LSD, GPL. Le tronche che si usano parlando: BEN, FAR, SAN | Le sigle che nessuno conosce, i numeri romani, le abbreviazioni straniere |
@@ -171,6 +171,6 @@ L'ultimo controllo è il più importante. Gli altri li ripete un programma; la v
 ## 8. Cosa succede quando arriva un file
 
 1. Un programma controlla formato, lunghezze, tipi e doppioni.
-2. Si tolgono le parole già scartate. Si controllano una per una quelle che sembrano solo inglesi, e le sigle rare.
+2. Si tolgono le parole già scartate. Si controllano una per una quelle che sembrano solo straniere, e le sigle rare.
 3. Le parole nuove entrano in `contenuti/parole/`. Di quelle che l'app ha già restano le definizioni di prima, e si aggiorna la notorietà.
 4. Si legge un campione, si misura che gli schemi si creino ancora bene e in fretta, poi le parole escono nella prima versione utile.

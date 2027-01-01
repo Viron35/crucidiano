@@ -320,11 +320,11 @@ Una riga per definizione. Il **tipo** c'è solo nelle definizioni difficili: `in
 
 `strumenti` li controlla e produce un unico archivio compatto incluso nell'app. Un contenuto non valido blocca la compilazione.
 
-**Quali parole**: con un significato loro; niente prefissi, suffissi, numeri romani, sigle poco note o parole solo inglesi. Quelle in `scartate.tsv` non possono rientrare: un test lo controlla. Le abbreviazioni sono ammesse se italiane (TEN, DOTT), e la definizione lo dice: «(abbr.)» o «in breve».
+**Quali parole**: con un significato loro; niente prefissi, suffissi, numeri romani, sigle poco note o parole solo straniere. Una parola straniera entra se si usa da sola in italiano (CROCHET, LEADER) o se è un nome proprio; non entra se serve a completare un'espressione (NOTRE, DULCIS). Quelle in `scartate.tsv` non possono rientrare: un test lo controlla. Le abbreviazioni sono ammesse se italiane (TEN, DOTT), e la definizione lo dice: «(abbr.)» o «in breve».
 
 **Regole di una definizione** (dalle tue): breve, al massimo 70 caratteri; senza punto finale; concorda con la risposta in genere, numero e tempo; non contiene la risposta né una parola che la contiene; fatti esatti e che non cambiano nel tempo; neutrale su politica e religione; nessun testo di canzoni.
 
-**Da dove vengono**: 7.400 parole dall'archivio web, 2.031 dal CSV riviste a lotti ([REVISIONE-CSV.md](REVISIONE-CSV.md)) e 49.531 dal CSV pulito dall'utente, nella 1.3.0. In tutto 58.960.
+**Da dove vengono**: 7.400 parole dall'archivio web, 2.031 dal CSV riviste a lotti ([REVISIONE-CSV.md](REVISIONE-CSV.md)) e 49.531 dal CSV pulito dall'utente, nella 1.3.0. Tolte poi le parole solo straniere, sono 58.855.
 
 ## 10. Aspetto
 

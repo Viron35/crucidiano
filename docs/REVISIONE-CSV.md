@@ -90,6 +90,8 @@ Erano 58.183 parole e 88.992 definizioni, senza righe rotte. Ne sono entrate 49.
 
 Uno script ha corretto apostrofi, virgolette e punti in una trentina di definizioni. Ne ho lette circa 160 prese a caso, senza trovare fatti sbagliati; le altre non le ho rilette.
 
+Dopo la 1.3.0 ho tolto dall'archivio altre 105 parole solo straniere: francesi, latine, tedesche, spagnole, portoghesi, una russa e 13 inglesi sfuggite prima. Le ho cercate tra quelle che il dizionario italiano non conosce, poi lette una per una.
+
 ## Correzioni ricevute
 
 | Data | Correzione | Cosa è cambiato |

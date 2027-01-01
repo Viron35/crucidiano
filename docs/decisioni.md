@@ -382,3 +382,10 @@ L'utente ha fatto pulire tutto il CSV: 58.183 parole e 88.992 definizioni, con l
 | Crucipuzzle | Tra due parole possibili la più conosciuta, a tutti i livelli | Nell'Estremo si cercano senza elenco: senza questa scelta quelle note a tutti scenderebbero dal 68 al 44% | Nessuna preferenza |
 | Parole escluse | 403 in più: 163 solo inglesi, 235 sigle poco note, 5 numeri romani | Regole già decise; il file dichiarava di averle tolte, ma ne restavano | Tenerle perché hanno una definizione |
 | Parole mancanti nell'Estremo | Bastano quelle del file | In una 12×12 le riconosciute in più passano da 22 a 42 | L'elenco di sole parole da un dizionario, proposto prima: accetta forme che nessuno usa |
+
+### Dopo la 1.3.0: parole straniere (1° gennaio 2027)
+
+| Tema | Scelta | Motivo | Scartate |
+|---|---|---|---|
+| Parole solo straniere | Fuori, in qualunque lingua: 105 in meno | Vale la regola già decisa per l'inglese. KAMPF e NOTRE, da soli, in italiano non dicono niente | Tenerle perché hanno una definizione |
+| Che cosa resta | Prestiti (CROCHET, BOULEVARD), nomi propri (PLATA, MANS), latino con un senso suo (LEX, PAX) | Si usano da soli, o sono nomi | Togliere tutto ciò che il dizionario italiano non conosce: se ne andrebbero migliaia di nomi |
