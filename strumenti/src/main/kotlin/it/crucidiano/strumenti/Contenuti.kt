@@ -3,6 +3,7 @@ package it.crucidiano.strumenti
 import it.crucidiano.motori.Archivio
 import it.crucidiano.motori.Frase
 import it.crucidiano.motori.Livello
+import it.crucidiano.motori.Tipo
 import it.crucidiano.motori.Voce
 import it.crucidiano.motori.crucipuzzle.Tema
 import it.crucidiano.motori.lettere
@@ -20,10 +21,13 @@ class ContenutiNonValidi(val problemi: List<String>) : Exception(problemi.joinTo
 /** Legge e controlla i file di [cartella]. Raccoglie tutti i problemi prima di fermarsi. */
 fun leggiContenuti(cartella: File): Archivio {
     val problemi = mutableListOf<String>()
+    val condivise = cartella.resolve("parole").listFiles { f -> f.extension == "tsv" }!!.sorted().flatMap { parole(it, problemi) }
+    val note = condivise.mapTo(HashSet()) { it.risposta }
     val archivio = Archivio(
-        cartella.resolve("parole").listFiles { f -> f.extension == "tsv" }!!.sorted().flatMap { parole(it, problemi) },
+        condivise + soloCrucipuzzle(cartella.resolve("crucipuzzle.tsv"), note, problemi),
         frasi(cartella.resolve("chiavi.tsv"), problemi),
         vietate(cartella.resolve("vietate.tsv"), problemi),
+        riconosciute(cartella.resolve("riconosciute.tsv"), note, problemi),
     )
     if (problemi.isNotEmpty()) throw ContenutiNonValidi(problemi)
     return archivio
@@ -68,6 +72,34 @@ private fun parole(file: File, problemi: MutableList<String>): List<Voce> {
         )
     }
 }
+
+/** Le parole senza definizione che il crucipuzzle può nascondere (SPEC, punto 9.3). Le aggiunge a [note]. */
+private fun soloCrucipuzzle(file: File, note: MutableSet<String>, problemi: MutableList<String>): List<Voce> = righe(file, 4, problemi).mapNotNull { r ->
+    val (testo, notorieta, materia, nome) = r.campi
+    val tipo = Tipo.entries.find { it.name.lowercase() == nome }
+    val difetto = when {
+        !parolaSola(lettere(testo)) || lettere(testo).length != testo.length || testo != testo.uppercase() -> "$testo: serve una parola sola, maiuscola, di 4-12 lettere"
+        notorieta !in listOf("1", "2", "3") -> "notorietà $notorieta"
+        materia.isEmpty() || materia !in materie -> "materia sconosciuta: $materia"
+        tipo == null -> "tipo sconosciuto: $nome"
+        tipo == Tipo.VERBO && !testo.endsWith("RE") -> "$testo: i verbi vanno all'infinito"
+        !note.add(lettere(testo)) -> "$testo c'è già"
+        else -> return@mapNotNull Voce(materia, testo, notorieta.toInt(), emptyMap(), tipo = tipo)
+    }
+    problemi += "${r.dove}: $difetto"
+    null
+}
+
+/** Le parole che il crucipuzzle riconosce soltanto. */
+private fun riconosciute(file: File, note: MutableSet<String>, problemi: MutableList<String>): List<String> = righe(file, 1, problemi).map { r ->
+    val parola = r.campi.single()
+    if (!parolaSola(parola)) problemi += "${r.dove}: $parola: servono 4-12 lettere maiuscole"
+    else if (!note.add(parola)) problemi += "${r.dove}: $parola c'è già"
+    parola
+}
+
+/** Più corta di quattro lettere non vale, più lunga di dodici non entra. */
+private fun parolaSola(parola: String) = parola.length in 4..12 && parola.all { it in 'A'..'Z' }
 
 /** Le regole di una definizione che si possono controllare da sole (SPEC, punto 9.3). */
 fun difetto(risposta: String, definizione: String): String? = when {

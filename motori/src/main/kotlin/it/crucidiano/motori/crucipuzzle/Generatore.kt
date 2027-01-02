@@ -64,8 +64,8 @@ private class Raccolta(val voci: List<Voce>) {
     }
 }
 
-/** Tra due parole a caso la più conosciuta: le rare escono ancora, ma meno. */
-private fun List<Voce>.unaNota(caso: Random): Voce = minOf(random(caso), random(caso), compareBy { it.notorieta })
+/** Tra due parole a caso la più conosciuta: le rare escono ancora, ma meno. Se lo sono allo stesso modo, decide il tipo. */
+private fun List<Voce>.unaNota(caso: Random): Voce = minOf(random(caso), random(caso), compareBy({ it.notorieta }, { it.tipo }))
 
 private const val LIBERA = ' '
 

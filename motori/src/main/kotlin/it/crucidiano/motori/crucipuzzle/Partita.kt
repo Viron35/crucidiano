@@ -42,7 +42,7 @@ const val MINIMA_FUORI = 4
 
 /** Le parole che valgono anche se non sono in elenco. Quelle con spazi e apostrofi restano fuori. */
 fun Archivio.conosciute(): Set<String> =
-    voci.filter { it.risposta.length == it.testo.length && it.risposta.length >= MINIMA_FUORI }.mapTo(HashSet()) { it.risposta }
+    voci.filter { it.risposta.length == it.testo.length && it.risposta.length >= MINIMA_FUORI }.mapTo(HashSet(riconosciute)) { it.risposta }
 
 sealed interface Mossa {
     /** Il primo tocco sceglie una lettera, il secondo chiude la parola. */

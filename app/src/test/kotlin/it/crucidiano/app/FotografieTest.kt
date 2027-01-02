@@ -276,6 +276,8 @@ abstract class FotografieTest(private val formato: Formato, private val caratter
         Crucipuzzle(Aperta(crucipuzzle(Tema.MISTO, 12, Livello.MEDIO, 12)), Impostazioni(mano = Mano.SINISTRA))
     }
 
+    @Test fun crucipuzzleParoleLunghe() = fotografa("crucipuzzle-parole-lunghe") { Crucipuzzle(Aperta(paroleLunghe)) }
+
     /** Le parole fuori elenco: l'ultima è appena stata segnata. */
     @Test fun crucipuzzleFuoriElenco() {
         val partita = crucipuzzle(Tema.MISTO, 12, Livello.DIFFICILE, 11).conFuori(4)
@@ -640,6 +642,11 @@ abstract class FotografieTest(private val formato: Formato, private val caratter
         /** Tra molte griglie, quella con la chiave che occupa più spazio. */
         private val frasePiuLunga by lazy {
             (0..60).map { crucipuzzle(Tema.MISTO, 12, Livello.MEDIO, 9, it) }.maxBy { p -> p.schema.chiave.gruppi.let { it.sum() * 10 + it.size * 4 } }
+        }
+
+        /** Tra molte griglie, quella con più parole di 11 e 12 lettere: nell'elenco occupano più spazio. */
+        private val paroleLunghe by lazy {
+            (0..60).map { crucipuzzle(Tema.MISTO, 12, Livello.MEDIO, 5, it) }.maxBy { p -> p.schema.parole.count { it.p.length > 10 } }
         }
 
         private fun PartitaCrucipuzzle.scrivi(testo: String) =

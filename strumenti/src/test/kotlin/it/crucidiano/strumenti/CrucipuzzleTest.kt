@@ -1,6 +1,7 @@
 package it.crucidiano.strumenti
 
 import it.crucidiano.motori.Livello
+import it.crucidiano.motori.Tipo
 import it.crucidiano.motori.crucipuzzle.Direzione
 import it.crucidiano.motori.crucipuzzle.SchemaCrucipuzzle
 import it.crucidiano.motori.crucipuzzle.Tema
@@ -85,6 +86,22 @@ class CrucipuzzleTest {
             }.sorted().let { it[it.size / 2] }
         }
         listOf(12, 16, 24).zip(quante) { atteso, vero -> assertTrue("$quante", vero in atteso - 1..atteso + 1) }
+    }
+
+    /**
+     * Le parole solo del crucipuzzle escono davvero, circa una su venti: sono quasi tutte lunghe, e i buchi si riempiono con quelle
+     * fino a 7 lettere. Quelle solo riconosciute mai. Aggettivi e verbi sono pochi.
+     */
+    @Test
+    fun leParoleSoloDelCrucipuzzleEsconoNelMisto() {
+        val sole = contenuti.voci.filter { it.definizioni.isEmpty() }.associateBy { it.risposta }
+        val riconosciute = contenuti.riconosciute.toSet()
+        val uscite = livelli.flatMap { livello -> listOf(10, 12).flatMap { lato -> (0 until 25).flatMap { genera(Tema.MISTO, lato, livello, it).parole.map { n -> n.p } } } }
+        val nuove = uscite.mapNotNull { sole[it] }
+        val altre = nuove.count { it.tipo == Tipo.AGGETTIVO || it.tipo == Tipo.VERBO }
+        assertTrue(uscite.none { it in riconosciute })
+        assertTrue("${nuove.size} su ${uscite.size}", nuove.size * 1000 / uscite.size in 30..150)
+        assertTrue("$altre su ${nuove.size}", altre in 1..nuove.size / 5)
     }
 
     @Test

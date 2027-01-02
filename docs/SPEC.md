@@ -149,7 +149,7 @@ Il secondo livello serve quando la parola non ha una definizione del primo, o l'
 **Schema**
 - Misure 8×8, 10×10, 12×12: circa 12, 15 e 23 parole.
 - Temi: Arte, Cinema, Civica, Cucina, Cultura, Geografia, Letteratura, Matematica, Mitologia, Musica, Natura, Scienze, Sport, Storia, Tecnologia. In più "Misto" (tutte le parole con una materia, anche «generale») e "A sorpresa" (uno dei quindici, a caso).
-- Parole di almeno 3 lettere, con una materia. Tra due che entrano nello stesso posto vince quasi sempre la più conosciuta. Nessuna è contenuta in un'altra; ognuna compare una sola volta, contando tutte le 8 direzioni. Palindrome escluse.
+- Parole di almeno 3 lettere, con una materia. Tra due che entrano nello stesso posto vince quasi sempre la più conosciuta; se lo sono allo stesso modo, prima il sostantivo, poi il nome proprio, l'aggettivo e il verbo. Nessuna è contenuta in un'altra; ognuna compare una sola volta, contando tutte le 8 direzioni. Palindrome escluse.
 - Le lettere non coperte, lette da sinistra a destra e dall'alto in basso, formano la chiave.
 - Chiave: una parola di 4-10 lettere con la sua definizione nella 8×8; una frase di 12-25 lettere con un indizio ("Proverbio", "Titolo di romanzo") nelle altre.
 - Se in una direzione qualsiasi si legge una parola dell'elenco vietato, lo schema si scarta. Fa eccezione quella chiusa dentro una parola da trovare, come "pene" in PENELOPE.
@@ -311,6 +311,8 @@ Sorgenti nella repo, in file di testo a colonne:
 | File | Colonne |
 |---|---|
 | `contenuti/parole/*.tsv` | risposta, testo in maiuscolo con spazi, notorietà 1-3, materia, livello, tipo, definizione |
+| `contenuti/crucipuzzle.tsv` | testo, notorietà 1-2, materia, tipo: `sostantivo`, `proprio`, `aggettivo`, `verbo` |
+| `contenuti/riconosciute.tsv` | parola |
 | `contenuti/chiavi.tsv` | frase, indizio |
 | `contenuti/vietate.tsv` | parola |
 | `contenuti/scartate.tsv` | parola scartata, motivo |
@@ -322,7 +324,7 @@ Una riga per definizione. Il **tipo** c'è solo nelle definizioni difficili: `in
 
 **Quali parole**: con un significato loro; niente prefissi, suffissi, numeri romani, sigle poco note o parole solo straniere. Una parola straniera entra se si usa da sola in italiano (CROCHET, LEADER) o se è un nome proprio; non entra se serve a completare un'espressione (NOTRE, DULCIS). Quelle in `scartate.tsv` non possono rientrare: un test lo controlla. Le abbreviazioni sono ammesse se italiane (TEN, DOTT), e la definizione lo dice: «(abbr.)» o «in breve».
 
-**Parole solo del crucipuzzle** (regole dell'utente, 2 gennaio 2027): quelle che non hanno una definizione e quindi non servono alle parole crociate. Per ora sono solo una [proposta](proposte/parole-mancanti-brevi.txt): l'app non le usa. In ordine di preferenza, quando due vanno bene:
+**Parole solo del crucipuzzle** (regole dell'utente, 2 gennaio 2027): quelle che non hanno una definizione e quindi non servono alle parole crociate. Sono 14.719, dalla 1.3.1. In ordine di preferenza, quando due vanno bene:
 1. sostantivi, al singolare e al plurale, i più frequenti;
 2. nomi propri molto comuni (NAPOLI, VERDI, MARTE);
 3. aggettivi;
@@ -330,9 +332,15 @@ Una riga per definizione. Il **tipo** c'è solo nelle definizioni difficili: `in
 
 I verbi coniugati sono vietati (CORREVO). Fanno eccezione i participi passati che si usano come aggettivi (COTTO). Restano fuori anche avverbi, pronomi, preposizioni e parole troncate (VOLER). Le parole condivise con le parole crociate non cambiano.
 
+Sono divise in due file:
+- `crucipuzzle.tsv`, 3.916 parole che il gioco può **nascondere**: i sostantivi più usati, i nomi propri, gli infiniti più usati e gli aggettivi che dicono com'è qualcuno o qualcosa. Escono nel tema Misto; i nomi propri che ne hanno uno, anche nel loro tema;
+- `riconosciute.tsv`, 10.803 parole che il gioco **riconosce** come fuori elenco, in tutti i temi, e non nasconde mai: le meno usate, gli aggettivi tecnici (LEGISLATIVO), i participi usati come aggettivi e le parole sgradevoli.
+
+Una parola sta in un solo posto: il controllo dei contenuti rifiuta quelle che hanno già una definizione.
+
 **Regole di una definizione** (dalle tue): breve, al massimo 70 caratteri; senza punto finale; concorda con la risposta in genere, numero e tempo; non contiene la risposta né una parola che la contiene; fatti esatti e che non cambiano nel tempo; neutrale su politica e religione; nessun testo di canzoni.
 
-**Da dove vengono**: 7.400 parole dall'archivio web, 2.031 dal CSV riviste a lotti ([REVISIONE-CSV.md](REVISIONE-CSV.md)) e 49.531 dal CSV pulito dall'utente, nella 1.3.0. Tolte poi le parole solo straniere, sono 58.855.
+**Da dove vengono**: 7.400 parole dall'archivio web, 2.031 dal CSV riviste a lotti ([REVISIONE-CSV.md](REVISIONE-CSV.md)) e 49.531 dal CSV pulito dall'utente, nella 1.3.0. Tolte poi le parole solo straniere, sono 58.855. Con quelle solo del crucipuzzle, 73.574: vengono dalle liste di frequenza dell'italiano di oggi e dal dizionario libero Morph-it!, rilette a mano.
 
 ## 10. Aspetto
 

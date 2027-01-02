@@ -8,7 +8,7 @@ Il CSV dei cruciverba è già pulito: l'ha fatto l'utente, ed è nell'app dalla 
 
 ## 1. Come sono organizzati i file
 
-Tutte le parole dell'app, 58.855, stanno in `contenuti/parole/`, in file di testo a colonne. A ogni compilazione un programma li controlla tutti e ne fa un archivio unico, che finisce nell'app. Un errore ferma la compilazione e dice file e riga.
+Le parole con una definizione, 58.855, stanno in `contenuti/parole/`, in file di testo a colonne. A ogni compilazione un programma li controlla tutti e ne fa un archivio unico, che finisce nell'app. Un errore ferma la compilazione e dice file e riga.
 
 | File | Cosa contiene |
 |---|---|
@@ -25,6 +25,15 @@ Una parola sta in un file solo, e ogni file ha le stesse colonne. Dove si usa di
 | Parole crociate | Tutte |
 | Crucipuzzle, da trovare | Quelle con una materia; nell'Estremo solo di notorietà 1 o 2, singole e di almeno 4 lettere |
 | Crucipuzzle, parole in più | Tutte quelle singole di almeno 4 lettere |
+
+Le parole senza definizione servono solo al crucipuzzle e stanno in due file a parte:
+
+| File | Parole | Colonne |
+|---|---|---|
+| `contenuti/crucipuzzle.tsv` | 3.916, che il gioco può nascondere nel Misto o nel tema della materia | testo, notorietà, materia, tipo |
+| `contenuti/riconosciute.tsv` | 10.803, riconosciute soltanto come parole in più | parola, senza accenti |
+
+Qui valgono altre regole: sostantivi, nomi propri, aggettivi e verbi all'infinito, mai verbi coniugati ([SPEC.md](SPEC.md), punto 9.3). Se una di queste parole riceve una definizione, passa in `contenuti/parole/` e si toglie da qui: altrimenti la compilazione si ferma.
 
 Fuori da quella cartella:
 - `contenuti/scartate.tsv`: le parole escluse, con il motivo. Un test impedisce che rientrino.

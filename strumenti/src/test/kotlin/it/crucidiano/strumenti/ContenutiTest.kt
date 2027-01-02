@@ -1,6 +1,8 @@
 package it.crucidiano.strumenti
 
 import it.crucidiano.motori.Archivio
+import it.crucidiano.motori.Tipo
+import it.crucidiano.motori.crucipuzzle.conosciute
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
@@ -33,7 +35,20 @@ class ContenutiTest {
     fun leParoleScartateNonRientrano() {
         val scartate = File("../contenuti/scartate.tsv").readLines().drop(1).map { it.substringBefore('\t') }
         assertTrue(scartate.size > 400)
-        assertEquals(emptySet<String>(), contenuti.voci.map { it.risposta }.toSet().intersect(scartate.toSet()))
+        assertEquals(emptySet<String>(), (contenuti.voci.map { it.risposta } + contenuti.riconosciute).toSet().intersect(scartate.toSet()))
+    }
+
+    /** Le regole dell'utente: sostantivi, nomi propri, aggettivi e infiniti. Verbi coniugati, avverbi e pronomi no. */
+    @Test
+    fun leParoleSoloDelCrucipuzzleRispettanoLeRegole() {
+        val note = contenuti.conosciute()
+        for (p in listOf("MARESCIALLO", "TEMPERATURA", "INGHILTERRA", "MICHELA", "MERAVIGLIOSO", "FESTEGGIARE", "ARRUGGINITA")) assertTrue(p, p in note)
+        for (p in listOf("SONO", "VEDO", "APRE", "DICE", "CORREVO", "AVEVANO", "SCUSATEMI", "AVERLO", "VELOCEMENTE", "QUELLI", "DELLA", "VOLER")) {
+            assertTrue(p, p !in note)
+        }
+        val sole = contenuti.voci.filter { it.definizioni.isEmpty() }
+        assertTrue("${sole.size}", sole.size > 3_500 && contenuti.riconosciute.size > 10_000)
+        assertEquals("i sostantivi sono i più numerosi", Tipo.SOSTANTIVO, sole.groupBy { it.tipo }.maxBy { it.value.size }.key)
     }
 
     @Test
@@ -71,11 +86,27 @@ class ContenutiTest {
         )
         cartella.root.resolve("chiavi.tsv").writeText("frase\tindizio\nTroppo corta\tProva\nChi va piano va sano\t\nChi va piano, va sano\tProverbio\n")
         cartella.root.resolve("vietate.tsv").writeText("parola\nano\n")
+        cartella.root.resolve("crucipuzzle.tsv").writeText(
+            """
+            testo	notorietà	materia	tipo
+            PERLA	1	generale	sostantivo
+            PERLA	1	generale	sostantivo
+            CORREVO	1	sport	verbo
+            BELLO	1		aggettivo
+            BENE	1	generale	avverbio
+            CANE SCIOLTO	1	natura	sostantivo
+            TEMPO	5	natura	sostantivo
+
+            """.trimIndent(),
+        )
+        cartella.root.resolve("riconosciute.tsv").writeText("parola\nPERLA\nBLU\nBRILLANTE\n")
         val problemi = assertThrows(ContenutiNonValidi::class.java) { leggiContenuti(cartella.root) }.problemi
         val attesi = listOf(
             "a.tsv:3: definizione doppia", "a.tsv:4: testo o notorietà", "a.tsv:5: materia sconosciuta: inglese", "a.tsv:6: ten.: serve in maiuscolo e senza punti", "a.tsv:7: CASA non corrisponde", "a.tsv:8: materia sconosciuta: stelle",
             "a.tsv:9: notorietà 4", "a.tsv:9: livello 7", "a.tsv:10: servono 7 colonne", "a.tsv:11: carattere sbagliato", "a.tsv:12: tipo ingegno", "a.tsv:13: tipo bello",
             "chiavi.tsv:2: 11 lettere", "chiavi.tsv:3: manca", "chiavi.tsv:4: frase doppia", "vietate.tsv:2: servono almeno 4",
+            "crucipuzzle.tsv:3: PERLA c'è già", "crucipuzzle.tsv:4: CORREVO: i verbi", "crucipuzzle.tsv:5: materia", "crucipuzzle.tsv:6: tipo sconosciuto: avverbio",
+            "crucipuzzle.tsv:7: CANE SCIOLTO: serve", "crucipuzzle.tsv:8: notorietà 5", "riconosciute.tsv:2: PERLA c'è già", "riconosciute.tsv:3: BLU: servono",
         )
         for (a in attesi) assertTrue("$a\n$problemi", problemi.any { it.startsWith(a) })
         assertEquals("$problemi", attesi.size, problemi.size)

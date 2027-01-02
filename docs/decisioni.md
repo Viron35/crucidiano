@@ -399,3 +399,16 @@ Regole scritte dall'utente per le parole senza definizione. Applicate alla lista
 | Tipi di parola | Sostantivi, nomi propri comuni, aggettivi, verbi all'infinito, in quest'ordine | Regola dell'utente | Tutte le parole italiane di uso comune, come nella prima lista |
 | Verbi coniugati | Vietati; ammessi i participi usati come aggettivi | Regola dell'utente. In una 12×12 le parole nuove riconosciute per caso passano da 4 a 0,4 in media, perché quasi tutte le brevi erano verbi (SONO, VEDO) | Accettarli solo come parole in più |
 | Parole condivise con le crociate | Restano com'erano | Scelta dell'utente. Circa 700 sono verbi coniugati, ma senza materia: il crucipuzzle non li nasconde, li riconosce soltanto | Toglierli dal crucipuzzle |
+
+### 1.3.1: le parole nuove nell'app (2 gennaio 2027)
+
+Chiesta dall'utente: «aggiungi solo le parole che rispettano le regole richieste». Le scelte di dettaglio sono di chi ha preparato la versione: si confermano approvandola. Le parole sono 14.719: 3.916 da nascondere e 10.803 solo riconosciute.
+
+| Tema | Scelta | Motivo | Scartate |
+|---|---|---|---|
+| Uso | Riconosciute in tutti i temi e, le più usate, nascoste nel Misto | In una 12×12 se ne formano per caso 0,4: solo riconosciute non si noterebbero | Solo riconosciute |
+| Quali si nascondono | Sostantivi, nomi propri e infiniti usati spesso; gli aggettivi descrittivi | Un aggettivo come LEGISLATIVO o un participio, da cercare senza indizi, dice poco | Tutte |
+| Ordine di preferenza | Prima la più conosciuta, poi il tipo | Le regole chiedono i sostantivi «più frequenti»: una parola rara non deve passare davanti a una nota | Prima il tipo |
+| Quante ne escono | Circa una parola su venti nel Misto | Sono quasi tutte lunghe, e i buchi si riempiono con le corte. In compenso le parole di 11 e 12 lettere, che erano 403, sono più di 2.700 | Dare loro un vantaggio |
+| Parole sgradevoli | Riconosciute, mai nascoste (GENOCIDI, TUMORE) | Si possono trovare per caso, non si mettono apposta | Toglierle |
+| Parole offensive e volgari | Fuori, 58, scritte tra le scartate | Regola già decisa per tutte le parole | Riconoscerle soltanto |
