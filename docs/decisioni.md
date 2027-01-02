@@ -402,7 +402,7 @@ Regole scritte dall'utente per le parole senza definizione. Applicate alla lista
 
 ### 1.3.1: le parole nuove nell'app (2 gennaio 2027)
 
-Chiesta dall'utente: «aggiungi solo le parole che rispettano le regole richieste». Le scelte di dettaglio sono di chi ha preparato la versione: si confermano approvandola. Le parole sono 14.719: 3.916 da nascondere e 10.803 solo riconosciute.
+Chiesta dall'utente: «aggiungi solo le parole che rispettano le regole richieste». Versione approvata il 2 gennaio 2027, con le scelte di dettaglio qui sotto. Le parole sono 14.719: 3.916 da nascondere e 10.803 solo riconosciute.
 
 | Tema | Scelta | Motivo | Scartate |
 |---|---|---|---|
