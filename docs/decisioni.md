@@ -389,3 +389,13 @@ L'utente ha fatto pulire tutto il CSV: 58.183 parole e 88.992 definizioni, con l
 |---|---|---|---|
 | Parole solo straniere | Fuori, in qualunque lingua: 105 in meno | Vale la regola già decisa per l'inglese. KAMPF e NOTRE, da soli, in italiano non dicono niente | Tenerle perché hanno una definizione |
 | Che cosa resta | Prestiti (CROCHET, BOULEVARD), nomi propri (PLATA, MANS), latino con un senso suo (LEX, PAX) | Si usano da soli, o sono nomi | Togliere tutto ciò che il dizionario italiano non conosce: se ne andrebbero migliaia di nomi |
+
+### Parole solo del crucipuzzle: quali (2 gennaio 2027)
+
+Regole scritte dall'utente per le parole senza definizione. Applicate alla lista delle mancanti: da 37.766 a 14.854.
+
+| Tema | Scelta | Motivo | Scartate |
+|---|---|---|---|
+| Tipi di parola | Sostantivi, nomi propri comuni, aggettivi, verbi all'infinito, in quest'ordine | Regola dell'utente | Tutte le parole italiane di uso comune, come nella prima lista |
+| Verbi coniugati | Vietati; ammessi i participi usati come aggettivi | Regola dell'utente. In una 12×12 le parole nuove riconosciute per caso passano da 4 a 0,4 in media, perché quasi tutte le brevi erano verbi (SONO, VEDO) | Accettarli solo come parole in più |
+| Parole condivise con le crociate | Restano com'erano | Scelta dell'utente. Circa 700 sono verbi coniugati, ma senza materia: il crucipuzzle non li nasconde, li riconosce soltanto | Toglierli dal crucipuzzle |

@@ -322,6 +322,14 @@ Una riga per definizione. Il **tipo** c'è solo nelle definizioni difficili: `in
 
 **Quali parole**: con un significato loro; niente prefissi, suffissi, numeri romani, sigle poco note o parole solo straniere. Una parola straniera entra se si usa da sola in italiano (CROCHET, LEADER) o se è un nome proprio; non entra se serve a completare un'espressione (NOTRE, DULCIS). Quelle in `scartate.tsv` non possono rientrare: un test lo controlla. Le abbreviazioni sono ammesse se italiane (TEN, DOTT), e la definizione lo dice: «(abbr.)» o «in breve».
 
+**Parole solo del crucipuzzle** (regole dell'utente, 2 gennaio 2027): quelle che non hanno una definizione e quindi non servono alle parole crociate. Per ora sono solo una [proposta](proposte/parole-mancanti-brevi.txt): l'app non le usa. In ordine di preferenza, quando due vanno bene:
+1. sostantivi, al singolare e al plurale, i più frequenti;
+2. nomi propri molto comuni (NAPOLI, VERDI, MARTE);
+3. aggettivi;
+4. verbi, solo all'infinito (CORRERE) e senza pronomi attaccati.
+
+I verbi coniugati sono vietati (CORREVO). Fanno eccezione i participi passati che si usano come aggettivi (COTTO). Restano fuori anche avverbi, pronomi, preposizioni e parole troncate (VOLER). Le parole condivise con le parole crociate non cambiano.
+
 **Regole di una definizione** (dalle tue): breve, al massimo 70 caratteri; senza punto finale; concorda con la risposta in genere, numero e tempo; non contiene la risposta né una parola che la contiene; fatti esatti e che non cambiano nel tempo; neutrale su politica e religione; nessun testo di canzoni.
 
 **Da dove vengono**: 7.400 parole dall'archivio web, 2.031 dal CSV riviste a lotti ([REVISIONE-CSV.md](REVISIONE-CSV.md)) e 49.531 dal CSV pulito dall'utente, nella 1.3.0. Tolte poi le parole solo straniere, sono 58.855.
